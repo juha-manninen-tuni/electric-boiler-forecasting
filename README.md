@@ -1,0 +1,47 @@
+# Forecasting the electricity consumption of electric boilers in Finland
+
+Code for a Master's thesis at Tampere University. The thesis forecasts the
+aggregate day-ahead electricity consumption of electric boilers in Finland,
+measured by Fingrid (open data dataset 371), from public data, and evaluates
+how much day-ahead price information improves the forecast.
+
+## Setup
+
+Requirements: [uv](https://docs.astral.sh/uv/). uv installs the Python version
+pinned in `.python-version` (3.13) and the exact package versions in `uv.lock`.
+
+```bash
+uv sync --locked
+cp .env.example .env      # then fill in the API keys
+uv run pre-commit install # development only
+```
+
+API keys are needed only to download data:
+
+- Fingrid open data: <https://data.fingrid.fi>
+- ENTSO-E Transparency Platform: <https://transparency.entsoe.eu>
+
+## Running
+
+```bash
+uv run pytest             # tests (offline, no API keys needed)
+```
+
+Commands for downloading data, running the experiments and regenerating the
+thesis figures will be added here as the code is written.
+
+## Repository structure
+
+```
+config/                 experiment configs (YAML)
+data/manifests/         record of every data download (source, query, time, SHA-256)
+notebooks/              exploration only; no thesis result depends on a notebook
+figures/                generated thesis figures and tables
+scripts/                command-line entry points
+src/boiler_forecast/    the package: data, features, models, evaluation, plotting
+tests/                  tests on small synthetic data
+```
+
+Raw data, processed data and results are not stored in Git. Raw data is
+downloaded with the fetch scripts, and each download is recorded in
+`data/manifests/`.

@@ -1,0 +1,28 @@
+# Environment and credentials
+.venv/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+
+# Notebooks
+.ipynb_checkpoints/
+
+# Data: raw data is backed up outside Git; interim data is regenerated
+data/raw/
+data/interim/
+
+# Results and generated figures. Small result files that the thesis cites
+# can be added explicitly with `git add -f`.
+results/
+figures/*
+!figures/README.md
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
