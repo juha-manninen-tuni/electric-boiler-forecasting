@@ -25,10 +25,14 @@ API keys are needed only to download data:
 
 ```bash
 uv run python -m pytest   # tests (offline, no API keys needed)
+
+# Download raw data (needs API keys in .env) to data/raw/, with a manifest
+# in data/manifests/.
+uv run python scripts/fetch_fingrid.py 2024-12-03 2026-12-07   # electric boilers
 ```
 
-Commands for downloading data, running the experiments and regenerating the
-thesis figures will be added here as the code is written.
+Commands for running the experiments and regenerating the thesis figures will
+be added here as the code is written.
 
 ## Repository structure
 
