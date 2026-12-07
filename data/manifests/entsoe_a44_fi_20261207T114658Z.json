@@ -1,0 +1,25 @@
+{
+  "url": "https://web-api.tp.entsoe.eu/api",
+  "query": {
+    "documentType": "A44",
+    "in_Domain": "10YFI-1--------U",
+    "out_Domain": "10YFI-1--------U",
+    "periodStart": "202411010000",
+    "periodEnd": "202612070000"
+  },
+  "downloaded_at_utc": "2026-12-07T11:46:58.526252+00:00",
+  "files": [
+    {
+      "file": "data/raw/entsoe_a44_fi_20261207T114658Z_20241101_20250101.xml",
+      "sha256": "993106247e0cd2e09e93bd85f649f69a38dec7c1a13c44c41f7171408bc8f4d6"
+    },
+    {
+      "file": "data/raw/entsoe_a44_fi_20261207T114658Z_20250101_20260101.xml",
+      "sha256": "4e31b086b03faee1afe4380b30527dff3a030e0e68dbbd67c00985b1a10d0b28"
+    },
+    {
+      "file": "data/raw/entsoe_a44_fi_20261207T114658Z_20260101_20261207.xml",
+      "sha256": "4558b28a867d14a49c9e00114691141d0fd1fe9f8ab89e26ce2ebc87e327ae8e"
+    }
+  ]
+}

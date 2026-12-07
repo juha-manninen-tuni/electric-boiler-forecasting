@@ -1,0 +1,19 @@
+{
+  "url": "https://data.fingrid.fi/api/datasets/371/data",
+  "query": {
+    "startTime": "2024-12-03T00:00:00Z",
+    "endTime": "2026-12-07T00:00:00Z",
+    "format": "json",
+    "pageSize": 20000,
+    "sortBy": "startTime",
+    "sortOrder": "asc"
+  },
+  "downloaded_at_utc": "2026-12-07T10:01:11.669713+00:00",
+  "rows": 1062152,
+  "files": [
+    {
+      "file": "data/raw/fingrid_371_20261207T100111Z.csv",
+      "sha256": "ac3a59c0b7f6a908293fa2527428a72d3d7c0f8b20e7a48b336753a9ff589ae5"
+    }
+  ]
+}

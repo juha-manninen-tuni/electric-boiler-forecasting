@@ -5,8 +5,6 @@ Usage: uv run python scripts/fetch_fingrid.py 2024-12-03 2026-12-07
 """
 
 import argparse
-import hashlib
-import json
 import os
 import time
 from datetime import UTC, date, datetime
@@ -15,6 +13,8 @@ from pathlib import Path
 import pandas as pd
 import requests
 from dotenv import load_dotenv
+
+from boiler_forecast.data.manifest import write_manifest
 
 URL = "https://data.fingrid.fi/api/datasets/371/data"
 QUERY = {"format": "json", "pageSize": 20000, "sortBy": "startTime", "sortOrder": "asc"}
@@ -49,16 +49,13 @@ def save(rows: list[dict], query: dict, downloaded_at: datetime) -> None:
     csv_path.parent.mkdir(parents=True, exist_ok=True)
     table = pd.DataFrame(rows, columns=["startTime", "endTime", "value"])
     table.to_csv(csv_path, index=False)
-    manifest = {
+    info = {
         "url": URL,
         "query": query,
         "downloaded_at_utc": downloaded_at.isoformat(),
-        "file": f"data/raw/{name}.csv",
         "rows": len(rows),
-        "sha256": hashlib.sha256(csv_path.read_bytes()).hexdigest(),
     }
-    manifest_path = ROOT / "data" / "manifests" / f"{name}.json"
-    manifest_path.write_text(json.dumps(manifest, indent=2))
+    write_manifest(ROOT, name, info, [csv_path])
     print(f"saved {len(rows)} rows to {csv_path}")
 
 
