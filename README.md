@@ -13,7 +13,7 @@ pinned in `.python-version` (3.13) and the exact package versions in `uv.lock`.
 ```bash
 uv sync --locked
 cp .env.example .env      # then fill in the API keys
-uv run pre-commit install # development only
+uv run python -m pre_commit install  # development only
 ```
 
 API keys are needed only to download data:
@@ -24,7 +24,7 @@ API keys are needed only to download data:
 ## Running
 
 ```bash
-uv run pytest             # tests (offline, no API keys needed)
+uv run python -m pytest   # tests (offline, no API keys needed)
 ```
 
 Commands for downloading data, running the experiments and regenerating the
