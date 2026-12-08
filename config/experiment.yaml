@@ -17,8 +17,9 @@ baseline:
   lag_days: 7
 
 # Weights of the FMI stations (fmisid) in the national weighted temperature.
-# They sum to 1 up to rounding and are normalised in code. Provided by Juha
-# Manninen on 8 December 2026.
+# Each station is weighted by the electricity use of electric boilers in its
+# area, so the temperature reflects where the boilers are. Energiateollisuus ry
+# spreadsheet KL_Alueellinen_2025 in Diplomityö folder
 temperature_weights:
   100968: 0.484000855   # Helsinki-Vantaa lentoasema
   101124: 0.084449829   # Tampere Härmälä

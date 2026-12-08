@@ -113,6 +113,8 @@ def national_weighted_temperature(
     )
     all_present = hourly["stations"] == len(weights)
     missing_weight = 1 - hourly["weight"] / sum(weights.values())
+    # With every station present the sums above can differ by a rounding error,
+    # so the missing weight is set to exactly 0 there.
     result = pd.DataFrame(
         {
             "national_weighted_temperature_c": hourly["weighted"] / hourly["weight"],

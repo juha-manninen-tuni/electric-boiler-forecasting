@@ -45,8 +45,11 @@ be added here as the code is written.
 
 ```
 config/                 experiment configs (YAML)
+data/raw/               downloaded data, never edited (not in Git)
+data/interim/           hourly table, regenerated from raw data (not in Git)
 data/manifests/         record of every data download (source, query, time, SHA-256)
 notebooks/              exploration only; no thesis result depends on a notebook
+results/<run_id>/       output of each experiment run (not in Git)
 figures/                generated thesis figures and tables
 scripts/                command-line entry points
 src/boiler_forecast/    the package, one module per topic (sources, hourly table, plots)

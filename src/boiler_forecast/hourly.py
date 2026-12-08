@@ -66,6 +66,8 @@ def gap_report(table: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
     rows = {}
     for column in columns:
         missing = table[column].isna()
+        # The id grows by one at every switch between missing and present, so
+        # the missing hours of one gap share an id.
         gap_id = (missing != missing.shift()).cumsum()[missing]
         gaps = table["timestamp"][missing].groupby(gap_id).agg(["first", "size"])
         longest = gaps.loc[gaps["size"].idxmax()] if len(gaps) else None

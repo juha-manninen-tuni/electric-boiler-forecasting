@@ -1,3 +1,5 @@
+"""Tests of writing and reading download manifests in a temporary directory."""
+
 import hashlib
 import json
 

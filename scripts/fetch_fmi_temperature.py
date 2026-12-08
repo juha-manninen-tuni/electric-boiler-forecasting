@@ -49,7 +49,10 @@ def month_chunks(start: date, end: date) -> list[tuple[date, date]]:
     bounds = [start]
     month = date(start.year, start.month, 1)
     while True:
-        month = date(month.year + month.month // 12, month.month % 12 + 1, 1)
+        if month.month == 12:
+            month = date(month.year + 1, 1, 1)
+        else:
+            month = date(month.year, month.month + 1, 1)
         if month >= end:
             break
         bounds.append(month)

@@ -73,8 +73,13 @@ def observations(rows: list[tuple[str, int, float]]) -> pd.DataFrame:
 
 
 def test_weighted_mean_when_every_station_has_a_value():
-    data = observations([("2025-01-01 00:00", 1, -10.0), ("2025-01-01 00:00", 2, 0.0)])
-    data = pd.concat([data, observations([("2025-01-01 00:00", 3, 10.0)])])
+    data = observations(
+        [
+            ("2025-01-01 00:00", 1, -10.0),
+            ("2025-01-01 00:00", 2, 0.0),
+            ("2025-01-01 00:00", 3, 10.0),
+        ]
+    )
     result = national_weighted_temperature(data, WEIGHTS)
     assert result["national_weighted_temperature_c"].iloc[0] == pytest.approx(-3.0)
     assert result["temperature_missing_weight"].iloc[0] == 0.0
@@ -116,8 +121,14 @@ def test_backup_fills_only_the_hours_the_main_station_lacks():
 
 
 def test_backup_with_no_value_leaves_the_hour_missing():
-    data = observations([("2025-01-01 00:00", 1, -5.0), ("2025-01-01 00:00", 2, 0.0)])
-    data = pd.concat([data, observations([("2025-01-01 01:00", 2, 1.0)])])
+    # Main station 1 lacks 01:00, and backup 9 has no values at all.
+    data = observations(
+        [
+            ("2025-01-01 00:00", 1, -5.0),
+            ("2025-01-01 00:00", 2, 0.0),
+            ("2025-01-01 01:00", 2, 1.0),
+        ]
+    )
     filled = use_backup_stations(data, {1: 9})
     assert len(filled) == 3
     assert list(filled.loc[filled["fmisid"] == 1, "timestamp"]) == [
