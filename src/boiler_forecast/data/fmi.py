@@ -1,0 +1,69 @@
+"""Hourly mean temperatures of FMI weather stations (stored query
+fmi::observations::weather::hourly::simple, parameter TA_PT1H_AVG), as saved
+by scripts/fetch_fmi_temperature.py.
+
+Source facts that the functions below rely on:
+
+- Values are the mean air temperature over one hour in degrees Celsius.
+- Times are UTC and mark the END of the hour. Checked on 8 December 2026: for
+  Helsinki Kaisaniemi and Oulu airport on 15 January 2025, the value stamped
+  T matched the mean of the 10-minute temperatures in the hour before T
+  (mean difference 0.03 and 0.08 C) and not the hour after (0.29 and
+  0.83 C).
+- A missing hour is left out of the response. The 15-station download of
+  8 December 2026 (1 November 2024 to 7 December 2026, 18,384 hours per
+  station) lacks 2 to 174 hours per station. The longest gaps are 73 hours
+  at Turku Artukainen from 13 October 2026 and 27 hours at Kuopio Savilahti
+  from 1 September 2026; the other gaps are at most 8 hours. Kouvola Anjala
+  and Rovaniemi rautatieasema have the most gaps, over 120 each, mostly
+  single hours. Oulu lentoasema replaced Oulu Kaukovainio, which lacked 81
+  hours, including 64 from 24 January 2026; the airport lacks 6.
+- The simple format does not name the station, so each document holds one
+  station, and its fmisid is in the file name.
+
+These are observations, not forecasts: the temperature of the forecast day is
+not known at the issue time. Observed temperatures can only be used as lagged
+values, or in a separate, named perfect temperature forecast experiment.
+"""
+
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+import pandas as pd
+
+NS = {"BsWfs": "http://xml.fmi.fi/schema/wfs/2.0"}
+
+
+def parse_hourly_temperatures(xml: bytes) -> pd.DataFrame:
+    """Parse one document into columns `timestamp` (UTC, start of the hour) and
+    `temperature_c`. FMI's end-of-hour time is moved back by one hour."""
+    rows = [
+        {
+            "timestamp": pd.Timestamp(element.findtext("BsWfs:Time", namespaces=NS))
+            - pd.Timedelta(hours=1),
+            "temperature_c": float(
+                element.findtext("BsWfs:ParameterValue", namespaces=NS)
+            ),
+        }
+        for element in ET.fromstring(xml).iterfind(".//BsWfs:BsWfsElement", NS)
+    ]
+    return pd.DataFrame(rows, columns=["timestamp", "temperature_c"])
+
+
+def read_hourly_temperatures(paths: list[Path]) -> pd.DataFrame:
+    """Read the documents of one download into columns `timestamp`, `fmisid` and
+    `temperature_c`, sorted by station and time.
+
+    The station comes from the file name, which ends in `_<fmisid>_<yyyymm>`.
+    Requests do not overlap, so a repeated station and hour is an error.
+    """
+    tables = [
+        parse_hourly_temperatures(path.read_bytes()).assign(
+            fmisid=int(path.stem.split("_")[-2])
+        )
+        for path in paths
+    ]
+    temperatures = pd.concat(tables)[["timestamp", "fmisid", "temperature_c"]]
+    if temperatures.duplicated(["fmisid", "timestamp"]).any():
+        raise ValueError("a station has the same hour in more than one document")
+    return temperatures.sort_values(["fmisid", "timestamp"]).reset_index(drop=True)
