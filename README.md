@@ -43,6 +43,12 @@ uv run python scripts/run_experiments.py
 
 # Thesis tables from the newest run (or give a run_id), to figures/.
 uv run python scripts/generate_results.py
+
+# Export a notebook with its outputs to HTML in results/notebooks/. Notebooks
+# are stored in Git without outputs, so --execute runs it first; leave it out
+# to export the outputs already saved in the notebook. nbconvert is not a
+# project dependency: --with installs it for this command only.
+uv run --with nbconvert python -m nbconvert --to html --execute notebooks/03_exploration.ipynb --output-dir results/notebooks
 ```
 
 ## Repository structure

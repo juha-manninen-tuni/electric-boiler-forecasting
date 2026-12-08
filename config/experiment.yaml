@@ -12,8 +12,7 @@
 # forecast (10:00 UTC). The wind forecast covers Finnish calendar days, so for
 # the last hour of market day D it is not yet published at the issue time.
 forecast:
-  issue_days_before: 1
-  issue_hour_utc: 12
+  issue_days_before: 1 issue_hour_utc: 12
 
 # Periods are market days (see forecast above), from start up to but not
 # including end.
