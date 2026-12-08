@@ -44,6 +44,26 @@ benchmarks:
   same_hour_last_week: 7
   same_hour_latest_complete_day: 2
 
+# Gradient-boosted trees (LightGBM), first version: the target is the load in
+# MW, with no adjustment for the growth of the boiler fleet.
+# LightGBM's default settings, not tuned. Only the seed and a fixed thread
+# count are set, so that the runs are deterministic.
+lightgbm:
+  seed: 0
+  deterministic: true
+  num_threads: 1
+
+# Named experiments: the same model with and without price features. The
+# prices of market day D are published at 12:45 CET on D-1, before the issue
+# time, so the realised day-ahead prices are known when the forecast is made.
+# The load lags are built for the benchmark days above.
+experiments:
+  lightgbm_without_prices:
+    features: [hour, weekday, holiday, load_d2_mw, load_d7_mw]
+  lightgbm_with_prices:
+    features: [hour, weekday, holiday, load_d2_mw, load_d7_mw,
+               price_eur_mwh, day_mean_price_eur_mwh]
+
 # Scoring. The actual hourly load is the mean of the one-minute values in the
 # hour. An hour with fewer minutes than this is not scored, because its mean
 # may not represent the hour. Hours with more than 60 values (offset or

@@ -7,13 +7,16 @@ import pytest
 from boiler_forecast.features import (
     forecast_hours,
     lagged_consumption,
+    load_level,
     market_day,
+    model_features,
     published_at,
     same_clock_hour_before,
 )
 
 ISSUE_DAYS_BEFORE, ISSUE_HOUR_UTC = 1, 12
 BENCHMARK_DAYS = [7, 2]
+LEVEL_DAYS = (8, 2)
 
 
 def utc(time: str) -> pd.Timestamp:
@@ -149,7 +152,7 @@ def change_unpublished(table: pd.DataFrame, issue_time: pd.Timestamp) -> pd.Data
 @pytest.mark.parametrize(
     "day", ["2025-01-15", "2025-03-30", "2025-04-02", "2025-10-26", "2025-10-29"]
 )
-def test_benchmarks_use_only_data_published_by_the_issue_time(day):
+def test_features_use_only_data_published_by_the_issue_time(day):
     table = hourly_table("2025-01-01 00:00", "2025-11-10 00:00")
     hours = forecast_hours([pd.Timestamp(day)], ISSUE_DAYS_BEFORE, ISSUE_HOUR_UTC)
     issue_time = hours["issue_time"].iloc[0]
@@ -162,8 +165,66 @@ def test_benchmarks_use_only_data_published_by_the_issue_time(day):
         != table.loc[day_before, "consumption_mw"]
     ).all()
 
+    before = model_features(table, hours, BENCHMARK_DAYS)
+    after = model_features(changed, hours, BENCHMARK_DAYS)
+    assert not before.isna().any().any()
+    pd.testing.assert_frame_equal(before, after)
     for days in BENCHMARK_DAYS:
-        before = lagged_consumption(table, hours, days)
-        after = lagged_consumption(changed, hours, days)
-        assert not np.isnan(before).any()
-        np.testing.assert_array_equal(before, after)
+        np.testing.assert_array_equal(
+            lagged_consumption(table, hours, days),
+            lagged_consumption(changed, hours, days),
+        )
+
+
+def test_load_level_is_the_mean_over_market_days_d8_to_d2_across_a_dst_change():
+    # The load of each hour is the day of the month of its market day. The
+    # window of 1 November 2025 is 24 to 30 October, where the 26th has 25
+    # hours, so the level is weighted by the hours of each day.
+    table = hourly_table("2025-10-15 00:00", "2025-11-02 00:00")
+    table["consumption_mw"] = market_day(table["timestamp"]).dt.day.astype(float)
+    hours = forecast_hours([pd.Timestamp("2025-11-01")], 1, 12)
+    level = load_level(table, hours, *LEVEL_DAYS)
+    days = np.arange(24, 31)
+    day_hours = np.where(days == 26, 25, 24)
+    assert np.allclose(level, (days * day_hours).sum() / day_hours.sum())
+
+
+def test_load_level_is_the_mean_of_the_hours_with_load():
+    table = hourly_table("2025-01-01 00:00", "2025-01-20 00:00")
+    table["consumption_mw"] = 10.0
+    # A whole missing day in the window of 15 January (7 to 13 January).
+    day = market_day(table["timestamp"])
+    table.loc[day == pd.Timestamp("2025-01-10"), "consumption_mw"] = np.nan
+    table.loc[day == pd.Timestamp("2025-01-11"), "consumption_mw"] = 40.0
+    hours = forecast_hours([pd.Timestamp("2025-01-15")], 1, 12)
+    level = load_level(table, hours, *LEVEL_DAYS)
+    # Six days with load, one of them at 40 MW.
+    assert np.allclose(level, (5 * 10 + 40) / 6)
+
+
+def test_load_level_window_ending_at_the_day_before_is_refused():
+    table = hourly_table("2025-01-01 00:00", "2025-01-20 00:00")
+    hours = forecast_hours([pd.Timestamp("2025-01-15")], 1, 12)
+    with pytest.raises(ValueError, match="not known at the issue time"):
+        load_level(table, hours, 8, 1)
+
+
+def test_day_mean_price_is_the_mean_over_the_25_hours_of_the_market_day():
+    table = hourly_table("2025-10-01 00:00", "2025-10-30 00:00")
+    hours = forecast_hours([pd.Timestamp("2025-10-26")], 1, 12)
+    features = model_features(table, hours, BENCHMARK_DAYS)
+    prices = table.set_index("timestamp").loc[hours["timestamp"], "price_eur_mwh"]
+    assert len(hours) == 25
+    assert np.allclose(features["day_mean_price_eur_mwh"], prices.mean())
+    np.testing.assert_array_equal(features["price_eur_mwh"], prices.to_numpy())
+
+
+def test_calendar_features_use_finnish_clock_time():
+    # Market day Friday 6 December 2024 (Independence Day) starts at 01:00
+    # Finnish time; its last hour is 00:00 on Saturday the 7th.
+    table = hourly_table("2024-11-20 00:00", "2024-12-10 00:00")
+    hours = forecast_hours([pd.Timestamp("2024-12-06")], 1, 12)
+    features = model_features(table, hours, BENCHMARK_DAYS)
+    assert list(features["hour"]) == [*range(1, 24), 0]
+    assert list(features["weekday"]) == [4] * 23 + [5]
+    assert list(features["holiday"]) == [1] * 23 + [0]

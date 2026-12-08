@@ -1,9 +1,9 @@
 # Forecasting the electricity consumption of electric boilers in Finland
 
-Code for a Master's thesis at Tampere University. The thesis forecasts the
-aggregate day-ahead electricity consumption of electric boilers in Finland,
-measured by Fingrid (open data dataset 371), from public data, and evaluates
-how much day-ahead price information improves the forecast.
+Code for Master's thesis by Juha Manninen at Tampere University, "Forecasting the
+aggregate electricity consumption of electric boilers in Finland" (working title). The
+thesis forecasts the aggregate day-ahead electricity consumption of electric boilers in
+Finland, measured by Fingrid (open data dataset 371), from public data.
 
 ## Setup
 

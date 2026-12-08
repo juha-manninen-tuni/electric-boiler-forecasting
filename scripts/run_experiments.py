@@ -2,7 +2,9 @@
 predictions to results/<run_id>/, where run_id is the start time in UTC.
 
 Reads data/interim/hourly.parquet (built by scripts/build_hourly.py) and
-config/experiment.yaml. Saves:
+config/experiment.yaml. Each month of the validation, the benchmarks forecast
+from lagged load and each named experiment of the config trains LightGBM on
+the hours complete at the month's first issue time. Saves:
 
 - predictions.parquet: one row per model and forecast hour, with the actual load
   and the number of one-minute values it is the mean of,
@@ -22,7 +24,12 @@ import pandas as pd
 import yaml
 
 from boiler_forecast.evaluation import validation_folds
-from boiler_forecast.features import forecast_hours, lagged_consumption
+from boiler_forecast.features import (
+    forecast_hours,
+    lagged_consumption,
+    model_features,
+)
+from boiler_forecast.models import lightgbm_forecast, training_hours
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -63,24 +70,48 @@ if __name__ == "__main__":
         hours=1
     )
     table = table[table["timestamp"] < test_start.tz_localize("Europe/Helsinki")]
-    actual = table.set_index("timestamp")
+    # Every market day from the start of the development period to the last
+    # forecast day, each with its own issue time. A day's features do not
+    # depend on the fold, so they are built once; each fold trains on its
+    # training days and forecasts its forecast days.
+    folds = validation_folds(config)
+    days = pd.date_range(
+        config["periods"]["development"]["start"], folds[-1]["forecast_days"][-1]
+    )
+    hours = forecast_hours(
+        list(days), forecast["issue_days_before"], forecast["issue_hour_utc"]
+    )
+    actual = table.set_index("timestamp").reindex(hours["timestamp"])
+    hours["actual_mw"] = actual["consumption_mw"].to_numpy()
+    hours["actual_minutes"] = actual["consumption_mw_count"].to_numpy()
+    features = model_features(table, hours, list(config["benchmarks"].values()))
+    data = pd.concat([hours, features], axis=1)
 
     predictions = []
-    for fold in validation_folds(config):
-        hours = forecast_hours(
-            fold["forecast_days"],
-            forecast["issue_days_before"],
-            forecast["issue_hour_utc"],
-        )
-        hours["refit_month"] = fold["month"]
-        actual_hours = actual.reindex(hours["timestamp"])
-        hours["actual_mw"] = actual_hours["consumption_mw"].to_numpy()
-        hours["actual_minutes"] = actual_hours["consumption_mw_count"].to_numpy()
-        for model, days in config["benchmarks"].items():
+    for fold in folds:
+        print(f"fold {fold['month']}")
+        is_forecast = hours["market_day"].isin(fold["forecast_days"])
+        fold_hours = hours[is_forecast].assign(refit_month=fold["month"])
+        for model, lag in config["benchmarks"].items():
             predictions.append(
-                hours.assign(
+                fold_hours.assign(
                     model=model,
-                    forecast_mw=lagged_consumption(table, hours, days),
+                    forecast_mw=lagged_consumption(table, fold_hours, lag),
+                )
+            )
+        is_train = training_hours(
+            hours, fold["train_days"], config["evaluation"]["min_actual_minutes"]
+        )
+        for model, experiment in config["experiments"].items():
+            predictions.append(
+                fold_hours.assign(
+                    model=model,
+                    forecast_mw=lightgbm_forecast(
+                        data[is_train],
+                        data[is_forecast],
+                        experiment["features"],
+                        config["lightgbm"],
+                    ),
                 )
             )
     predictions = pd.concat(predictions, ignore_index=True)

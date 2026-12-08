@@ -5,4 +5,4 @@ saved results. This table maps each output to its current number in the thesis.
 
 | File | Thesis number | Produced by | Run ID |
 | --- | --- | --- | --- |
-| `monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261208T194756Z` (benchmarks only, uncommitted code) |
+| `monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261208T201558Z` (benchmarks and LightGBM v1 on load in MW, uncommitted code; rerun after commit) |
