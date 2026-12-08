@@ -28,7 +28,9 @@ uv run python -m pytest   # tests (offline, no API keys needed)
 
 # Download raw data (needs API keys in .env) to data/raw/, with a manifest
 # in data/manifests/.
-uv run python scripts/fetch_fingrid.py 2024-12-03 2026-12-07         # electric boilers
+uv run python scripts/fetch_fingrid.py 371 2024-12-03 2026-12-07     # electric boilers
+uv run python scripts/fetch_fingrid.py 246 2024-11-01 2026-12-07     # wind forecast
+uv run python scripts/fetch_fingrid.py 75 2024-11-01 2026-12-07      # measured wind
 uv run python scripts/fetch_entsoe_prices.py 2024-11-01 2026-12-07   # day-ahead prices
 ```
 

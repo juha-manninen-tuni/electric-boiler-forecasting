@@ -26,3 +26,21 @@ def write_manifest(root: Path, name: str, info: dict, files: list[Path]) -> Path
     manifest_path = root / "data" / "manifests" / f"{name}.json"
     manifest_path.write_text(json.dumps(manifest, indent=2))
     return manifest_path
+
+
+def latest_download(root: Path, prefix: str) -> list[Path]:
+    """Return the files of the newest manifest named `<prefix>_<time>.json`.
+
+    Manifest names end in the download time, so the newest sorts last. Each
+    file is checked against the SHA-256 in the manifest, so a result never
+    silently uses data that differs from what was recorded.
+    """
+    manifests = sorted((root / "data" / "manifests").glob(f"{prefix}_*.json"))
+    manifest = json.loads(manifests[-1].read_text())
+    paths = []
+    for entry in manifest["files"]:
+        path = root / entry["file"]
+        if hashlib.sha256(path.read_bytes()).hexdigest() != entry["sha256"]:
+            raise ValueError(f"{entry['file']} does not match its manifest")
+        paths.append(path)
+    return paths
