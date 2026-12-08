@@ -102,9 +102,18 @@ def same_clock_hour_before(timestamps: pd.Series, days: int) -> pd.Series:
 
 
 def lagged_consumption(
-    table: pd.DataFrame, timestamps: pd.Series, days: int
+    table: pd.DataFrame, hours: pd.DataFrame, days: int
 ) -> np.ndarray:
     """Boiler load (MW) at the same Finnish clock hour `days` days before each
-    of `timestamps`. Missing where the table has no load for that hour."""
+    forecast hour. Missing where the table has no load for that hour.
+
+    `hours` has columns `timestamp` and `issue_time`, as from forecast_hours.
+    Raises if a lagged hour is published after the issue time of its forecast,
+    so a lag set too short in the config stops the run.
+    """
+    lagged = same_clock_hour_before(hours["timestamp"], days)
+    published = published_at(pd.DataFrame({"timestamp": lagged}))["consumption_mw"]
+    if (published.to_numpy() > hours["issue_time"].to_numpy()).any():
+        raise ValueError(f"a {days}-day lag uses load not known at the issue time")
     load = table.set_index("timestamp")["consumption_mw"]
-    return load.reindex(same_clock_hour_before(timestamps, days)).to_numpy()
+    return load.reindex(lagged).to_numpy()

@@ -114,13 +114,22 @@ def test_whole_day_lag_to_a_repeated_clock_hour_uses_the_first():
 def test_lagged_consumption_is_missing_where_the_load_is_missing():
     table = hourly_table("2025-01-01 00:00", "2025-01-03 23:00")
     table.loc[table["timestamp"] == utc("2025-01-01 05:00"), "consumption_mw"] = np.nan
-    timestamps = pd.Series([utc("2025-01-03 05:00"), utc("2025-01-03 06:00")])
-    lagged = lagged_consumption(table, timestamps, 2)
+    hours = forecast_hours([pd.Timestamp("2025-01-03")], 1, 12)
+    lagged_hours = [utc("2025-01-03 05:00"), utc("2025-01-03 06:00")]
+    hours = hours[hours["timestamp"].isin(lagged_hours)]
+    lagged = lagged_consumption(table, hours, 2)
     assert np.isnan(lagged[0])
     assert (
         lagged[1]
         == table.set_index("timestamp").loc[utc("2025-01-01 06:00"), "consumption_mw"]
     )
+
+
+def test_lag_of_one_day_is_refused_because_day_before_is_not_complete():
+    table = hourly_table("2025-01-01 00:00", "2025-01-03 23:00")
+    hours = forecast_hours([pd.Timestamp("2025-01-03")], 1, 12)
+    with pytest.raises(ValueError, match="not known at the issue time"):
+        lagged_consumption(table, hours, 1)
 
 
 def change_unpublished(table: pd.DataFrame, issue_time: pd.Timestamp) -> pd.DataFrame:
@@ -154,7 +163,7 @@ def test_benchmarks_use_only_data_published_by_the_issue_time(day):
     ).all()
 
     for days in BENCHMARK_DAYS:
-        before = lagged_consumption(table, hours["timestamp"], days)
-        after = lagged_consumption(changed, hours["timestamp"], days)
+        before = lagged_consumption(table, hours, days)
+        after = lagged_consumption(changed, hours, days)
         assert not np.isnan(before).any()
         np.testing.assert_array_equal(before, after)

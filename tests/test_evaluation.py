@@ -67,28 +67,37 @@ def test_no_fold_forecasts_the_test_period():
 
 
 def predictions(rows: list[tuple]) -> pd.DataFrame:
-    """Predictions from (model, UTC hour, forecast, actual)."""
-    data = pd.DataFrame(
-        rows, columns=["model", "timestamp", "forecast_mw", "actual_mw"]
-    )
+    """Predictions from (model, UTC hour, forecast, actual, actual minutes)."""
+    columns = ["model", "timestamp", "forecast_mw", "actual_mw", "actual_minutes"]
+    data = pd.DataFrame(rows, columns=columns)
     data["timestamp"] = pd.to_datetime(data["timestamp"], utc=True)
     return data
 
 
-def test_comparable_hours_drop_hours_without_actual_or_some_forecast():
+def test_comparable_hours_drop_hours_without_actual_few_minutes_or_some_forecast():
     data = predictions(
         [
-            ("a", "2025-01-15 00:00", 1.0, 2.0),
-            ("b", "2025-01-15 00:00", 1.0, 2.0),
-            ("a", "2025-01-15 01:00", 1.0, np.nan),
-            ("b", "2025-01-15 01:00", 1.0, np.nan),
-            ("a", "2025-01-15 02:00", 1.0, 2.0),
-            ("b", "2025-01-15 02:00", np.nan, 2.0),
+            ("a", "2025-01-15 00:00", 1.0, 2.0, 60),
+            ("b", "2025-01-15 00:00", 1.0, 2.0, 60),
+            ("a", "2025-01-15 01:00", 1.0, np.nan, 0),
+            ("b", "2025-01-15 01:00", 1.0, np.nan, 0),
+            ("a", "2025-01-15 02:00", 1.0, 2.0, 60),
+            ("b", "2025-01-15 02:00", np.nan, 2.0, 60),
+            ("a", "2025-01-15 03:00", 1.0, 2.0, 44),
+            ("b", "2025-01-15 03:00", 1.0, 2.0, 44),
+            ("a", "2025-01-15 04:00", 1.0, 2.0, 45),
+            ("b", "2025-01-15 04:00", 1.0, 2.0, 45),
+            ("a", "2025-01-15 05:00", 1.0, 2.0, 61),
+            ("b", "2025-01-15 05:00", 1.0, 2.0, 61),
         ]
     )
-    kept = comparable_hours(data)
-    assert set(kept["timestamp"]) == {pd.Timestamp("2025-01-15 00:00", tz="UTC")}
-    assert len(kept) == 2
+    kept = comparable_hours(data, min_actual_minutes=45)
+    assert set(kept["timestamp"]) == {
+        pd.Timestamp("2025-01-15 00:00", tz="UTC"),
+        pd.Timestamp("2025-01-15 04:00", tz="UTC"),
+        pd.Timestamp("2025-01-15 05:00", tz="UTC"),
+    }
+    assert len(kept) == 6
 
 
 def test_monthly_errors_by_market_day_month():
@@ -96,9 +105,9 @@ def test_monthly_errors_by_market_day_month():
     # hour of market day 1 February.
     data = predictions(
         [
-            ("a", "2025-01-31 21:00", 110.0, 100.0),
-            ("a", "2025-01-31 22:00", 70.0, 100.0),
-            ("a", "2025-01-31 23:00", 250.0, 200.0),
+            ("a", "2025-01-31 21:00", 110.0, 100.0, 60),
+            ("a", "2025-01-31 22:00", 70.0, 100.0, 60),
+            ("a", "2025-01-31 23:00", 250.0, 200.0, 60),
         ]
     )
     errors = monthly_errors(data).loc["a"]

@@ -56,24 +56,29 @@ def validation_folds(config: dict) -> list[dict]:
     return folds
 
 
-def comparable_hours(predictions: pd.DataFrame) -> pd.DataFrame:
-    """Keep the hours where the load was measured and every model has a
-    forecast, so that all models are scored on the same hours.
+def comparable_hours(
+    predictions: pd.DataFrame, min_actual_minutes: int
+) -> pd.DataFrame:
+    """Keep the hours where the load was measured from at least
+    `min_actual_minutes` one-minute values and every model has a forecast, so
+    that all models are scored on the same hours.
 
     `predictions` has one row per model and hour, with columns `model`,
-    `timestamp`, `forecast_mw` and `actual_mw`. A forecast is missing when a
-    lagged load hour is missing in the data. Prints how many hours were left
-    out and why.
+    `timestamp`, `forecast_mw`, `actual_mw` and `actual_minutes`. A forecast is
+    missing when a lagged load hour is missing in the data. Prints how many
+    hours were left out and why.
     """
     by_hour = predictions.groupby("timestamp")
     no_actual = by_hour["actual_mw"].first().isna()
+    few_minutes = ~no_actual & (by_hour["actual_minutes"].first() < min_actual_minutes)
     no_forecast = by_hour["forecast_mw"].apply(lambda f: f.isna().any())
-    keep = ~no_actual & ~no_forecast
+    keep = ~no_actual & ~few_minutes & ~no_forecast
     print(
         f"comparable_hours: {keep.sum()} of {len(keep)} hours kept; "
         f"{no_actual.sum()} without measured load, "
-        f"{(no_forecast & ~no_actual).sum()} more without a forecast from "
-        f"some model"
+        f"{few_minutes.sum()} measured from fewer than {min_actual_minutes} "
+        f"minutes, {(no_forecast & ~no_actual & ~few_minutes).sum()} more "
+        f"without a forecast from some model"
     )
     return predictions[predictions["timestamp"].isin(keep.index[keep])]
 

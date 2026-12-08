@@ -44,17 +44,19 @@ VALUES = [
 if __name__ == "__main__":
     config_path = ROOT / "config" / "experiment.yaml"
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    # The files and the manifest names are looked up together from one list of
+    # sources, so the recorded manifests are the ones the table is built from.
+    files = {source: latest_download(ROOT, source) for source in SOURCES}
+    manifests = [latest_manifest(ROOT, source).name for source in SOURCES]
     temperatures = use_backup_stations(
-        read_hourly_temperatures(latest_download(ROOT, "fmi_temperature")),
+        read_hourly_temperatures(files["fmi_temperature"]),
         config["temperature_backups"],
     )
     table = build_hourly_table(
-        boiler=read_fingrid(latest_download(ROOT, "fingrid_371")[0], "consumption_mw"),
-        prices=read_day_ahead_prices(latest_download(ROOT, "entsoe_a44_fi")),
-        wind_forecast=read_fingrid(
-            latest_download(ROOT, "fingrid_246")[0], "wind_forecast_mw"
-        ),
-        wind=read_fingrid(latest_download(ROOT, "fingrid_75")[0], "wind_mw"),
+        boiler=read_fingrid(files["fingrid_371"][0], "consumption_mw"),
+        prices=read_day_ahead_prices(files["entsoe_a44_fi"]),
+        wind_forecast=read_fingrid(files["fingrid_246"][0], "wind_forecast_mw"),
+        wind=read_fingrid(files["fingrid_75"][0], "wind_mw"),
         temperature=national_weighted_temperature(
             temperatures, config["temperature_weights"]
         ),
@@ -62,7 +64,6 @@ if __name__ == "__main__":
     path = ROOT / "data" / "interim" / "hourly.parquet"
     path.parent.mkdir(parents=True, exist_ok=True)
     table.to_parquet(path, index=False)
-    manifests = [latest_manifest(ROOT, source).name for source in SOURCES]
     (path.parent / "hourly_manifests.json").write_text(json.dumps(manifests, indent=2))
     first, last = table["timestamp"].iloc[0], table["timestamp"].iloc[-1]
     print(f"saved {len(table)} hours, {first} to {last}, to {path}")

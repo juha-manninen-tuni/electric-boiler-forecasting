@@ -44,6 +44,13 @@ benchmarks:
   same_hour_last_week: 7
   same_hour_latest_complete_day: 2
 
+# Scoring. The actual hourly load is the mean of the one-minute values in the
+# hour. An hour with fewer minutes than this is not scored, because its mean
+# may not represent the hour. Hours with more than 60 values (offset or
+# interleaved timestamps in the source) are scored.
+evaluation:
+  min_actual_minutes: 45
+
 # Weights of the FMI stations (fmisid) in the national weighted temperature.
 # Each station is weighted by the electricity use of electric boilers in its
 # area, so the temperature reflects where the boilers are. Energiateollisuus ry
