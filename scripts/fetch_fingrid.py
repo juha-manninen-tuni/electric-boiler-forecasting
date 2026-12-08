@@ -1,7 +1,7 @@
 """Download a Fingrid open data dataset to data/raw/ as CSV, with a manifest in
 data/manifests/. Dates are UTC. The datasets used are 371 (electric boiler
 consumption), 246 (wind power forecast for the next day) and 75 (measured wind
-power); see boiler_forecast.data.fingrid for their units and publication times.
+power); see boiler_forecast.fingrid for their units and publication times.
 
 Usage: uv run python scripts/fetch_fingrid.py 371 2024-12-03 2026-12-07
 """
@@ -16,7 +16,7 @@ import pandas as pd
 import requests
 from dotenv import load_dotenv
 
-from boiler_forecast.data.manifest import write_manifest
+from boiler_forecast.manifest import write_manifest
 
 URL = "https://data.fingrid.fi/api/datasets/{dataset}/data"
 QUERY = {"format": "json", "pageSize": 20000, "sortBy": "startTime", "sortOrder": "asc"}

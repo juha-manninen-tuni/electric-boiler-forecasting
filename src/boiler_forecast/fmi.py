@@ -24,6 +24,9 @@ Source facts that the functions below rely on:
 These are observations, not forecasts: the temperature of the forecast day is
 not known at the issue time. Observed temperatures can only be used as lagged
 values, or in a separate, named perfect temperature forecast experiment.
+
+national_weighted_temperature combines the stations into one temperature with
+the weights in the config.
 """
 
 import xml.etree.ElementTree as ET
@@ -67,3 +70,47 @@ def read_hourly_temperatures(paths: list[Path]) -> pd.DataFrame:
     if temperatures.duplicated(["fmisid", "timestamp"]).any():
         raise ValueError("a station has the same hour in more than one document")
     return temperatures.sort_values(["fmisid", "timestamp"]).reset_index(drop=True)
+
+
+def national_weighted_temperature(
+    temperatures: pd.DataFrame, weights: dict[int, float]
+) -> pd.DataFrame:
+    """Weighted mean temperature of the stations for each hour.
+
+    `temperatures` has columns `timestamp`, `fmisid` and `temperature_c`, as
+    returned by read_hourly_temperatures. `weights` maps each fmisid to its
+    weight (from the config); the weights are normalised to sum to 1.
+
+    In an hour where some stations have no observation, the weights of the
+    stations that have one are scaled to sum to 1. This is a fill step, so it
+    prints how many hours it changed, and `temperature_missing_weight` gives
+    the share of the total weight that was missing (0 when every station has
+    a value). Hours without any observation are not in the result.
+
+    Returns columns `timestamp` (UTC, start of the hour),
+    `national_weighted_temperature_c` and `temperature_missing_weight`.
+    """
+    weight = temperatures["fmisid"].map(weights)
+    if weight.isna().any():
+        raise ValueError("a station in the data has no weight in the config")
+    data = temperatures.assign(
+        weight=weight, weighted=weight * temperatures["temperature_c"]
+    )
+    hourly = data.groupby("timestamp").agg(
+        weighted=("weighted", "sum"),
+        weight=("weight", "sum"),
+        stations=("fmisid", "size"),
+    )
+    all_present = hourly["stations"] == len(weights)
+    missing_weight = 1 - hourly["weight"] / sum(weights.values())
+    result = pd.DataFrame(
+        {
+            "national_weighted_temperature_c": hourly["weighted"] / hourly["weight"],
+            "temperature_missing_weight": missing_weight.where(~all_present, 0.0),
+        }
+    )
+    print(
+        f"national_weighted_temperature: weights rescaled in {(~all_present).sum()} "
+        f"of {len(result)} hours because stations were missing"
+    )
+    return result.reset_index()

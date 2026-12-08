@@ -33,6 +33,9 @@ uv run python scripts/fetch_fingrid.py 246 2024-11-01 2026-12-07     # wind fore
 uv run python scripts/fetch_fingrid.py 75 2024-11-01 2026-12-07      # measured wind
 uv run python scripts/fetch_entsoe_prices.py 2024-11-01 2026-12-07   # day-ahead prices
 uv run python scripts/fetch_fmi_temperature.py 2024-11-01 2026-12-07  # temperatures
+
+# Join all sources into one hourly table, data/interim/hourly.parquet.
+uv run python scripts/build_hourly.py
 ```
 
 Commands for running the experiments and regenerating the thesis figures will
@@ -46,7 +49,7 @@ data/manifests/         record of every data download (source, query, time, SHA-
 notebooks/              exploration only; no thesis result depends on a notebook
 figures/                generated thesis figures and tables
 scripts/                command-line entry points
-src/boiler_forecast/    the package: data, features, models, evaluation, plotting
+src/boiler_forecast/    the package, one module per topic (sources, hourly table, plots)
 tests/                  tests on small synthetic data
 ```
 

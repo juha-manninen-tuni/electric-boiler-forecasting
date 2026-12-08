@@ -3,7 +3,11 @@
 import pandas as pd
 import pytest
 
-from boiler_forecast.data.fmi import parse_hourly_temperatures, read_hourly_temperatures
+from boiler_forecast.fmi import (
+    national_weighted_temperature,
+    parse_hourly_temperatures,
+    read_hourly_temperatures,
+)
 
 
 def document(values: dict[str, str]) -> bytes:
@@ -56,3 +60,40 @@ def test_repeated_station_hours_raise(tmp_path):
         )
     with pytest.raises(ValueError, match="more than one document"):
         read_hourly_temperatures(sorted(tmp_path.glob("*.xml")))
+
+
+WEIGHTS = {1: 0.5, 2: 0.3, 3: 0.2}
+
+
+def observations(rows: list[tuple[str, int, float]]) -> pd.DataFrame:
+    table = pd.DataFrame(rows, columns=["timestamp", "fmisid", "temperature_c"])
+    table["timestamp"] = pd.to_datetime(table["timestamp"], utc=True)
+    return table
+
+
+def test_weighted_mean_when_every_station_has_a_value():
+    data = observations([("2025-01-01 00:00", 1, -10.0), ("2025-01-01 00:00", 2, 0.0)])
+    data = pd.concat([data, observations([("2025-01-01 00:00", 3, 10.0)])])
+    result = national_weighted_temperature(data, WEIGHTS)
+    assert result["national_weighted_temperature_c"].iloc[0] == pytest.approx(-3.0)
+    assert result["temperature_missing_weight"].iloc[0] == 0.0
+
+
+def test_weights_are_rescaled_over_the_stations_that_have_a_value():
+    # Station 3 is missing: (0.5 * -10 + 0.3 * 0) / 0.8 = -6.25.
+    data = observations([("2025-01-01 00:00", 1, -10.0), ("2025-01-01 00:00", 2, 0.0)])
+    result = national_weighted_temperature(data, WEIGHTS)
+    assert result["national_weighted_temperature_c"].iloc[0] == pytest.approx(-6.25)
+    assert result["temperature_missing_weight"].iloc[0] == pytest.approx(0.2)
+
+
+def test_weights_need_not_sum_to_one():
+    data = observations([("2025-01-01 00:00", 1, 4.0), ("2025-01-01 00:00", 2, 8.0)])
+    result = national_weighted_temperature(data, {1: 1.0, 2: 3.0})
+    assert result["national_weighted_temperature_c"].iloc[0] == pytest.approx(7.0)
+
+
+def test_station_without_weight_raises():
+    data = observations([("2025-01-01 00:00", 9, 1.0)])
+    with pytest.raises(ValueError, match="no weight"):
+        national_weighted_temperature(data, WEIGHTS)

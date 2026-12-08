@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from boiler_forecast.data.fingrid import read_fingrid
+from boiler_forecast.fingrid import read_fingrid
 
 HEADER = "startTime,endTime,value\n"
 

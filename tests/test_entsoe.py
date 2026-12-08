@@ -3,7 +3,7 @@
 import pandas as pd
 import pytest
 
-from boiler_forecast.data.entsoe import parse_day_ahead_prices, read_day_ahead_prices
+from boiler_forecast.entsoe import parse_day_ahead_prices, read_day_ahead_prices
 
 
 def document(*periods: tuple[str, str, str, dict[int, float]]) -> bytes:

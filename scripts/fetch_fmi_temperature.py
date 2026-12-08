@@ -11,7 +11,7 @@ from pathlib import Path
 
 import requests
 
-from boiler_forecast.data.manifest import write_manifest
+from boiler_forecast.manifest import write_manifest
 
 URL = "https://opendata.fmi.fi/wfs"
 QUERY = {

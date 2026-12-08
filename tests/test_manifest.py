@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from boiler_forecast.data.manifest import latest_download, write_manifest
+from boiler_forecast.manifest import latest_download, write_manifest
 
 
 def test_manifest_records_info_relative_paths_and_hashes(tmp_path):

@@ -13,7 +13,7 @@ from pathlib import Path
 import requests
 from dotenv import load_dotenv
 
-from boiler_forecast.data.manifest import write_manifest
+from boiler_forecast.manifest import write_manifest
 
 URL = "https://web-api.tp.entsoe.eu/api"
 FINLAND = "10YFI-1--------U"

@@ -1,0 +1,37 @@
+# Methodological choices of the experiments. Code reads these values; it does
+# not define them.
+
+# Periods are Finnish calendar days, from start up to but not including end.
+periods:
+  # Exploration, model selection and rolling-origin validation. Starts on the
+  # first full day of boiler data (Fingrid 371 starts 3 December 2024 12:29 UTC).
+  development: {start: "2024-12-04", end: "2026-12-01"}
+  # Final test period, never used for development. Proposed on 8 December
+  # 2026: a full winter that did not exist when the method was chosen. Still
+  # to be agreed with the supervisor.
+  test: {start: "2026-12-01", end: "2027-03-01"}
+
+# Benchmark: the same hour one week earlier, which is fully observed at the
+# issue time on the day before.
+baseline:
+  lag_days: 7
+
+# Weights of the FMI stations (fmisid) in the national weighted temperature.
+# They sum to 1 up to rounding and are normalised in code. Provided by Juha
+# Manninen on 8 December 2026.
+temperature_weights:
+  100968: 0.484000855   # Helsinki-Vantaa lentoasema
+  101124: 0.084449829   # Tampere Härmälä
+  104796: 0.072940422   # Lahti Sopenkorpi
+  100949: 0.063604618   # Turku Artukainen
+  101486: 0.060397662   # Seinäjoki Pelmaa
+  101485: 0.05597919    # Vaasa Klemettilä
+  101786: 0.054910205   # Oulu lentoasema
+  101237: 0.053769954   # Lappeenranta lentoasema
+  855522: 0.030644242   # Mikkeli lentoasema
+  101928: 0.018885405   # Rovaniemi rautatieasema
+  101632: 0.011865735   # Joensuu Linnunlahti
+  101044: 0.006592075   # Pori lentoasema
+  101150: 0.000997719   # Hämeenlinna Katinen
+  101586: 0.000926454   # Kuopio Savilahti
+  101194: 0.0000356328  # Kouvola Anjala
