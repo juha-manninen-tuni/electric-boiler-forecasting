@@ -5,3 +5,4 @@ saved results. This table maps each output to its current number in the thesis.
 
 | File | Thesis number | Produced by | Run ID |
 | --- | --- | --- | --- |
+| `monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261208T180735Z` (benchmarks only, uncommitted code) |

@@ -1,10 +1,12 @@
 """Build one hourly table of all sources in UTC from the newest downloads and save
-it to data/interim/hourly.parquet. Prints the gaps of each source and the
+it to data/interim/hourly.parquet, with the names of the manifests it used in
+data/interim/hourly_manifests.json. Prints the gaps of each source and the
 Finnish days that do not have 24 hours, which should be only the DST changes.
 
 Usage: uv run python scripts/build_hourly.py
 """
 
+import json
 from pathlib import Path
 
 import yaml
@@ -21,9 +23,16 @@ from boiler_forecast.hourly import (
     gap_report,
     unusual_local_days,
 )
-from boiler_forecast.manifest import latest_download
+from boiler_forecast.manifest import latest_download, latest_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
+SOURCES = [
+    "fingrid_371",
+    "entsoe_a44_fi",
+    "fingrid_246",
+    "fingrid_75",
+    "fmi_temperature",
+]
 VALUES = [
     "consumption_mw",
     "price_eur_mwh",
@@ -53,6 +62,8 @@ if __name__ == "__main__":
     path = ROOT / "data" / "interim" / "hourly.parquet"
     path.parent.mkdir(parents=True, exist_ok=True)
     table.to_parquet(path, index=False)
+    manifests = [latest_manifest(ROOT, source).name for source in SOURCES]
+    (path.parent / "hourly_manifests.json").write_text(json.dumps(manifests, indent=2))
     first, last = table["timestamp"].iloc[0], table["timestamp"].iloc[-1]
     print(f"saved {len(table)} hours, {first} to {last}, to {path}")
 

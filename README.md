@@ -36,10 +36,14 @@ uv run python scripts/fetch_fmi_temperature.py 2024-11-01 2026-12-07  # temperat
 
 # Join all sources into one hourly table, data/interim/hourly.parquet.
 uv run python scripts/build_hourly.py
-```
 
-Commands for running the experiments and regenerating the thesis figures will
-be added here as the code is written.
+# Rolling-origin validation of the development period; saves the predictions
+# to results/<run_id>/.
+uv run python scripts/run_experiments.py
+
+# Thesis tables from the newest run (or give a run_id), to figures/.
+uv run python scripts/generate_results.py
+```
 
 ## Repository structure
 
@@ -52,7 +56,8 @@ notebooks/              exploration only; no thesis result depends on a notebook
 results/<run_id>/       output of each experiment run (not in Git)
 figures/                generated thesis figures and tables
 scripts/                command-line entry points
-src/boiler_forecast/    the package, one module per topic (sources, hourly table, plots)
+src/boiler_forecast/    the package, one module per topic (sources, hourly table, features,
+                        evaluation, plots)
 tests/                  tests on small synthetic data
 ```
 

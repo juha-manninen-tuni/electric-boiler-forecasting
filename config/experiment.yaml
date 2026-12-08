@@ -1,7 +1,22 @@
 # Methodological choices of the experiments. Code reads these values; it does
 # not define them.
 
-# Periods are Finnish calendar days, from start up to but not including end.
+# Each forecast is issued on day D-1 at the issue hour (UTC) for the hours of
+# day-ahead market day D. Market days follow CET, so in Finnish time market day
+# D runs from 01:00 on D to 01:00 on D+1 (23 or 25 hours at the DST changes).
+# The market day is forecast, not the Finnish calendar day, because the prices
+# of its every hour are known at the issue time; the last Finnish hour of day D
+# belongs to market day D+1, whose prices are published only on D.
+# 12:00 UTC is after the publication of the prices of day D (12:45 CET, which
+# is 11:45 UTC in winter and 10:45 UTC in summer) and of Fingrid's wind power
+# forecast (10:00 UTC). The wind forecast covers Finnish calendar days, so for
+# the last hour of market day D it is not yet published at the issue time.
+forecast:
+  issue_days_before: 1
+  issue_hour_utc: 12
+
+# Periods are market days (see forecast above), from start up to but not
+# including end.
 periods:
   # Exploration, model selection and rolling-origin validation. Starts on the
   # first full day of boiler data (Fingrid 371 starts 3 December 2024 12:29 UTC).
@@ -11,10 +26,23 @@ periods:
   # to be agreed with the supervisor.
   test: {start: "2026-12-01", end: "2027-03-01"}
 
-# Benchmark: the same hour one week earlier, which is fully observed at the
-# issue time on the day before.
-baseline:
-  lag_days: 7
+# Rolling-origin validation within the development period. The training window
+# expands and the models are refit at the start of each month, then forecast
+# every market day of that month. A refit trains on the market days that are
+# complete at the issue time of the month's first forecast. The first refit
+# has about ten months of training data; winter 2024-25 is used only for
+# training.
+validation:
+  first_month: "2025-10"
+  last_month: "2026-11"
+
+# Benchmarks: the load at the same Finnish clock hour a given number of days
+# before the forecast day. Both days are complete at the issue time: the latest
+# complete market day is D-2, because market day D-1 ends at 01:00 Finnish time
+# on D.
+benchmarks:
+  same_hour_last_week: 7
+  same_hour_latest_complete_day: 2
 
 # Weights of the FMI stations (fmisid) in the national weighted temperature.
 # Each station is weighted by the electricity use of electric boilers in its
