@@ -7,7 +7,7 @@ from lagged load and each named experiment of the config trains LightGBM on
 the hours complete at the month's first issue time. Saves:
 
 - predictions.parquet: one row per model and forecast hour, with the actual load
-  and the number of one-minute values it is the mean of,
+  and the number of minutes it is the mean of,
 - config.yaml: a copy of the config,
 - run.json: the Git commit, whether the working tree had uncommitted changes, and
   the data manifests the hourly table was built from.
@@ -29,6 +29,7 @@ from boiler_forecast.features import (
     lagged_consumption,
     model_features,
 )
+from boiler_forecast.hourly import mask_short_hours
 from boiler_forecast.models import lightgbm_forecast, training_hours
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -70,6 +71,9 @@ if __name__ == "__main__":
         hours=1
     )
     table = table[table["timestamp"] < test_start.tz_localize("Europe/Helsinki")]
+    # One rule for scoring, training and lagged features: an hour measured from
+    # too few minutes has no load anywhere.
+    table = mask_short_hours(table, config["evaluation"]["min_actual_minutes"])
     # Every market day from the start of the development period to the last
     # forecast day, each with its own issue time. A day's features do not
     # depend on the fold, so they are built once; each fold trains on its

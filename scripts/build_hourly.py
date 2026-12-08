@@ -52,8 +52,9 @@ if __name__ == "__main__":
         read_hourly_temperatures(files["fmi_temperature"]),
         config["temperature_backups"],
     )
+    boiler = read_fingrid(files["fingrid_371"][0], "consumption_mw")
     table = build_hourly_table(
-        boiler=read_fingrid(files["fingrid_371"][0], "consumption_mw"),
+        boiler=boiler,
         prices=read_day_ahead_prices(files["entsoe_a44_fi"]),
         wind_forecast=read_fingrid(files["fingrid_246"][0], "wind_forecast_mw"),
         wind=read_fingrid(files["fingrid_75"][0], "wind_mw"),
@@ -70,8 +71,12 @@ if __name__ == "__main__":
 
     print("\nMissing hours by column:")
     print(gap_report(table, VALUES).to_string())
+    # A second copy of the series a few seconds apart puts two values in one
+    # minute; hourly_mean averages them to one minute.
+    shared = boiler["timestamp"].dt.floor("min").duplicated(keep=False).sum()
+    print(f"\nBoiler values that share a start minute with another: {shared}")
     partial = table["consumption_mw_count"].between(1, 59).sum()
-    print(f"\nHours with 1 to 59 of the 60 boiler values: {partial}")
+    print(f"Hours with 1 to 59 of the 60 boiler minutes: {partial}")
     partial = table["wind_mw_count"].between(1, 3).sum()
     print(f"Hours with 1 to 3 of the 4 measured wind values: {partial}")
     missing_weight = table["temperature_missing_weight"]

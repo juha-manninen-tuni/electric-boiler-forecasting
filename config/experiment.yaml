@@ -12,7 +12,8 @@
 # forecast (10:00 UTC). The wind forecast covers Finnish calendar days, so for
 # the last hour of market day D it is not yet published at the issue time.
 forecast:
-  issue_days_before: 1 issue_hour_utc: 12
+  issue_days_before: 1
+  issue_hour_utc: 12
 
 # Periods are market days (see forecast above), from start up to but not
 # including end.
@@ -63,10 +64,12 @@ experiments:
     features: [hour, weekday, holiday, load_d2_mw, load_d7_mw,
                price_eur_mwh, day_mean_price_eur_mwh]
 
-# Scoring. The actual hourly load is the mean of the one-minute values in the
-# hour. An hour with fewer minutes than this is not scored, because its mean
-# may not represent the hour. Hours with more than 60 values (offset or
-# interleaved timestamps in the source) are scored.
+# Scoring and features. The hourly load is the mean over the minutes of the
+# hour, where values that share a start minute (a second copy of the series a
+# few seconds apart in the source) are first averaged to one value. An hour
+# with fewer distinct minutes than this has its load set to missing before
+# anything is built (mask_short_hours), because its mean may not represent the
+# hour: it is not scored, not trained on and not used as a lagged feature.
 evaluation:
   min_actual_minutes: 45
 

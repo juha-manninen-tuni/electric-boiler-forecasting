@@ -10,6 +10,7 @@ from boiler_forecast.hourly import (
     build_hourly_table,
     gap_report,
     hourly_mean,
+    mask_short_hours,
     unusual_local_days,
 )
 
@@ -117,3 +118,41 @@ def test_hours_are_utc_across_a_dst_change():
     assert list(hourly["timestamp"]) == list(
         pd.date_range("2025-03-30 00:00", periods=3, freq="h", tz="UTC")
     )
+
+
+def test_two_values_in_the_same_minute_count_as_one_minute_with_their_mean():
+    data = series(["2025-03-14 05:00:15", "2025-03-14 05:00:45"], [10.0, 20.0])
+    hourly = hourly_mean(data, "price_eur_mwh")
+    assert list(hourly["price_eur_mwh"]) == [15.0]
+    assert list(hourly["price_eur_mwh_count"]) == [1]
+
+
+def test_duplicated_minutes_do_not_get_extra_weight():
+    # 60 minutes of 0 MW, and a second copy of the first four minutes at 120 MW
+    # a few seconds later. Each copied minute averages to 60 MW, so the hour is
+    # 4 * 60 / 60 = 4 MW; weighting all 64 values equally would give 7.5 MW.
+    starts = list(pd.date_range("2025-03-14 05:00", periods=60, freq="min"))
+    starts += list(pd.date_range("2025-03-14 05:00:06", periods=4, freq="min"))
+    data = pd.DataFrame(
+        {
+            "timestamp": pd.DatetimeIndex(starts).tz_localize("UTC"),
+            "consumption_mw": [0.0] * 60 + [120.0] * 4,
+        }
+    )
+    hourly = hourly_mean(data, "consumption_mw")
+    assert hourly["consumption_mw"].iloc[0] == pytest.approx(4.0)
+    assert hourly["consumption_mw_count"].iloc[0] == 60
+
+
+def test_mask_short_hours_masks_only_hours_with_too_few_minutes():
+    hourly = pd.DataFrame(
+        {
+            "timestamp": pd.date_range("2025-01-01", periods=4, freq="h", tz="UTC"),
+            "consumption_mw": [100.0, 200.0, 300.0, np.nan],
+            "consumption_mw_count": [60, 44, 45, 0],
+        }
+    )
+    masked = mask_short_hours(hourly, 45)
+    assert masked["consumption_mw"].isna().tolist() == [False, True, False, True]
+    assert masked["consumption_mw"].iloc[2] == 300.0
+    assert hourly["consumption_mw"].iloc[1] == 200.0  # the input is not changed

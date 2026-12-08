@@ -5,24 +5,33 @@ import pandas as pd
 
 
 def hourly_mean(data: pd.DataFrame, column: str) -> pd.DataFrame:
-    """Average `column` over each UTC hour, with the number of values averaged.
+    """Average `column` over each UTC hour, with the number of minutes averaged.
 
     The mean is right for power in MW, for MWh/h, and for prices in EUR/MWh,
     where the hourly price is the equal-weighted mean of the 15-minute prices.
     Energy in MWh would be summed instead.
 
-    Each value belongs to the hour in which its interval starts. The boiler
-    data (Fingrid 371) has periods where timestamps are offset by some seconds
-    from whole minutes, so a minute starting at 05:59:54 counts in hour 05.
-    A partial hour is the mean of the values it has, and `<column>_count` shows
-    how many that was. Hours between the first and the last value that have no
-    values are kept with a missing mean and a count of 0, so gaps stay visible;
-    nothing is filled.
+    Each value belongs to the minute and hour in which its interval starts. The
+    boiler data (Fingrid 371) has periods where timestamps are offset by some
+    seconds from whole minutes, so a minute starting at 05:59:54 counts in
+    minute 05:59 and hour 05. On 25 days from March to August 2025 the source
+    also has a second copy of the series a few seconds apart, so two values
+    share a start minute; a value and its copy differ by a median of 0.04 MW,
+    against about 1.1 MW between consecutive minutes.
+    Values that share a start minute are therefore averaged first, so that
+    every minute has the same weight in the hourly mean, and `<column>_count`
+    is the number of distinct minutes, not of values. Prices and wind have at
+    most one value per minute, so for them nothing changes.
+
+    A partial hour is the mean of the minutes it has. Hours between the first
+    and the last value that have no values are kept with a missing mean and a
+    count of 0, so gaps stay visible; nothing is filled.
 
     Returns columns `timestamp` (UTC, start of the hour), `column` and
     `<column>_count`.
     """
-    grouped = data.groupby(data["timestamp"].dt.floor("h"))[column]
+    minutes = data.groupby(data["timestamp"].dt.floor("min"))[column].mean()
+    grouped = minutes.groupby(minutes.index.floor("h"))
     hourly = pd.DataFrame({column: grouped.mean(), f"{column}_count": grouped.size()})
     hours = pd.date_range(hourly.index.min(), hourly.index.max(), freq="h")
     hourly = hourly.reindex(hours)
@@ -58,6 +67,27 @@ def build_hourly_table(
     for data, column in sources:
         table = table.merge(hourly_mean(data, column), on="timestamp", how="left")
     return table.merge(temperature, on="timestamp", how="left")
+
+
+def mask_short_hours(table: pd.DataFrame, min_minutes: int) -> pd.DataFrame:
+    """Set the boiler load (`consumption_mw`, MW) to missing in hours measured
+    from fewer than `min_minutes` distinct minutes (`consumption_mw_count`).
+
+    The mean of a few minutes may not represent the hour, so such an hour is
+    treated as unmeasured everywhere: it is not scored, not trained on and not
+    used as a lagged feature. Prints how many hours were changed and returns a
+    copy of the table.
+    """
+    short = table["consumption_mw"].notna() & (
+        table["consumption_mw_count"] < min_minutes
+    )
+    table = table.copy()
+    table.loc[short, "consumption_mw"] = float("nan")
+    print(
+        f"mask_short_hours: {short.sum()} hours with load measured from fewer "
+        f"than {min_minutes} minutes set to missing"
+    )
+    return table
 
 
 def gap_report(table: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
