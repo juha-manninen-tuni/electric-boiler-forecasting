@@ -39,6 +39,7 @@ STATIONS = {
     101150: "Hämeenlinna Katinen",
     101586: "Kuopio Savilahti",
     101194: "Kouvola Anjala",
+    100971: "Helsinki Kaisaniemi",  # backup for Helsinki-Vantaa
 }
 ROOT = Path(__file__).resolve().parents[1]
 

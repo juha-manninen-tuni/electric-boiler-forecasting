@@ -1,0 +1,1697 @@
+{
+  "url": "https://opendata.fmi.fi/wfs",
+  "query": {
+    "service": "WFS",
+    "version": "2.0.0",
+    "request": "getFeature",
+    "storedquery_id": "fmi::observations::weather::hourly::simple",
+    "parameters": "TA_PT1H_AVG",
+    "starttime": "2024-11-01T01:00:00Z",
+    "endtime": "2026-12-07T00:00:00Z"
+  },
+  "stations": {
+    "100968": "Helsinki-Vantaa lentoasema",
+    "101124": "Tampere H\u00e4rm\u00e4l\u00e4",
+    "104796": "Lahti Sopenkorpi",
+    "100949": "Turku Artukainen",
+    "101486": "Sein\u00e4joki Pelmaa",
+    "101485": "Vaasa Klemettil\u00e4",
+    "101786": "Oulu lentoasema",
+    "101237": "Lappeenranta lentoasema",
+    "855522": "Mikkeli lentoasema",
+    "101928": "Rovaniemi rautatieasema",
+    "101632": "Joensuu Linnunlahti",
+    "101044": "Pori lentoasema",
+    "101150": "H\u00e4meenlinna Katinen",
+    "101586": "Kuopio Savilahti",
+    "101194": "Kouvola Anjala",
+    "100971": "Helsinki Kaisaniemi"
+  },
+  "downloaded_at_utc": "2026-12-08T09:32:31.619451+00:00",
+  "files": [
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202411.xml",
+      "sha256": "c55e3fa157717483a334c48741388816164ce8b0f7fa102db9950cc8a8c5941e"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202412.xml",
+      "sha256": "5b1315ecf5ff22c7305183d68467f78fb05fb3de066b344b9b28229ad1474ced"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202501.xml",
+      "sha256": "e56d42e8999bffa491d69be19314d419e474d21816fbb994a7659aa595a034cc"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202502.xml",
+      "sha256": "8df78f60286c029073ae0af6dd3f200adb9717a8df47ffa3501a43924b6b4c32"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202503.xml",
+      "sha256": "37ad6114e42a6e42e9a4f56d2c10176cf7ad8bc94082d4f28bf686677ab44594"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202504.xml",
+      "sha256": "18e85ea978da68dd0bcf6c4035759fbe9ce7246d7d31fb4dbc038e6ebec80042"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202505.xml",
+      "sha256": "710dfea16ee1a4ed3b5895cb91712c0a77ef5be76f8d0b78199d9d0fbc1b2ad1"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202506.xml",
+      "sha256": "b3ea2a6b10abd81263a15af84549d6429e6d48762a91256b5b1f01d0bb456a14"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202507.xml",
+      "sha256": "1050090916922b2f57f178b6beef60afd1087f3cd7007f90bed279ef8f6d2720"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202508.xml",
+      "sha256": "e082aa717fa787acf4bac6424a630ff74ee005957da1c05e24b5eab9227ed5e3"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202509.xml",
+      "sha256": "20e8b30a0634e2b48e5f6c9892b4966e2872bfc9c607abc75ef12d5f4dca91f2"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202510.xml",
+      "sha256": "e1ccc7d39a4ab5a16536f5484dd8fb1a6c80a2606240d955e23c64494b09080b"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202511.xml",
+      "sha256": "b4cbd5cc29bf5c23e76e08ca5d0e5e543846fe3447fe5f7a60d5ecef13f19324"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202512.xml",
+      "sha256": "1fcd2e530e432d1dc08bf08435e2d59151a0e889b7ea67494ad35f7687a7ea31"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202601.xml",
+      "sha256": "0397f8aa079b2e4c4d7e7c0be799c6118cb248cc55a1a8b7d76a77dec5ee09e5"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202602.xml",
+      "sha256": "d6d1b83be8109532a6e46659463a0baf690691f70e5d4b29410e01232f4436f4"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202603.xml",
+      "sha256": "a35688ee7f0178ecb9a9800f203c8859ff4154bd0e5d80d2eb1e6b07ee27d65b"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202604.xml",
+      "sha256": "45499f6af1928707704483ea272c4ebc5f27b58d69370319832292846185c8a7"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202605.xml",
+      "sha256": "5cc99b1b01ca7525af2390dea6b29ff699632398b10a717118643f482e43b160"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202606.xml",
+      "sha256": "36a5d14e58fdc840608b6b43fed3f76df52bb4596bbb9a0023183916d77881ba"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202607.xml",
+      "sha256": "df8dd97252eb4c49e391d0c6f232866679f0aed6f8012af61ca442abb5ae08c2"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202608.xml",
+      "sha256": "884062c3605e2b4ce57ee4d2070614d3402583feb632d8adba69b8b32916e49a"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202609.xml",
+      "sha256": "4d7e84fb8c97847487e9ba37166ce3b78429632945295690533016b2efb3fc65"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202610.xml",
+      "sha256": "25df14f2a9b662f24b76bb27b1fad8ad823df854153775c021597949b95fa3b4"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202611.xml",
+      "sha256": "d7c41a5ae4fd7caef9c7e5d8092416c95064723d9d3402ea80f13a4a45b7b44d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100968_202612.xml",
+      "sha256": "3e9fcc2027e45a65812d1d449c5d81280b5f1d2aed9888b7ae95bd2a6d173c93"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202411.xml",
+      "sha256": "81b3cb1253ecee203ea8983abf552eb2a19248e7427a103d537e2fa6743bffe9"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202412.xml",
+      "sha256": "655ddb250f81d655b8f547e9f6d632665df222c1f182f1aa0941ad28d9703717"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202501.xml",
+      "sha256": "14b8720ea66ca11b9fb2bc986d1b497ba5ab4d16120f8f314947adb52fc0ac2d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202502.xml",
+      "sha256": "a7003a55dfc9bef4d441567960b8d1e519c5871d8b6031c03f93e8c2b3a2c238"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202503.xml",
+      "sha256": "87ccf3eb0edc87c7a4ae1fe2f78339637b5e3db00674c426121b3bb40b80d49e"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202504.xml",
+      "sha256": "3f1bf68286b49eacf26317944e8b480c528362e8eacecf85a08ede1b0728aa07"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202505.xml",
+      "sha256": "6479d5c53c0ad2897849ad317c1544890b17c2e7e66745a063665d32feb547bd"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202506.xml",
+      "sha256": "1f92bbf6b93dbc88018e2bd6cdedfb3bfc1340ec388aa8b11fe2021cecc287f5"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202507.xml",
+      "sha256": "e59eb05fa1f473e9eaf79b8c1d8b92ff811ae9787237d425dd989ccd1ca6d762"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202508.xml",
+      "sha256": "d35573424abce8ea713426eab3fb3eae095605a6f5367559f5d86a208abb79b6"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202509.xml",
+      "sha256": "668780416d8ccdbe19f451e5750f8813afdc255aee2ca376018e652d8f693973"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202510.xml",
+      "sha256": "f4491c00a4853dba57f1e46117f21cca372a80dc2d1b1cf3ff2279c894f5414d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202511.xml",
+      "sha256": "3040f0684ccf1e03cd56ca72721549711495c9128d8e7fc82885d957469defe8"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202512.xml",
+      "sha256": "3b789a5ecac33341963fa30f8cadb3720e6e7dcb738207f04c48658cba55311d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202601.xml",
+      "sha256": "779d53190b6d713710922b6f546c191963e0660a4fe137b5e30a583dce204374"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202602.xml",
+      "sha256": "64bc3ba6c8ca43222d3672be4aa80cf1425d8a9ee5253101ea973b3d80731613"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202603.xml",
+      "sha256": "aac1cb47ab8cdb69d1910d1e8a109a45220d8b1fda1894393d681a246299d543"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202604.xml",
+      "sha256": "c0395baad3c8cf3277e4b56019c69859e98cfbdc8065934e3d6558a70c594aad"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202605.xml",
+      "sha256": "aa7a11e9b01839c0b5e197e2a2a0a30e3b22d8b6d71e30c9ee603930f3edd325"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202606.xml",
+      "sha256": "5f4bf61ccd2d71e19d8252ca8716f0de402c7ad0f12d735bdab92b209633cddd"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202607.xml",
+      "sha256": "844363b969c74bc4ede94b85224550914ee5f78482916372347058e3c1565afe"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202608.xml",
+      "sha256": "de9379cc1f5a6441811e9a2b366147494b764eebc62c475511a4dc6dcd89cccc"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202609.xml",
+      "sha256": "69d8b6ef50d6b42e2e1e9debaee6b94c91a9a0b3da1beb50c7b9ef0c323be52d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202610.xml",
+      "sha256": "db86dd5e3d96398c462c0c90d4abad867506224b165154e9dfbc92f2dbcb7d8c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202611.xml",
+      "sha256": "caf124dca1f5dfb86cbbabf32be116bd49d71cdd4304153eaaec15fb7625c598"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101124_202612.xml",
+      "sha256": "15f6313c576552e5ea8bc1c8e53dc617811b8c2aa9e8ffa5e03faa2edaccf1a5"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202411.xml",
+      "sha256": "cad0c0a6b492df1f98c5a77b30444d31dc528dd78bba5c254962a0fd952fd750"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202412.xml",
+      "sha256": "ddf1b1eea0e4268b8ae8378074930871d76de8b0731036a755e2251d1006c24c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202501.xml",
+      "sha256": "f3cb3fb119cfeeb3f1f6af15449e9183e30a75b23291eaa0436ddd46caa69c84"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202502.xml",
+      "sha256": "d5fbefc679ae4488b957efb1050b289877b8b4e1cf1c2a43ad040d6afd9722f8"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202503.xml",
+      "sha256": "e9336ca4caa30361d8af6e524f698130b9782b5fddbdf9cda4036c07ee164cfe"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202504.xml",
+      "sha256": "9571e3f74095ae60ae8ad0a9cfad43793a539e3ffecea3dabd9c6c78ce8ea2c9"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202505.xml",
+      "sha256": "5730a9d15642367eb368e36d0da4dd6ae9fcde217a3cbc0429cdd4e1344ef47a"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202506.xml",
+      "sha256": "1519c2bac2fc27eb6bec3c00332cd9c6d8882fa1f5a00bcef44a3dead4d9b481"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202507.xml",
+      "sha256": "728a858f101cf3a942d802a130b36a88731ee2e1c878ede9b97f41e845644e77"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202508.xml",
+      "sha256": "13f2717ae7aa658fc97586483780189a50a0ca1e9b89f638ad384e4e9cb6d2ee"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202509.xml",
+      "sha256": "a5a95c1edafbd3c3502614b0779f4859e2b148d769a60a3382102f97c8a905ed"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202510.xml",
+      "sha256": "61c0637144553a09040d2ff745c8c5781506dede609b412843690493e0faf052"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202511.xml",
+      "sha256": "43e5f54a2e829cc2d4aa666a42e49926f010bf2dcfa06add97ebdd0c607ccb27"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202512.xml",
+      "sha256": "316d0ad5f2e2f2807666eee4de6a9219ed7cfb047b127bb683dea5014e9c63ec"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202601.xml",
+      "sha256": "042c766d190bc7a0dde9abc9300df946e897901ef30e1f4e82b1b2358f6aa3cf"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202602.xml",
+      "sha256": "b0d2e44dcb1259c50c2f47c2c324639be6c33c9d0e29d19f5c4cc8b661984915"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202603.xml",
+      "sha256": "5ccef599a2475e3adbcda2285d9fc82143a0a2596787a85e5ef1c13f7de554aa"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202604.xml",
+      "sha256": "39ac5c48f31ed0e12dc176c11e251ea284971691a58bcd7c24cff0042bcf0816"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202605.xml",
+      "sha256": "d833556d5c272b0f64732b1137203910b0bb5d7497bb2d9bd4f9a4fc66f8e3d7"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202606.xml",
+      "sha256": "8f1a72be3d51ad2265f420201ed6584ab271ce35b5cd6150483d5e3bc2ff52d7"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202607.xml",
+      "sha256": "87b7446858b4473814c8ec177d6371ee058dd65beb4195478bf2d1f2578b168e"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202608.xml",
+      "sha256": "5bee1ab692865cefa3cc23cf6430e09c5c51ddd12d2b0e166f3ad9ea7df29de9"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202609.xml",
+      "sha256": "23798de67c71d721a15a159dd9eabd9427af7fec40ac594d56550635c1491d04"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202610.xml",
+      "sha256": "ef19212172c7c6bd6a21742233de6e50eb113f4cf0923d9765408d30d3986a4c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202611.xml",
+      "sha256": "d993321afd5fb1fd2caca390771f3061b720c023914d9e88047b54c955c836f8"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_104796_202612.xml",
+      "sha256": "867e8f4e7cea16eb1c048435a4c2a7137d8ad0f02de6a11bd8133146c43ee4cd"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202411.xml",
+      "sha256": "f6cef005a83f4e51a2a3c4c142b6ec1d746d14fc3dd6a0747794de3750d7e866"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202412.xml",
+      "sha256": "76ab3a0c3c2de8b874fa3331023d6ea29fc178007b2b8e21bee6646fd3a29766"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202501.xml",
+      "sha256": "41120cec10a49b5feee6d43f67709991ee19c8bb9b44fa316d7af7a7a8350685"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202502.xml",
+      "sha256": "3b60107b113e3d878c0892e34ee6779355cccb72d8e3139a0bf6e78b0ab989ab"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202503.xml",
+      "sha256": "2538ed0a5c513b0086b0e9da3095156e927ff3b81496bfd3ed8bbb46e7f0d221"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202504.xml",
+      "sha256": "2599190bddd41d3d6d5904ac8de8181414e4e01a9c8db36ef5bbb2d58f162fb6"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202505.xml",
+      "sha256": "fdb38035418d8065c36465cb198f07a94c4adb28a2d549ae09fdd8608c282584"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202506.xml",
+      "sha256": "9120c7f572068962f17e862d37e2b87d3d23dbdc02a0c657e65f073e7861f22e"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202507.xml",
+      "sha256": "b1b56570f857d264c8aa58004df7166e18b8e0e9171c817bd63af09aacd94e08"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202508.xml",
+      "sha256": "5fc2b91369c57a75ab0023fba4fd20376d974315949603e0a209f44c00d89d29"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202509.xml",
+      "sha256": "9c4cb3983ec3679c3ba5d3a206306560271a9381c18447b64724e9a8c2185888"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202510.xml",
+      "sha256": "2e704a21a6823f466353e524c6413a72f7ae8c48daae148d8d5004c4f10bb751"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202511.xml",
+      "sha256": "dc6cc981ef51c7c21a689909fb7b13607e6c6d751d20aaced487ef5cc0ecde26"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202512.xml",
+      "sha256": "c4ad2552b93b2e4f5ca4db00ebfd4d2d809df9cb1acc9c76b66ffe93ef4733e9"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202601.xml",
+      "sha256": "2a5e997e1a1568aeb6cc04d54d140f11365063b9959f344bc4ae4a96ff59f439"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202602.xml",
+      "sha256": "c14ed77a1cfc1e206a6352cfd0eb72a04716575c91c2e1be041f09c0c32d85de"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202603.xml",
+      "sha256": "2889bb4029fa5edf977e757eae7fd0360004424d392460b52175d417331cf53e"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202604.xml",
+      "sha256": "30dd20f17e95d4d503b826e929448b2f67b364423e0404366be3c92ada2b15cf"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202605.xml",
+      "sha256": "e9dd158d3961fe71ed608de1a484f7b2af833a3c1d79e4aea93a34a5262ae8aa"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202606.xml",
+      "sha256": "14876afb3eb67e94ea5e729e7ebe56131ba629439e3fa9efba34d9bbc878e3ae"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202607.xml",
+      "sha256": "839e48daf6d748e683eefed82408964699581613a081878dad890ecf0af99bd2"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202608.xml",
+      "sha256": "49ce6789ab83f47fe5934aa1d70f4090df7adfa5aabfdf6465345269a1a9e30f"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202609.xml",
+      "sha256": "084d66ae5f6feb3f46c0e79eae3e91133f44d691fe6e1bea2a301d3e0ccf35f5"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202610.xml",
+      "sha256": "af8d7502a430b8b33b16e5a44b9ad4b444a44acd30027fb69947f2fbe2b351d9"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202611.xml",
+      "sha256": "41622e96b463840e22727d073e9f2f8dffeac205abac02b418000e5b105e3e7d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100949_202612.xml",
+      "sha256": "f2b2e2a736ef46917e68f965851e0f42950c2fffe8fffcc25cdf0c37646e8b34"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202411.xml",
+      "sha256": "8a99ebd7f9ee13370bae36c2b36b52ad0b9b153558e8bf747caebe34a63db802"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202412.xml",
+      "sha256": "bf20a5235c5b6f3713baa379b948cdd4c22669100458d2892d4b89e663d609f8"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202501.xml",
+      "sha256": "a0331d58bca1a82055f363c24d441c8e8f44ae06e4bb6f7d2c01fa078efcb01c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202502.xml",
+      "sha256": "14e903113dd6fc3ba0780a3a46a1d2108300fcedc78c4b9ec2a84971e002e0f2"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202503.xml",
+      "sha256": "9cc314a82ef9c5433a40561d8f06002b665bfea46dea0048d4340c1b70e373cd"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202504.xml",
+      "sha256": "271f73bdce858202b7666b3c27660ce334e9875ca44612d512f5490eed1fa354"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202505.xml",
+      "sha256": "8b438d24f0d2572a305e50474a0964fc716fd03fe5fb6ad6af450b2c9b0fcb10"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202506.xml",
+      "sha256": "84465fb46a8ea2f41328768d83b1709480352aaae942c8aac6fe3ab3042257a6"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202507.xml",
+      "sha256": "8fd1e5ff0797621932185f74acd8e77b3c1043c175f832167a06abf5c3745f9f"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202508.xml",
+      "sha256": "e5a9848603ade42af43cf6899d05c83073971cfa4ff217d6c0e13e48b9ca2a11"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202509.xml",
+      "sha256": "ab7ecca63ed28c0f04fe4fb16352b4a5a46e9e99fe1d6af78e76427d4521acf3"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202510.xml",
+      "sha256": "0420b6b9440ef382b0e7566f47ea118d2ef90844142d73b0cfca0d16dc50e437"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202511.xml",
+      "sha256": "330ec5f0a0f1345a00aa8f888711c3714e80f8932f2ce9ec0f1d47819b8ead07"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202512.xml",
+      "sha256": "4870c5ecffeb4742e1c503d1d493e63f30c92e235fa7eca8f2550a5c0e9d824b"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202601.xml",
+      "sha256": "93b6eb08f4dc485a7fb97558b18c5e93997170aa5f6c9931ad8b98da99547b9c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202602.xml",
+      "sha256": "2056dc5def3e1ebae0f4aca58b8d91f2e7d39552bcb4d44ae1700ad63ae254a6"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202603.xml",
+      "sha256": "d8c26d8158faa1e8ef21388534d6853a8201026986b549a18eab719c7c143113"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202604.xml",
+      "sha256": "dc8516c50ba8ea0db34f40d8cb4d5e4427ef81029de61314eaac1166658ce674"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202605.xml",
+      "sha256": "6431d824dbc9db7aa64b6e413721b2a54c88de8ee09531c6f13334da33a34a39"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202606.xml",
+      "sha256": "76fe5840b28e98cc0abdb1b0f2010f6999e8ba8f26d471c497ce494af04a0c5b"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202607.xml",
+      "sha256": "63634768673410949d1fadf10a863e19bcb03e049cca8199c1c9c76cb9aba81d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202608.xml",
+      "sha256": "10ded1472408b5ec9bcaca99da4d213f1b42d243585ab19afe7269c8beddb646"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202609.xml",
+      "sha256": "309dfe280bd72b8f713b593c99e17fa6e4ff00a6bc12458e0899e27be94fe7ff"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202610.xml",
+      "sha256": "a064563230d89846e1160a9b7b39aaa6fb0411398997dd9eaaa3eddc26792f48"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202611.xml",
+      "sha256": "f1ccab9610d42d690e5e295dbe9c4231a05f8b376fffdff5aa195d0e742a263d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101486_202612.xml",
+      "sha256": "afbc68e4a56059237a211453f84e49945010ba5af309cf7c9bf46c3c6f85b83e"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202411.xml",
+      "sha256": "474d06b333f0ab873a7940154acdce197f5184a4a5e3aa4823862da04aa42267"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202412.xml",
+      "sha256": "37c9acbf81bf1b93a1b27060aa3190c260febcc448ec9b096cf43291c516db71"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202501.xml",
+      "sha256": "7726394080860fdae5d3268595dab9c0c108080b81b4af775fc0a725888aa1e0"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202502.xml",
+      "sha256": "ce03cca1a331f8b82a2ae8c334f14e3fe54933b5382eba0838cdf56e6f68eb6a"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202503.xml",
+      "sha256": "4e8c931c57e39e035376916993eeb0871f58b6ef5a4f0e9890b440cf758d85c4"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202504.xml",
+      "sha256": "61e8c47784981271e2bc70c3c102a96156db80b92108c292d0fe110d05f0ef3f"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202505.xml",
+      "sha256": "451312874c6d12f59f687f2dc59d6ff3b17e8e31f57dd32d4caee9a6ac30c327"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202506.xml",
+      "sha256": "88f96c0ad8628303615adab5fe5cdc92a910e005a5d8bb5f80198de38f746332"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202507.xml",
+      "sha256": "1bfc080816418e4dd81ac7d688e787364ec826188f15a01d1f6e33bd832d7b29"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202508.xml",
+      "sha256": "56c9d553b3f68db110c10dc78c17f61775322099f844941df20bb43661b1511f"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202509.xml",
+      "sha256": "ccc4f448f02dcef7e35b542803604b7fdae7f3f117deaae315d33e055422f56e"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202510.xml",
+      "sha256": "9adea92929db441b270e2942bdd5fa91841829f247aed5ebced69fb42f739a96"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202511.xml",
+      "sha256": "5f54ea8eb09d3727791e33d3edbb5ca4d7a0b2b44465540dc2a95030c412a3c7"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202512.xml",
+      "sha256": "896e73afb282604bef5147e3d54cb6afccae46947da7d8d1a77dbd1734ba3972"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202601.xml",
+      "sha256": "8833f505b6a9be814aa89ce39f839102a17df0e516cc3988da0e75781e0d7723"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202602.xml",
+      "sha256": "18015b9f41be73f120a5cb97805de53aca918ea73933292aefac76a8d109ead6"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202603.xml",
+      "sha256": "02922fae4ceb229e9413b611326ff90cd8aeed1dd29f7cbf4d26b6d50aececba"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202604.xml",
+      "sha256": "0a926be2b0eed7ebf22ca5aed27ef4c8b3d727073b9147b214df3ff443c9ce6f"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202605.xml",
+      "sha256": "9b519915ee8b247a32a85a262ae6381dfb3296914bc80b6b40ff39548b46caf0"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202606.xml",
+      "sha256": "001b169c6d37ed54ddf40822364627e410a84dd6c84257c40120c522c6f41a42"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202607.xml",
+      "sha256": "3af1898970b74b8a6e03d89386a8eadb086b8528420188c8ef3daa2e8cc53f4e"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202608.xml",
+      "sha256": "8dd77f21e16dda99eb93fa58f7d551b142e0dc2f977cd37d22a65b69ec7999d6"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202609.xml",
+      "sha256": "08e70d8b3260a97313332743b123dcd127b4ffa83d4185335e8d104c33363c6f"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202610.xml",
+      "sha256": "434acafc1d2dc4e6e40670d93abf563c8012191ebd204eb79f2a0284e8176600"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202611.xml",
+      "sha256": "20f4017ef42d9a3b28ad071049aa8b28e5fa68f31584276b7b0fcd6561dbadd7"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101485_202612.xml",
+      "sha256": "cc4384e3e6e7f263ea761c5e129613695f531355a1cf013945c7a1ba415ecbb6"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202411.xml",
+      "sha256": "8573b67797980e6329d5495e185c5b589d243c56cb609f8d5358f5384fb96535"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202412.xml",
+      "sha256": "ba0557ca79b088e3064ce4ba61d62542c995ffd126b288be48a4e03f6826ddc1"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202501.xml",
+      "sha256": "1101aedc890f656f770e571e1153e17b766149c091ac2510a90206c3dfeb3ff0"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202502.xml",
+      "sha256": "2e9d6baae0425fa3053e8c6b49f6d65307f3bc6ce55b4159d16e3aa729e7a1c4"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202503.xml",
+      "sha256": "1a7cda3276a42a60d259d00856e227865f8bcb74c57ae9a894dcc73ee4c77633"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202504.xml",
+      "sha256": "1435ea7f26478b149ae95a41674272b88bdff78b569b60b8797730182afd6b9b"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202505.xml",
+      "sha256": "b1d37979b0b71698ecb6de9ac1bd8f80359fbf525866b1f56c3b3d283dc4c979"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202506.xml",
+      "sha256": "1fda1efc8901a09ddd37fd5a6f3f1da79d211464c87b5b573fa413d07d1ad225"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202507.xml",
+      "sha256": "06281e3a1a1d577c9677aaa8eced65fa73fad1f53a23b7646fe68eb6ed263ce8"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202508.xml",
+      "sha256": "229fe9b7bb3eae28624e79f2ba04beed6800903e9c9b98c14c5ad0404d8dc421"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202509.xml",
+      "sha256": "c63ed3caf17fa0b03fedd609af83db30ce074de2d79a97e25d913fefcf656c8e"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202510.xml",
+      "sha256": "359ecb5d3609980e0305848aa00958833da8b483604be079dcd69f414a4dface"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202511.xml",
+      "sha256": "e73bb6dc47ebde85e669d8c84c55deda1d92da17c0d1bbe22e012c607a02b182"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202512.xml",
+      "sha256": "9a96366f76f985669877eb676714aae02742c88aa5bc12128790184ee5af83e4"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202601.xml",
+      "sha256": "6ffa8e4d5c163b70a290627c445cf5e17592d058761667904df32d2aa82ace4a"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202602.xml",
+      "sha256": "4323e463cefd6e9ade7e29a2c61515827898413965c1cdda9f954815ddc90a7f"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202603.xml",
+      "sha256": "4c8c0d2de8f3139933c9601d3a84137c854b09dc5b245d7ae4bfa3709e1d43aa"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202604.xml",
+      "sha256": "734dc6df3fa30c7304f5985e266f5438245b285373754d9d769e1910e47863b3"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202605.xml",
+      "sha256": "76747785c8a087aa179f61c61fd732d7c78a481a7b397cd9aeef73e92fe3d545"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202606.xml",
+      "sha256": "302994ab2ef1d10a17aa9439e28c8a6da2edce98f2148092f9ea73c3dc054395"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202607.xml",
+      "sha256": "ce1f44326570014f25fe154af82e1fb1742673f08aa2333254e145b264c709c3"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202608.xml",
+      "sha256": "f573300330503e32a1e518442734a0feb5aa3dcba22d2e0a4d508a65d7fb6c10"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202609.xml",
+      "sha256": "2c1d790620d07c3abbb87d06bf6d10141bfd21780009e754886865f9e9a1d63e"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202610.xml",
+      "sha256": "36fd2f49acae48d9f0e4c8eca50c9fb3ea2cf558bc32470904d0a0b4a38193b3"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202611.xml",
+      "sha256": "47e934fed8b10fd2b04887786bac2dce3346fda9cdc4d74bf689b8b6f9646bcc"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101786_202612.xml",
+      "sha256": "a9b5b1318db23c0e6e4879bfc98d62414aaf763a10dce71733a6b62d55b83044"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202411.xml",
+      "sha256": "26e89d1f4044335ac1cbc9bfd7639d9ece96fd9a2c097844521dbc8697f89c58"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202412.xml",
+      "sha256": "ec28a5596cb489bcf58c4c07182771a76dc8d322d5a0cbc4ac092e75df1e7ee8"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202501.xml",
+      "sha256": "b5517df7bab43465cdc24e0f464150f0b050b78138dee08a1f0483f1a361712c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202502.xml",
+      "sha256": "236ac8b97ea796171f5b7a2679dcd6118d53447c123097a788f2cf5cdff7ae46"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202503.xml",
+      "sha256": "dc17acdd0bbda49cc327564b852a16f845748cc15cd7ed8c85d87c5c07f749e1"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202504.xml",
+      "sha256": "72d6e7d557ac9b45d236e626bef1c4fdc5a26f97c6f5f422e37dd123d97dac15"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202505.xml",
+      "sha256": "703a6de2552bf3dd2d6a4dc620fb3be0f368bcf96e8f4fa698c300f365f55310"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202506.xml",
+      "sha256": "6df5e8b5ebdb44913b11b070b4bf7ae954a49b8e2902ef3b4dce7628848c1383"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202507.xml",
+      "sha256": "0b5cd8ce431ac715e8bbb03d451283d59daf417e8be66dcb68523e02b3917c8c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202508.xml",
+      "sha256": "7abdbc880dd5b88e06bb892ea61b07f8021123ce7cd5087bf15554ba4e2c011a"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202509.xml",
+      "sha256": "f8ec950adc886cf7099b03d91c3c5c30cf124b3b0ff158cc2c1c0068d7c22e5c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202510.xml",
+      "sha256": "e519390f74c31a0e1528f5e5cffff986babcdd098bd5d2d30de71050e652df57"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202511.xml",
+      "sha256": "7782009c185643e169e02c0c42c8f62a06480514c6b17dfb4294e3771659637e"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202512.xml",
+      "sha256": "1b60986bdabf6e8fd86b023727e5206243c7ea1a691e0454b5decbc7b5afe05d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202601.xml",
+      "sha256": "1fd916c5ca0f610cdb9c598b252f16280aebfd8fdf74b74438e4139e47365252"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202602.xml",
+      "sha256": "6d9a40eb67e85c4590e9510c7f60923ffd4cb032b7589211259d6c962ed3f6df"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202603.xml",
+      "sha256": "d3cb44093ccf2a6b8d60b4188fa063c5cb231d38188135f5d02e610dd8014ab6"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202604.xml",
+      "sha256": "641f9a924645eb27d28300b0bea6e2c32ee34b4a2fc78eeea2e81cfffc3fd2d9"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202605.xml",
+      "sha256": "cf9a2024eef4b5dfabce3c3939bd1c1e9f2561e9bb48fe9adf13e5fab070ec1f"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202606.xml",
+      "sha256": "da5105c2ebbddc896d139e28e8f65e88ec8411eae7e363c5820073d2d92643b6"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202607.xml",
+      "sha256": "daea4a58c9f9cbf262a254f702ecd98198eb9f420e6baaa18280aba68f82ced8"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202608.xml",
+      "sha256": "3203192bca6a349f95430316b22dcf8732d2258f7fc19a38f084d6bddfb862cc"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202609.xml",
+      "sha256": "7f82c2c8e06b5ef177372fe14b7c4f5b05c3a2b9cbc5f8151f5e1f1d04b69e21"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202610.xml",
+      "sha256": "ed831785bb232da9e244a3650eee2fdabdb7b4b56d117c1bc41060c1f6dda201"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202611.xml",
+      "sha256": "2b53156620c01cdaef5876d308d903442ca3607e2d950c2d98c68aba851e3d86"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101237_202612.xml",
+      "sha256": "f4d4538a2155cfa0e2ff726ded92278d81e0d547846f71a428434fd5eddf68eb"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202411.xml",
+      "sha256": "e1589a9837f2d5635220449130642dbc7a8a9f58aa109f69d69fddfc134d0207"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202412.xml",
+      "sha256": "63fbe1ce3bfe6bb9585271e356209a8dc60ca60df17b81d3bb95521137bf7a4c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202501.xml",
+      "sha256": "d5d6fd79889d0a3b908501bc2459fcf7b4000c6dd17cefb96d22e57dc62e77e5"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202502.xml",
+      "sha256": "a02d5ca5fc448e41a6ee8c9152b1c1cae53a728c0dee5c1850c21525e00dd9ee"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202503.xml",
+      "sha256": "d2a05a62f81e3284a4379ab752f6996e04ec77345533b5d955489e0dcf8f28a9"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202504.xml",
+      "sha256": "e557dfbaf309feb32758fc021b662989185d767072fffc1510c7f7e335e43da6"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202505.xml",
+      "sha256": "dec3bf186cdda5b2e9855083ab9155beb00252f6d0837bc37ac150c930d54c03"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202506.xml",
+      "sha256": "19e3a2b7bad17ff03673e6ac32a4a56cb11c878511cffefa83b73fa795120008"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202507.xml",
+      "sha256": "a60701f75cf33417e186469707bb68a60efc9e7da955f122201603ce3944890f"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202508.xml",
+      "sha256": "5ce37edba0ad9199bf9c3372d7cb5a153a20541cce41efae353062762602778c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202509.xml",
+      "sha256": "0234dd5fe7cc64ce1e5995d8bf751c74c53e8ae2d5240b016453b14abfe5dde2"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202510.xml",
+      "sha256": "fd8438c2834865c7f518ab0fb02cfcfbf118e23f278be28e62c9471afc8f7a1d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202511.xml",
+      "sha256": "253ec54accf0b55a59aea012c50dd05bed6fba88a49b42f2b03579aff0846f2d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202512.xml",
+      "sha256": "deb65b4b1fcc358181432396f35a290456eeee46ffeb80ad17042e86e2427d21"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202601.xml",
+      "sha256": "9cc5d2fcbd2b83deb2c52174d73bbb775e18ff4a0439fcc81447f1897d22c8b8"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202602.xml",
+      "sha256": "5533c0c1dfbbd89bea9448a986e44cc37eafede656f010cebab6097c3239dad5"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202603.xml",
+      "sha256": "5ae76006936421cf4825b7ec7360335ff6830ebe8f320e29ce15bb4c33575af0"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202604.xml",
+      "sha256": "12e2f35717d6cc0311d51dabe1385efbe324ab2367298eef653fcae15f95696c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202605.xml",
+      "sha256": "877ad4cb3fea3a9eff985062667e7ade62a95e96fb9d07d81624f54b181db17f"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202606.xml",
+      "sha256": "4922bcc50bf75f94f5ac2d6974a59a33214ca5b778ddf44c4fb7bc606ca93027"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202607.xml",
+      "sha256": "a4d147fa019a54ded045c4eaa17d2fa659382d8cf9c15b9feeb334936e1f48cb"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202608.xml",
+      "sha256": "c1200703647ea77a29cb48c00efd1d075af974f1ff0f023f6a74206adb0cfb0c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202609.xml",
+      "sha256": "e70c04f49acb324a3b36892168ce13c2ee4a63eaa8895cb0be557ab5d554ac3d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202610.xml",
+      "sha256": "b42bd7993b4fad8aa365eb4b3bc55736045f101316f157ba4b60a5146f9204de"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202611.xml",
+      "sha256": "6784562e5af40906c12fa206a3eb1bb124dcf93b1b9478cecf67749c90674fb5"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_855522_202612.xml",
+      "sha256": "950a57f437c6c9692a10ced3a1ddd02b2d41d944d93dea1873d30710f1bef61d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202411.xml",
+      "sha256": "c59756e7d3149b9f74573586fdcf626d6b2866d404de6fa3859395b3051ada08"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202412.xml",
+      "sha256": "8deb9f50e6b3270f07d88149064044c5a7ce4a71f6ddcc58564d88891adfdd87"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202501.xml",
+      "sha256": "88044eb0cebd4e05b5a02c976cc2353c0ecff90e9dbb8d265d195ed88f6033e8"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202502.xml",
+      "sha256": "1249c37afb32ebec7a55c881950c195a8c8037d4005c6cea9c893848726279cc"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202503.xml",
+      "sha256": "6719fa3c755a4b651518dd925645622adf69dcefc3c614cebab37ecf72677ae5"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202504.xml",
+      "sha256": "89c22d5868f890fb7a1e7c134613fcad46dfd6b555cc4daf92529e8601095593"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202505.xml",
+      "sha256": "9028acb32976a98ca1bd804656aef01cfe5ab385bb9761c508a6f7f013ea2db0"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202506.xml",
+      "sha256": "fff5395e2ad5d784f947d80dc38ad67af5bef422ff843206153552c8f987a2b5"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202507.xml",
+      "sha256": "9d1736d4820c4184ca2f8a83a6710ad406f513ce74450bb82837dead7324d272"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202508.xml",
+      "sha256": "bde6c2095bf358f8e621efa83e8034bdde1e6f51bc4ff027ba9059b1cddaee44"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202509.xml",
+      "sha256": "b12c969bc88b953896b7169879c7f3df7ecc40c9fa4cd6c14c353aadac08c364"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202510.xml",
+      "sha256": "0670c2ff56e767db41cf85f1b4afe511451ed1444e29cb1aa12438b1130b5a80"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202511.xml",
+      "sha256": "9e91ca3dab0052f9d1994ada27e7f40b9ba7790b909ca8ac094989382c85b3b4"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202512.xml",
+      "sha256": "8f8772a1753b8771dbb9de8302997e7cb77aa88142b79b5543fd7b0021e202e7"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202601.xml",
+      "sha256": "cfac8ae0f85c66422ca391a80d6c91757b8fddb6ffe61e6a2143e43f7542c3b7"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202602.xml",
+      "sha256": "d0d8d6ce84cfd0279b52c69a24b99df09dadad6cd238929203940f6ce8c81074"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202603.xml",
+      "sha256": "2d67866a186a78f1ce969ebb0e429e8587ed45d57bbecf5b5d59590268a5ed04"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202604.xml",
+      "sha256": "945eeb864e001eac32465496ab2268cc1e1afaee6f06153db716388097412365"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202605.xml",
+      "sha256": "2e0dae225e3cbffaa4b0cab32f239185bd9184450a5b9abe206311804e3d2350"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202606.xml",
+      "sha256": "c674961fa2f1fa96678ea565e004da076d40c4120e6680c1fa5f30577d26d653"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202607.xml",
+      "sha256": "137ab8140773cbe738066bebd4d08dfea4486a892de9cab64c2c7d2bff974bd3"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202608.xml",
+      "sha256": "4913dbb5c1b7dc22db88f4724293bc80b651d78e23b4162c5f56682ddb03b8b2"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202609.xml",
+      "sha256": "3ba8eacdc1bd95954ce0a032dc13debe960b1536c6b017b2b5fff0cea7eab6e2"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202610.xml",
+      "sha256": "91d068902fccaf31bfd682a7849866ce06f81a3a2f8678217390e8445809a69c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202611.xml",
+      "sha256": "2e168dec7762f6cc8f5b93addf7f415155775f5233e00162f88fe5f72c95e5cd"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101928_202612.xml",
+      "sha256": "a651beeea9ac36ab47030855b96a4453a0cd08f2fd11d061da2bce6f4ae7b7aa"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202411.xml",
+      "sha256": "61d7fe2fe0099b4f8648ff1c5b1195eb04d6b2d0534f2193c8d4d8f1736aa844"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202412.xml",
+      "sha256": "22115b680488915a62a5c73e5ff14714f8f9ab14870f5268bc74a716083b266d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202501.xml",
+      "sha256": "ca2ef88ba575af089c97ebfbb17f0f4438a90ee9bc0e052eb5904db15a5b7845"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202502.xml",
+      "sha256": "2651f1b136592b781d23ee55de48aed3c9106b9d909ec2b374ecbc05a43d5e39"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202503.xml",
+      "sha256": "c27ea47be2d506a7f4ba00f979a5af0b84a78ccf4fa556ae59e629fd2179a7a4"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202504.xml",
+      "sha256": "3d9a5c18c942cf3a54ddb701af8ca261b3b73d5d9fc17d8844fc397c9d62cc2f"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202505.xml",
+      "sha256": "0b59f272861f6fd23c10c80e74f2a6da5c64fe892677fd3107351a93df76d373"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202506.xml",
+      "sha256": "a9e3768fdcb29873f6e26e680c9402eb06c1ee7dc3263edfc9c9f7794adb6808"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202507.xml",
+      "sha256": "cf76a4630d543d995b7b20d562140aa4b4093ef04eda4d7769ea1829884f543c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202508.xml",
+      "sha256": "472a4ebfe410f9b3dab8acbb4482a4f4e3cc498d5a02a222d80a0ca558f051d7"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202509.xml",
+      "sha256": "2928a88565bf263871454595e03e2f5957e45fb8964f890315da88cf62b5d42d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202510.xml",
+      "sha256": "eca2dbc73b376ae97e65673dbf290820a08195c9fdc0faba7c31e0cf7e44d557"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202511.xml",
+      "sha256": "6e65115960ede072ec3d030cfc06348735d3c9750b513b564709c8e347a28b25"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202512.xml",
+      "sha256": "a7fd8c5bc99562bc7fa970581aadfce0a7bfd8baa81d635b32a788b325176945"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202601.xml",
+      "sha256": "afea2d19de8ed582ca1c0aad3ecf2dc4ed6eb9b9ad16a370c8d30d6f12bcb919"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202602.xml",
+      "sha256": "79e71556ad618fbf21ec12e45c17a1a0c55378573b0a59215cda281058d01468"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202603.xml",
+      "sha256": "44240e3d6604144805e174b043a43b9327ab8766ab5e016aed28a4fbf32d939a"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202604.xml",
+      "sha256": "ce0f3eb50cd4cfeb58ecc0ee31350b9e0a809a19677e54a9ed457ae67f4d5183"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202605.xml",
+      "sha256": "7c45c515b97fd9d7f50ea7ce328a074d8851cdefdca969cb1db9f242fb3f8fb3"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202606.xml",
+      "sha256": "a1f07e8c9f8f8c3d04c40b8d7fe98315024f231ac5f756be2eaef7be36217ee8"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202607.xml",
+      "sha256": "977c31d92453ff8bc431ed63a28c34e3c5dc3b19169987e5f61ed3c33b3d590d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202608.xml",
+      "sha256": "28b22a4df98942e608ef408832e0ceea59f88037463faef07d6942deaf45a179"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202609.xml",
+      "sha256": "8dec3ca16e8187dc8ecedd3d4eb423d0cec4072c8ebc857d070efe3584461361"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202610.xml",
+      "sha256": "1ac555e37d99b17551e0a48a1b838d4bf7e45b855f28bee9b155d5b39b7bda43"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202611.xml",
+      "sha256": "5814d720991ae27c5fc965eb3e7543d5e6ed61b4c6454b47135d9253b89c71ad"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101632_202612.xml",
+      "sha256": "a6c01a40fae3ce5110cacfdfea2b54e198cb4afa3fdc8674cdbe2b2f0ba3ef67"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202411.xml",
+      "sha256": "bb03c311c101012940f7832565f4dd25f7e3add9d71710dfd3200fee2ebb36b7"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202412.xml",
+      "sha256": "f3a456334b3c2dcc28c7e796005f94f53d0fd914d8b0091fe090edecb813134b"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202501.xml",
+      "sha256": "004228a527ab430adb3ef97456f84d274bd348dbe16bdbfefae1575383fb0dfe"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202502.xml",
+      "sha256": "3e22c9436e491f9b5b76707ad3d6e9bdb7b6cc31e024f9c9a2cffc1f0811d87c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202503.xml",
+      "sha256": "ec0eee664e50996d2565711ecbe4dec7618f76e8771febbd42d3c140f980af6a"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202504.xml",
+      "sha256": "f554c7cf5ae8ba26418eafd5424cabbf9dedd096ed66c0ece86603eb9890c955"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202505.xml",
+      "sha256": "115c0c9e16fdd09097bce92000b5a2147ae3922ce61bd5018cebadc07f090732"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202506.xml",
+      "sha256": "6c055cbbafb28fd66840555752c23b69252c2ac5d7782591e4a7835c9ab4ccfc"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202507.xml",
+      "sha256": "203b6be64d259f6dedb4da67740c50403066d5b903050201dfe4775519b3df80"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202508.xml",
+      "sha256": "af4a43578cbe99c8a11f3a04160eacaa8c8f2da20fab7e0b4e431ee971a486a0"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202509.xml",
+      "sha256": "ac9ed4bf58014afaa23b924d29ca45df64cb20e89ae75d5438d4e312abf16d75"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202510.xml",
+      "sha256": "24b9d0fc1d0ed2cf19b8b18f6d24805313949930499b21affe3232fba7909fba"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202511.xml",
+      "sha256": "52f8560f9181f97c56613ad232eab7b3d95408570c3dea142842e67b2beecbc2"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202512.xml",
+      "sha256": "b74569496c0e94263b42cc6b7456651a5984df932d90177dd36eb8476701df2c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202601.xml",
+      "sha256": "9c2db405b98f45df5905ed9785d3ebc469478e0b9795fee11e42fb12ce43ddf9"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202602.xml",
+      "sha256": "7fd5ac372ef9cd52a28f8ff90bc32d1c6973fe015a91d32c401e105f2d6691d0"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202603.xml",
+      "sha256": "bb38fc76bdaf9dd2f916ffd5df316e1c0589a616c1d94776bf3dc8bb40901527"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202604.xml",
+      "sha256": "80ad97d492e3f218db1464d1f9d4c2871fe1d9f01415f6d60cc2ae7b1dd8f019"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202605.xml",
+      "sha256": "d15bc87e065ffbaf6b6e4121231942516bc8da77ad27e82e2c7074e5378e3950"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202606.xml",
+      "sha256": "4ac1f08013917e609d906068eec4ea888e3ee092b86a4f0faa67a4fe73e9382e"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202607.xml",
+      "sha256": "b5cfd9098cb9ea2aebc0cd02584452bf8fd7f81c5242f3d73a0f5e0fbcbfaf25"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202608.xml",
+      "sha256": "afd748ad07ff44a7aa42507d04da97ef158fc967ea1f2e53fc2e47d9c7ca7b76"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202609.xml",
+      "sha256": "c6ddf06a591363f94df02dc3d82a26b628b904ba8347bb0835cabfe9c5bbf0d1"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202610.xml",
+      "sha256": "ddf068d10deedaa9c13a406f8155e800df7adec3d2fc4eb2bab77d39e1b92dee"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202611.xml",
+      "sha256": "82fd626760c07c1ed3cd1fa0dfc4ed0445f905be311486361ebfd88e90176bd3"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101044_202612.xml",
+      "sha256": "26bd1175234b3da5c2a994c0658df6f5da0548e8ae256b1aae1d9ac3562e0fd6"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202411.xml",
+      "sha256": "c5398108e74c61da2c5c9bd0315b5cfd90eed140e3decbc16a538624b7832e19"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202412.xml",
+      "sha256": "27d344bb4da522e3676dc01554647c1cece7c8aeba85c2ae8496f4f439a9b42e"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202501.xml",
+      "sha256": "48e53b48f8cd2c738eca48b130a980803b5aa6a6d0a4f22cbd5d0e47999f275c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202502.xml",
+      "sha256": "157402cc3639b13e0c59bdceff54c87c657d79b0c453b79a5d8bf6a8d320bbb2"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202503.xml",
+      "sha256": "6a91d0ec77615d04035280792b0ccceaf6526d9f63feea998e844327e0acd55b"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202504.xml",
+      "sha256": "5f55033199418dafb7728874e02a9f90fc207916ec58a181d0bff508044ea7f1"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202505.xml",
+      "sha256": "c8369783e3977b9a328742290d21962672510607e4e8ddcd2925290790b315cc"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202506.xml",
+      "sha256": "4643681b26f5d367d4191b71679d6ec6b8baffe3df49a242b4ad6ccbc3983030"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202507.xml",
+      "sha256": "ea177cd03f3006f91e94aa2b57351bcaf3ea16dfe6af56a5624b0c195fcaecce"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202508.xml",
+      "sha256": "a91235fd3ae77088df11457fce72cb0cbc40c1b0cffbe9eabb2e5634904d2711"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202509.xml",
+      "sha256": "08c7f3f43e6c181180c6b56f9a7ee3bf87c94160149834e475bc5f7ca788b624"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202510.xml",
+      "sha256": "911e4a4e4747964298e4ebb19b8753d7ae153c055064cc444552247a4e8ac9b3"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202511.xml",
+      "sha256": "2104ba49ccbc7e451d6b6229c5d677ebaf094af2cd4844bd36b2444c6fe4f297"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202512.xml",
+      "sha256": "fb805ffae12e4f67abbeec7f2422aaa0720af3b2d4ce611ba0f18ad2df5131d7"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202601.xml",
+      "sha256": "367182cb717bd3db00c98c500b0b788d33c8d93bcd5afcd161c7de98fbfd8949"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202602.xml",
+      "sha256": "f079e85206ebe48bd68143a9ffbb6bab171d3375abb77e46833de1c9c18ae81a"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202603.xml",
+      "sha256": "1a18cbc582f2f337bf0b27d75837284f01da6f46619ad8821f0422cb8da69dcd"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202604.xml",
+      "sha256": "3ef9b1ea2afa53a99c1564f808e5a7522ed97b9d332f84fd880d640349af89b2"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202605.xml",
+      "sha256": "6c89d415f76187f4288d834b98445c6c8bb6c9fa4a07f2019a7a7f4644a065f0"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202606.xml",
+      "sha256": "976ef3adaa7d81861195a0a2866c71f7010e6091d0b9b5ddc659161f39a2642e"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202607.xml",
+      "sha256": "d99820285502545ee5adf04598a7857e9a3c20b639854160d14f906951bc4288"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202608.xml",
+      "sha256": "dd882aa0e88df9f6ff043a9b79e1eb2dbddd1faba126c19723f12a151503c956"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202609.xml",
+      "sha256": "1316d520787669c472c9eb329f65e43b60cd9faa745fecfa9a946f1ae8e98faa"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202610.xml",
+      "sha256": "1e0bdc8eb449310fb4172657ea73be7f4845f66d5c8d86c5c41e315a606e8f6b"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202611.xml",
+      "sha256": "5de24892544e5215d94a799ab314d531ed9b4d0b6b2f47f89a29d9f7ed21dac3"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101150_202612.xml",
+      "sha256": "189e8b09522c871ce843bc489e0749e93c4b099167d8136ec0d465ac691601bc"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202411.xml",
+      "sha256": "29fc8c5a38092dfa98ae6d3653b9584182892269beb15511b11dadbe102626d2"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202412.xml",
+      "sha256": "07fbda9ecea9464e871f020deb6ed1de7c31880ad54d467b7182b466cd11ab3f"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202501.xml",
+      "sha256": "6d7970ef2ff3ee91cc37650e7e2f82faad7e802c6a9f2cda41df0e688555eaea"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202502.xml",
+      "sha256": "2a2aade2f7234c38bc56de9c7eea6218a08f16a62f17c36c64bbb4c08d49a802"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202503.xml",
+      "sha256": "714325b62d68fe9306fcfccdff6941e09c92e6e9db4659dc0eefc77af91ca56c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202504.xml",
+      "sha256": "62cb536b055ea207948ecbb80a2b1ce9dc1de09248fdd9ddafdfd43d64b60679"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202505.xml",
+      "sha256": "6343a2fbd2b605e51b318d4e888d4f76c9b97c1cd7c5723e83b852d3d25a6e2a"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202506.xml",
+      "sha256": "d6806384a6d14741c73f49c4a798a973dc75473f874133eb3fb63ff70d756af8"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202507.xml",
+      "sha256": "c6d4ede7b935d58b24ab9c2722a5c7fb1154aeec56e4ff78e70967660d05a46c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202508.xml",
+      "sha256": "4f9a88a72fda6a99b5b238d559b249854f3864ff7b25f0fe928dbf9b6cd02831"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202509.xml",
+      "sha256": "e24f9e479788818c681c52547eddcb149385a6997a55a3deef972b866bf9d02b"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202510.xml",
+      "sha256": "ae93d90de29dbb99ebfd525528e0ba5aa51af142ed4dba78a7ed4943d84d1aa8"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202511.xml",
+      "sha256": "a5b602a98dddbf4f4b77f858fafb83ee03452760ba1d2c6d131cbb83605789eb"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202512.xml",
+      "sha256": "ba4f7d52890de72493780cfc382b9ffd5626fc361b30c140406d8ac32c0405d4"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202601.xml",
+      "sha256": "42e28a6303b111611991f1d83a7fd61913aea7099dc78d221e61538d296b8981"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202602.xml",
+      "sha256": "8dec828328ef51f1a9e19f4bcc8b874f9ac1d89d8b665c6bb7de72fe901cc12c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202603.xml",
+      "sha256": "d10605f3b3751ffd9b19a50f40d241ea1fb2bcb8291498bd08fc17f1c4dceef6"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202604.xml",
+      "sha256": "b332f40ffc2f2837b91851a363a4aebe71e2023fe6a8f216941bc9a3c6fd4462"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202605.xml",
+      "sha256": "fba9b72d477df031345b242d5cea5abad4bcea76188c4bd4da7e1a932d7fc1af"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202606.xml",
+      "sha256": "1643dd82e4899c255d4709b15b687349107ec420942da33345cfb97fb076f20f"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202607.xml",
+      "sha256": "0cdabf49dc6b38b4c424b62cb69bbbb200f64675e58cccc634f23465fb4652a7"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202608.xml",
+      "sha256": "3e809b6e26380afd95e5664a06690f9109ba00aad46d8df59cb5d419aa315926"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202609.xml",
+      "sha256": "5bea3f16c056d5c166b734661c533b0600ccbbb9a5f9d6bec946d44bfc4247bf"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202610.xml",
+      "sha256": "3ae9c8450b8ebe3557abbd288de1f71214b2e1ec2455d1c306663f6cdb7bf0b6"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202611.xml",
+      "sha256": "64e4327dec0feaf032d28332a53dbac951ee70ae8b411227045c201b26dcb002"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101586_202612.xml",
+      "sha256": "25527659ab6e732b6b5a1e947bb9b2704431c1c2e59231e53e9a18c9fa61fb96"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202411.xml",
+      "sha256": "1b0aedfb4dbf4503f55443fc4fb6c4909207708e94adbae608aeb671a40f4653"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202412.xml",
+      "sha256": "e277c31c99877051745dcace8a7039c9620906a22b8f3babcf5e1a4b8f3bfd14"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202501.xml",
+      "sha256": "8b5c0805480d250d0abd47a953c1cf47c5bb568545fd02b19f9ccf2ab1c04a5c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202502.xml",
+      "sha256": "cc6463b3e40c5f8a1fc2d91837d485dc1c18e8efcb5e5133a5d67e7044655653"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202503.xml",
+      "sha256": "2545d959c06dc66f515425123ed283c7f97bd25e9a990c1d7184f38f11c51841"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202504.xml",
+      "sha256": "9afab78fb73193ac33a08557e24ef3a6a4b2cc2b9566b72287530f6e40de3819"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202505.xml",
+      "sha256": "edd4d70d15c6dfb87fe09bd71bcb2a8ebb8a12b29f3e6258391d0310665f9c69"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202506.xml",
+      "sha256": "5bd050123963ce02342f2c5b6a2c1d90bd3f8aaab77d0ac341576076780e2fb1"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202507.xml",
+      "sha256": "77aebad0d1cd229688da416d061051ce69511a332eb3192eb7f427d3f3fe558c"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202508.xml",
+      "sha256": "8efb574369af3fee2f1eaaca433ac713ee78c427a02fbfb2e4e0b75d81437f31"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202509.xml",
+      "sha256": "1b3407f442a26d010f223b73557329fc3fb8decb12bab52f0bbe88c8435ee004"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202510.xml",
+      "sha256": "0648f5d9400367642b087de598cfa52db31a418712d57f34a5e95d9bd4525f62"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202511.xml",
+      "sha256": "91350ff74b23699dc8ec0dd9867f18f6bed952ea435cc6b8acdb71a25f5180fa"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202512.xml",
+      "sha256": "5daa9b9d37ef3b2a6a6f3bac161b0d17d7f43d805e1525e0ca8a1f097f16d564"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202601.xml",
+      "sha256": "469af7a390457c3cd7af5e66ae80a8585f4dfb5e5cb454b1873fb1fd98bb6fc0"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202602.xml",
+      "sha256": "18e4edc9469b2eff54f511f56080a7116c9d1e9c68991c8d4f86c2a2b26b0c01"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202603.xml",
+      "sha256": "2b41ddc3817d483775f2f80ef217e1cccd723a2c6766ff871aacf1d54ee54648"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202604.xml",
+      "sha256": "cb844f2330247a8e9346f993088dcedc5f076a0db2dbdbdec3d048c1c427baf4"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202605.xml",
+      "sha256": "602933cecda7b54e0a81bb90dc8712a9292e7b6b2354be62d4744571846ddd19"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202606.xml",
+      "sha256": "9f747bcc95a63ac4a600be9453dc87c6732ee5994ad5593edc53f85d47239e63"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202607.xml",
+      "sha256": "c585694e939dd3d15dbb9c33f57695aaec49513ffe85c11d736491e17e28bc44"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202608.xml",
+      "sha256": "0973f19217c46eee1c364e1c4ab150855b35d9cf4b692a70c5a5fd0586b06b9a"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202609.xml",
+      "sha256": "a3f235341b2ae835ac4991f0185737fb9e2ee799257c46a3e23c8d28e933363e"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202610.xml",
+      "sha256": "2eb4a233debf9b2ba4c687264fce9dcc803e02bfabe1f284dd1c73fb3ba7f4df"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202611.xml",
+      "sha256": "172a7093f629ab68370d54591861913ad6e1a18527d94e8010c5660e800fc5ca"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_101194_202612.xml",
+      "sha256": "d9116bb0a00942507a8716d86a97e60a56580fce1df23ff93230731144bb6d06"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202411.xml",
+      "sha256": "c7054a8357e381e765e0e89134e3868c72b6b18963b665a3458a4669a8a110f4"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202412.xml",
+      "sha256": "485f7db37c61259fc872e914d630ee40acd58d31cb596532c62b1fa266fe1ff9"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202501.xml",
+      "sha256": "30e371dc00b4d24bc9b267f995ee6eb11df7891eaf20e72a0a41ec1a7264ca7e"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202502.xml",
+      "sha256": "1e8fecb7fa0e98f2f1ef8627a4ad748ca7c46f5ac98c6bf1d076767071009c4f"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202503.xml",
+      "sha256": "2b843af7327fb0f21660015c7bf8dffe9923707f392e570ad9859cc37524487d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202504.xml",
+      "sha256": "5b6d111e3fa2b26bc7654fe32f76581a6c71aea4cab64f2f03921effba1aca27"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202505.xml",
+      "sha256": "52c40bb731f62224a0b08b49ede8ed1d6dd4af694ebea31db17e15b49a277918"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202506.xml",
+      "sha256": "b320bc3a95a8cde84722d49da864eb9159e05d73cbb58cad62817f76fd527fb5"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202507.xml",
+      "sha256": "f2073040a3d480a4537320470c4bfb3ef943a92aea6dd73b07a0e0dc3863c8e9"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202508.xml",
+      "sha256": "b3289b9473fc711d9c1fe096c58025409266a17f9b8289f76d0ae82b469c13e9"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202509.xml",
+      "sha256": "25fd82464a3b14e60301edbd0264e281c68efd7dacd0269140b64cd283fee403"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202510.xml",
+      "sha256": "08d66c0a9505cd546f192e45c1b42fd34d3394a473ebe315aaeada5f350ec2ee"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202511.xml",
+      "sha256": "c0ad652613e1029b55d5627b09475acc0a079fe5b544e954ce63e8b11c5d2d25"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202512.xml",
+      "sha256": "0f2132f692a6edd938634c71d846c4a9be952bd70ee5a75cbf785df1df6857aa"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202601.xml",
+      "sha256": "daebe6ba734c43fc1d64b74409e3f8cc38bcf29d7c4c79d63a664b2add380c9d"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202602.xml",
+      "sha256": "1fc78da3b703ddad6bd398a3bb72275976a2a99818161d6b3eb6d6e3f8e018ab"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202603.xml",
+      "sha256": "471547b0f694ea425c9f1c6304be2c31e6661ce1201a80d06f432beefba86b4f"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202604.xml",
+      "sha256": "c7a5c661cfda8721a88dfd02ab75701d1d559a6d6a92fa49ec0274e9d26450a4"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202605.xml",
+      "sha256": "5c5a7560ddca3b126389c877d533d956192a54c9a7f46f30f0d6623000e92f8b"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202606.xml",
+      "sha256": "48eba994ea001558226d2c77b1623264e3196a837da2989a962d63c74da6b329"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202607.xml",
+      "sha256": "cb2d0dd45791c0f87f9820c3e54899718760e4302502fa527d2c154f5dc1c1c3"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202608.xml",
+      "sha256": "91a53b30b51db7d8121fd376d100a7ea723008b4e0dcbe977f698c2599dcdb23"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202609.xml",
+      "sha256": "be77d4ce8dee2b31a0f8b0ab194aa5b15cd93677653a14e9e3b63dbcd1725137"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202610.xml",
+      "sha256": "527901e877226e84ec982a34d43439fe749ebfceed0926263be0c2a1ff74e2a4"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202611.xml",
+      "sha256": "8ef60057ed5987eb34e1ad09fcda1b1f7aa6a8918971dec7c7a5236bc0673cf0"
+    },
+    {
+      "file": "data/raw/fmi_temperature_20261208T093231Z_100971_202612.xml",
+      "sha256": "c79aeb9e15bd3ab9887f71297cb971fa33cbe0026fe3462faecee0a7a0720d89"
+    }
+  ]
+}

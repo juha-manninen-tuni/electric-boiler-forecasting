@@ -7,6 +7,7 @@ from boiler_forecast.fmi import (
     national_weighted_temperature,
     parse_hourly_temperatures,
     read_hourly_temperatures,
+    use_backup_stations,
 )
 
 
@@ -97,3 +98,28 @@ def test_station_without_weight_raises():
     data = observations([("2025-01-01 00:00", 9, 1.0)])
     with pytest.raises(ValueError, match="no weight"):
         national_weighted_temperature(data, WEIGHTS)
+
+
+def test_backup_fills_only_the_hours_the_main_station_lacks():
+    # Main station 1 lacks 01:00; backup 9 has 00:00 and 01:00 but not 02:00.
+    data = observations(
+        [
+            ("2025-01-01 00:00", 1, -5.0),
+            ("2025-01-01 02:00", 1, -6.0),
+            ("2025-01-01 00:00", 9, -3.0),
+            ("2025-01-01 01:00", 9, -4.0),
+        ]
+    )
+    filled = use_backup_stations(data, {1: 9})
+    assert list(filled["fmisid"]) == [1, 1, 1]
+    assert list(filled["temperature_c"]) == [-5.0, -4.0, -6.0]
+
+
+def test_backup_with_no_value_leaves_the_hour_missing():
+    data = observations([("2025-01-01 00:00", 1, -5.0), ("2025-01-01 00:00", 2, 0.0)])
+    data = pd.concat([data, observations([("2025-01-01 01:00", 2, 1.0)])])
+    filled = use_backup_stations(data, {1: 9})
+    assert len(filled) == 3
+    assert list(filled.loc[filled["fmisid"] == 1, "timestamp"]) == [
+        pd.Timestamp("2025-01-01 00:00", tz="UTC")
+    ]

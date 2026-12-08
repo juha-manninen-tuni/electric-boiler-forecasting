@@ -11,7 +11,11 @@ import yaml
 
 from boiler_forecast.entsoe import read_day_ahead_prices
 from boiler_forecast.fingrid import read_fingrid
-from boiler_forecast.fmi import national_weighted_temperature, read_hourly_temperatures
+from boiler_forecast.fmi import (
+    national_weighted_temperature,
+    read_hourly_temperatures,
+    use_backup_stations,
+)
 from boiler_forecast.hourly import (
     build_hourly_table,
     gap_report,
@@ -31,7 +35,10 @@ VALUES = [
 if __name__ == "__main__":
     config_path = ROOT / "config" / "experiment.yaml"
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-    temperatures = read_hourly_temperatures(latest_download(ROOT, "fmi_temperature"))
+    temperatures = use_backup_stations(
+        read_hourly_temperatures(latest_download(ROOT, "fmi_temperature")),
+        config["temperature_backups"],
+    )
     table = build_hourly_table(
         boiler=read_fingrid(latest_download(ROOT, "fingrid_371")[0], "consumption_mw"),
         prices=read_day_ahead_prices(latest_download(ROOT, "entsoe_a44_fi")),

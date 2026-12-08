@@ -10,7 +10,7 @@ Source facts that the functions below rely on:
   T matched the mean of the 10-minute temperatures in the hour before T
   (mean difference 0.03 and 0.08 C) and not the hour after (0.29 and
   0.83 C).
-- A missing hour is left out of the response. The 15-station download of
+- A missing hour is left out of the response. The 16-station download of
   8 December 2026 (1 November 2024 to 7 December 2026, 18,384 hours per
   station) lacks 2 to 174 hours per station. The longest gaps are 73 hours
   at Turku Artukainen from 13 October 2026 and 27 hours at Kuopio Savilahti
@@ -25,8 +25,18 @@ These are observations, not forecasts: the temperature of the forecast day is
 not known at the issue time. Observed temperatures can only be used as lagged
 values, or in a separate, named perfect temperature forecast experiment.
 
-national_weighted_temperature combines the stations into one temperature with
-the weights in the config.
+use_backup_stations fills hours a main station lacks from its backup station,
+and national_weighted_temperature combines the stations into one temperature
+with the weights in the config.
+
+Helsinki Kaisaniemi is the backup for Helsinki-Vantaa lentoasema. It has a
+value in all 20 hours Helsinki-Vantaa lacks (it lacks 97 hours itself, 95 of
+them from 19 October 2026). It is warmer: by 0.8 C on average and 1.1 to
+1.4 C in December to February, as a city-centre station by the sea. In the
+hours where both have a value, using Kaisaniemi in place of Helsinki-Vantaa
+changed the national temperature by 0.60 C on average (mean error +0.38 C),
+whereas leaving Helsinki-Vantaa out and rescaling the weights changed it by
+0.77 C (mean error -0.44 C).
 """
 
 import xml.etree.ElementTree as ET
@@ -114,3 +124,31 @@ def national_weighted_temperature(
         f"of {len(result)} hours because stations were missing"
     )
     return result.reset_index()
+
+
+def use_backup_stations(
+    temperatures: pd.DataFrame, backups: dict[int, int]
+) -> pd.DataFrame:
+    """Use a backup station's value in the hours its main station lacks.
+
+    `backups` maps a main fmisid to its backup fmisid (from the config). For
+    each hour where the main station has no observation and the backup has
+    one, the backup's temperature is added under the main station's fmisid,
+    so it gets the main station's weight. The backup stations' own rows are
+    then dropped: they have no weight of their own. The backup measures at
+    a different place, so this is a fill step, and it prints how many hours
+    it filled.
+
+    Takes and returns columns `timestamp`, `fmisid` and `temperature_c`.
+    """
+    tables = [temperatures[~temperatures["fmisid"].isin(backups.values())]]
+    for main, backup in backups.items():
+        main_hours = temperatures.loc[temperatures["fmisid"] == main, "timestamp"]
+        fill = temperatures[
+            (temperatures["fmisid"] == backup)
+            & ~temperatures["timestamp"].isin(main_hours)
+        ]
+        print(f"use_backup_stations: {len(fill)} hours of {main} taken from {backup}")
+        tables.append(fill.assign(fmisid=main))
+    filled = pd.concat(tables)
+    return filled.sort_values(["fmisid", "timestamp"]).reset_index(drop=True)

@@ -35,3 +35,9 @@ temperature_weights:
   101150: 0.000997719   # Hämeenlinna Katinen
   101586: 0.000926454   # Kuopio Savilahti
   101194: 0.0000356328  # Kouvola Anjala
+
+# Backup stations, main fmisid: backup fmisid. In an hour the main station
+# lacks, the backup's value is used with the main station's weight. A backup
+# has no weight of its own.
+temperature_backups:
+  100968: 100971  # Helsinki-Vantaa lentoasema: Helsinki Kaisaniemi
