@@ -1,0 +1,19 @@
+{
+  "url": "https://data.fingrid.fi/api/datasets/75/data",
+  "query": {
+    "startTime": "2024-11-01T00:00:00Z",
+    "endTime": "2026-12-07T00:00:00Z",
+    "format": "json",
+    "pageSize": 20000,
+    "sortBy": "startTime",
+    "sortOrder": "asc"
+  },
+  "downloaded_at_utc": "2026-12-08T12:15:19.116469+00:00",
+  "rows": 73345,
+  "files": [
+    {
+      "file": "data/raw/fingrid_75_20261208T121519Z.csv",
+      "sha256": "238759e97057c15c32512698219033ed02278c643005ff7d30cda4c10ea818b3"
+    }
+  ]
+}
