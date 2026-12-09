@@ -49,6 +49,12 @@ uv run python scripts/generate_results.py
 # to export the outputs already saved in the notebook. nbconvert is not a
 # project dependency: --with installs it for this command only.
 uv run --with nbconvert python -m nbconvert --to html --execute notebooks/03_exploration.ipynb --output-dir results/notebooks
+
+# Strip the outputs from all notebooks, in place. The pre-commit hook does this
+# on every commit; if it strips anything, the commit stops, so `git add` the
+# notebooks and commit again. To strip one notebook, give its path instead:
+# uv run python -m nbstripout notebooks/03_exploration.ipynb
+uv run python -m pre_commit run nbstripout --all-files
 ```
 
 ## Repository structure
