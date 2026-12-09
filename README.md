@@ -55,6 +55,10 @@ uv run --with nbconvert python -m nbconvert --to html --execute notebooks/03_exp
 # notebooks and commit again. To strip one notebook, give its path instead:
 # uv run python -m nbstripout notebooks/03_exploration.ipynb
 uv run python -m pre_commit run nbstripout --all-files
+
+# Convert predictions.parquet to csv for easier exploration
+uv run python -c "import pandas as pd;
+pd.read_parquet('results/20261209T082557Z/predictions.parquet').to_csv('predictions.csv', index=False)"
 ```
 
 ## Repository structure
