@@ -44,6 +44,12 @@ benchmarks:
   same_hour_last_week: 7
   same_hour_latest_complete_day: 2
 
+# Benchmark: the mean load over the 7 latest complete market days, D-8 to D-2,
+# as a flat forecast for every hour of day D. It follows the recent level of
+# the load but not its hourly shape.
+mean_benchmarks:
+  mean_last_7_complete_days: {first_day_before: 8, last_day_before: 2}
+
 # Gradient-boosted trees (LightGBM), first version: the target is the load in
 # MW, with no adjustment for the growth of the boiler fleet.
 # LightGBM's default settings, not tuned. Only the seed and a fixed thread

@@ -3,8 +3,9 @@ predictions to results/<run_id>/, where run_id is the start time in UTC.
 
 Reads data/interim/hourly.parquet (built by scripts/build_hourly.py) and
 config/experiment.yaml. Each month of the validation, the benchmarks forecast
-from lagged load and each named experiment of the config trains LightGBM on
-the hours complete at the month's first issue time. Saves:
+from lagged load or from the mean load of recent days, and each named
+experiment of the config trains LightGBM on the hours complete at the month's
+first issue time. Saves:
 
 - predictions.parquet: one row per model and forecast hour, with the actual load
   and the number of minutes it is the mean of,
@@ -27,6 +28,7 @@ from boiler_forecast.evaluation import validation_folds
 from boiler_forecast.features import (
     forecast_hours,
     lagged_consumption,
+    load_level,
     model_features,
 )
 from boiler_forecast.hourly import mask_short_hours
@@ -101,6 +103,18 @@ if __name__ == "__main__":
                 fold_hours.assign(
                     model=model,
                     forecast_mw=lagged_consumption(table, fold_hours, lag),
+                )
+            )
+        for model, window in config["mean_benchmarks"].items():
+            predictions.append(
+                fold_hours.assign(
+                    model=model,
+                    forecast_mw=load_level(
+                        table,
+                        fold_hours,
+                        window["first_day_before"],
+                        window["last_day_before"],
+                    ),
                 )
             )
         is_train = training_hours(

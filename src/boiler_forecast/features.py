@@ -149,11 +149,11 @@ def load_level(
     market days from D-`first_day_before` to D-`last_day_before`, where D is
     the hour's market day.
 
-    Not yet used: the first models forecast the load in MW, and a later
-    version divides the target and the lags by this level, because the
+    Used as a flat benchmark forecast (mean_benchmarks in the config). A later
+    model version divides the target and the lags by this level, because the
     capacity of the boiler fleet is not published and the level grows. The
-    mean is over
-    the hours that have a load; prints how many levels had hours without one.
+    mean is over the hours that have a load; prints how many levels had hours
+    without one.
     Missing only if no hour of the window has a load. `hours` has columns
     `market_day`, `timestamp` and `issue_time`, as from forecast_hours.
     """
