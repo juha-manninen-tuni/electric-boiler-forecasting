@@ -42,7 +42,7 @@ uv run python scripts/build_quarter_hourly.py
 # to results/<run_id>/.
 uv run python scripts/run_experiments.py
 
-# Thesis tables from the newest run (or give a run_id), to figures/.
+# Thesis tables from the newest run (or give a run_id), to figures/<run_id>/.
 uv run python scripts/generate_results.py
 
 # Export a notebook with its outputs to HTML in results/notebooks/. Notebooks

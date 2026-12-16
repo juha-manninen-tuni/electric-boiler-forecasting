@@ -1,7 +1,10 @@
 """Make the thesis tables from the saved predictions of one run. Never trains
 models.
 
-Writes figures/monthly_errors.csv: the errors of each model by month and over
+Writes the outputs to figures/<run_id>/, so that every thesis table can be
+traced to the run it was made from; regenerating a run overwrites its files.
+
+figures/<run_id>/monthly_errors.csv: the errors of each model by month and over
 all months, on the quarter-hours where every model has a forecast and the load
 was measured from enough minutes (from the run's copy of the config). Besides
 MAE, bias and the largest errors, it has rMAE against the config's reference
@@ -49,6 +52,9 @@ if __name__ == "__main__":
         comparable_quarters(predictions, evaluation["min_actual_minutes"]),
         evaluation["rmae_reference"],
     )
-    errors.round(3).to_csv(ROOT / "figures" / "monthly_errors.csv")
+    figures_dir = ROOT / "figures" / run_id
+    figures_dir.mkdir(exist_ok=True)
+    errors.round(3).to_csv(figures_dir / "monthly_errors.csv")
+    print(f"saved {figures_dir / 'monthly_errors.csv'}")
     with pd.option_context("display.width", 200, "display.max_rows", 100):
         print(errors.round(3).to_string())

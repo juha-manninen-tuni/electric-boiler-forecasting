@@ -128,3 +128,38 @@ thesis): the model ranking is unchanged, and the 15-minute MAE of each model
 is close to its hourly MAE in `20261215T090000Z`, as expected from the small
 within-hour variation of the load. After: a run on a clean tree once this
 change is committed.
+
+---
+
+## 16 December 2026, plan reorganised into phases
+
+**Change:** `docs/implementation_plan.md` replaced by a plan in phases A–E.
+The same three model families (LASSO, LightGBM, MLP) run in every phase. The
+feature set is chosen once in phase B. Phase C is the baseline without
+explicit drift handling; phase D adds capacity normalisation, a
+level-relative target and a two-stage energy × shape model. TK2 (price
+forecast error, before gate closure) is developed on the validation months
+before the freeze, and the test period runs after it, once its data are
+available in March 2027.
+
+**Why:** the supervisor's notes on concept drift (16 December 2026) and the
+need to show how much drift handling improves on a baseline in this data.
+A separate trend model is left as future work. TK2 comes before the freeze
+because it is developed on the validation months like everything else.
+
+**Runs:** clean run `20261216T110310Z` at commit `c7c8eeb` is the first
+15-minute run and closes the entry on the 15-minute resolution.
+
+---
+
+## 16 December 2026, A3: figures per run
+
+**Change:** `scripts/generate_results.py` writes its outputs to
+`figures/<run_id>/` instead of overwriting `figures/monthly_errors.csv`.
+`figures/README.md` names each output by its run folder.
+
+**Why:** each thesis table must be traceable to the run it was made from,
+and A4 adds a second output file. Report only; no prediction changes.
+
+**Runs:** `figures/20261216T110310Z/monthly_errors.csv` is byte-identical to
+the table the old code wrote for run `20261216T110310Z`.

@@ -1,8 +1,7 @@
 # Implementation plan
 
 The single plan for the forecasting work, 16 December 2026. It replaces every
-earlier plan and instruction file. Copy it over `docs/implementation_plan.md`
-in the repository.
+earlier plan and instruction file.
 
 Written against commit `c7c8eeb` ("Finalize quarter-hour resolution") and its
 clean run `20261216T110310Z`.
@@ -98,7 +97,6 @@ evaluation:
     - [lightgbm_without_prices, lightgbm_with_prices]
     - [lasso_without_prices, lasso_with_prices]
     - [mlp_without_prices, mlp_with_prices]
-  skill_reference: price_rank_benchmark
 ```
 
 Until A5 exists, use `same_time_latest_complete_day` in place of the
@@ -513,14 +511,29 @@ the shares of every day average 1, and a 100-quarter day keeps its energy.
 ### D5. Compare with the baseline
 
 The pairs [phase C experiment, phase D experiment] are in
-`evaluation.comparisons` since before the first phase D run. Test each with the
-Giacomini–White test. With about ten tests, treat single p-values near 0.05
-with caution.
+`evaluation.comparisons` since before the first phase D run: for each family
+and price variant, the normalised and the level-relative experiment against
+the phase C experiment (12 pairs), and the two-stage model against phase C
+LightGBM with the same price variant, whose shape stage it shares (2 pairs).
+Test each with the Giacomini–White test. With 14 tests, treat single p-values
+near 0.05 with caution.
 
 Then choose the final setup for each family: the phase C version or one
 drift-handling method. Write the rule in the decision log before the phase D
-runs, for example: adopt a method only if its Giacomini–White p-value against
-phase C is below 0.05 for that family.
+runs. Suggested rule, to be confirmed:
+
+- The with-prices pair decides, because the with-prices setup is the one
+  carried on to TK2 (E1). A method is eligible for a family if its
+  Giacomini–White p-value against the phase C with-prices experiment is
+  below 0.05.
+- If both methods are eligible, the one with the lower 15-minute MAE over the
+  validation months is chosen. If neither is, the family keeps its phase C
+  version.
+- The without-prices model of the family uses the same method, so that the
+  value of prices is measured on the same setup.
+- The two-stage model is not a family and replaces no family's setup. It is
+  reported as a diagnostic of which stage, energy or shape, limits the
+  accuracy.
 
 Optional: rerun the final setup with a 180-day window. Rossi (2013)
 recommends reporting results for more than one window length.
@@ -588,24 +601,3 @@ Update the research questions and the "key assumption" paragraph in
   Forecasting, doi:10.1016/B978-0-444-62731-5.00021-X
 - Tibshirani 1996, JRSS B 58(1), 267–288,
   doi:10.1111/j.2517-6161.1996.tb02080.x
-
----
-
-## Appendix: decision-log entry to add now
-
-```
-## 16 December 2026, plan reorganised into phases
-
-**Change:** `docs/implementation_plan.md` replaced by a plan in phases A–E.
-The same three model families (LASSO, LightGBM, MLP) run in every phase. The
-feature set is chosen once in phase B. Phase C is the baseline without
-explicit drift handling; phase D adds capacity normalisation, a
-level-relative target and a two-stage energy × shape model.
-
-**Why:** the supervisor's notes on concept drift (16 December 2026) and the
-need to show how much drift handling improves on a baseline in this data.
-A separate trend model is left as future work.
-
-**Runs:** clean run `20261216T110310Z` at commit `c7c8eeb` is the first
-15-minute run and closes the entry on the 15-minute resolution.
-```
