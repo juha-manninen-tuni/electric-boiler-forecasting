@@ -163,3 +163,40 @@ and A4 adds a second output file. Report only; no prediction changes.
 
 **Runs:** `figures/20261216T110310Z/monthly_errors.csv` is byte-identical to
 the table the old code wrote for run `20261216T110310Z`.
+
+---
+
+## 16 December 2026, A4: Giacomini–White test
+
+**Change:** `evaluation.giacomini_white` tests whether model B is more
+accurate than model A, one-sided, on the daily mean absolute errors of the
+two models on the same comparable quarters: the multivariate test of Lago et
+al. (2021, Section 5.5) with the test function (1, d_{t−1}) and a χ²(2)
+p-value. The pairs are fixed in `evaluation.comparisons` before any p-value
+was seen: [`same_time_latest_complete_day`, `lightgbm_with_prices`] (the
+benchmark becomes `price_rank_benchmark` in A5) and
+[`lightgbm_without_prices`, `lightgbm_with_prices`]. `generate_results.py`
+writes `figures/<run_id>/model_tests.csv` with the mean daily MAE of each
+model, the number of days and the p-value. The mean daily MAE weights every
+day equally, so it can differ slightly from the 15-minute MAE of
+`monthly_errors.csv` on days with dropped quarters.
+
+**Why:** MAE differences need uncertainty, and the errors of nearby quarters
+are strongly autocorrelated, so the test uses one loss per market day. A
+bounded training window (A1) makes the test valid.
+
+**Check:** on 200 random cases of 100 to 450 days, the p-values equal those of
+`epftoolbox`'s `GW(..., version="multivariate")` to within 3·10⁻¹⁴ (one-off
+script outside the repository, no new dependency). Two notes on
+`epftoolbox`: it takes the number of days from the larger array dimension,
+so it needs more days than quarters per day, and its `1 − cdf` rounds very
+small p-values to 0, where `exp(−x/2)` keeps them.
+
+**Runs:** runs made before this change have no `comparisons` in their copy
+of the config and get no model tests. Preview `20261216T120535Z` (uncommitted
+changes, not for the thesis): its monthly table is byte-identical to that of
+`20261216T110310Z`, so the predictions are reproducible; 426 market days, none
+without comparable quarters, and LightGBM with prices is significantly more
+accurate than both the benchmark and LightGBM without prices (p < 10⁻¹⁸).
+The first p-values for the thesis come from a clean run once this change is
+committed.

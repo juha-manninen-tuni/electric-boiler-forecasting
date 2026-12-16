@@ -94,6 +94,14 @@ evaluation:
   # forecast of the same time a week earlier). Fixed before the results are
   # seen.
   rmae_reference: same_time_last_week
+  # Model pairs [A, B] compared with the Giacomini-White test on daily mean
+  # absolute errors: a small p-value means B is more accurate than A. Fixed
+  # before the results are seen. The benchmark of the first pair is replaced
+  # by the price-rank benchmark once it exists (plan A5); the pairs of the
+  # other model families are added with the models.
+  comparisons:
+    - [same_time_latest_complete_day, lightgbm_with_prices]
+    - [lightgbm_without_prices, lightgbm_with_prices]
 
 # Weights of the FMI stations (fmisid) in the national weighted temperature.
 # Each station is weighted by the electricity use of electric boilers in its

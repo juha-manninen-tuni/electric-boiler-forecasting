@@ -7,6 +7,7 @@ import pytest
 from boiler_forecast.evaluation import (
     comparable_quarters,
     daily_errors,
+    giacomini_white,
     latest_complete_day,
     monthly_errors,
     validation_folds,
@@ -210,3 +211,26 @@ def test_rmae_is_one_for_the_reference_and_scales_with_the_mae():
     assert errors.loc[("double", "2025-01"), "mean_abs_energy_error_mwh"] == 0.0
     assert errors.loc[("double", "2025-01"), "mean_shape_mae_mw"] == 20.0
     assert errors.loc[("double", "all"), "mean_abs_energy_error_mwh"] == 7.5
+
+
+def daily_losses(days: int = 120) -> np.ndarray:
+    """Daily mean absolute errors (MW) of a synthetic model."""
+    return np.random.default_rng(0).uniform(50, 150, days)
+
+
+def test_giacomini_white_b_better_by_a_constant_on_every_day_is_significant():
+    loss_b = daily_losses()
+    assert giacomini_white(loss_b + 5, loss_b) < 0.01
+
+
+def test_giacomini_white_a_better_gives_p_one():
+    loss_a = daily_losses()
+    assert giacomini_white(loss_a, loss_a + 5) == 1.0
+
+
+def test_giacomini_white_swapping_the_models_swaps_the_conclusion():
+    # B is better on average but not on every day.
+    loss_b = daily_losses()
+    loss_a = loss_b + np.random.default_rng(1).normal(3, 5, len(loss_b))
+    assert giacomini_white(loss_a, loss_b) < 0.01
+    assert giacomini_white(loss_b, loss_a) == 1.0

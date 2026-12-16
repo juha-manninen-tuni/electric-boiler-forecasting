@@ -8,9 +8,16 @@ figures/<run_id>/monthly_errors.csv: the errors of each model by month and over
 all months, on the quarter-hours where every model has a forecast and the load
 was measured from enough minutes (from the run's copy of the config). Besides
 MAE, bias and the largest errors, it has rMAE against the config's reference
-model and monthly means of the daily energy and shape errors. Hourly runs, made
-before the forecasts moved to quarter-hours on 16 December 2026, cannot be
-reported.
+model and monthly means of the daily energy and shape errors.
+
+figures/<run_id>/model_tests.csv: one row per model pair [A, B] of the config's
+`evaluation.comparisons`, with the mean daily MAE of each model on the same
+quarters, the number of days and the p-value of the Giacomini-White test (a
+small p-value means B is more accurate than A). Runs made before the
+comparisons were added to the config (plan A4) get no model tests.
+
+Hourly runs, made before the forecasts moved to quarter-hours on 16 December
+2026, cannot be reported.
 
 Usage: uv run python scripts/generate_results.py [run_id]
 The run_id defaults to the newest run in results/.
@@ -23,7 +30,12 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from boiler_forecast.evaluation import comparable_quarters, monthly_errors
+from boiler_forecast.evaluation import (
+    comparable_quarters,
+    daily_errors,
+    giacomini_white,
+    monthly_errors,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -48,13 +60,40 @@ if __name__ == "__main__":
     if (predictions["timestamp"].dt.minute == 0).all():
         sys.exit(f"run {run_id} forecasts hours, not quarter-hours")
     evaluation = config["evaluation"]
-    errors = monthly_errors(
-        comparable_quarters(predictions, evaluation["min_actual_minutes"]),
-        evaluation["rmae_reference"],
-    )
+    comparable = comparable_quarters(predictions, evaluation["min_actual_minutes"])
+    errors = monthly_errors(comparable, evaluation["rmae_reference"])
     figures_dir = ROOT / "figures" / run_id
     figures_dir.mkdir(exist_ok=True)
     errors.round(3).to_csv(figures_dir / "monthly_errors.csv")
     print(f"saved {figures_dir / 'monthly_errors.csv'}")
     with pd.option_context("display.width", 200, "display.max_rows", 100):
         print(errors.round(3).to_string())
+
+    if "comparisons" not in evaluation:
+        print("this run's config has no comparisons, so no model tests")
+        sys.exit()
+    # Daily MAE of each model, one column per model, in date order. Every model
+    # has the same comparable quarters, so the same days.
+    daily = daily_errors(comparable)["mae_mw"].unstack("model")
+    all_days = pd.date_range(daily.index[0], daily.index[-1])
+    print(
+        f"model tests on {len(daily)} market days; {len(all_days) - len(daily)} "
+        f"days have no comparable quarters, so their neighbours are adjacent "
+        f"in the test"
+    )
+    tests = pd.DataFrame(
+        [
+            {
+                "model_a": a,
+                "model_b": b,
+                "mean_daily_mae_a_mw": round(daily[a].mean(), 3),
+                "mean_daily_mae_b_mw": round(daily[b].mean(), 3),
+                "days": len(daily),
+                "p_value": giacomini_white(daily[a].to_numpy(), daily[b].to_numpy()),
+            }
+            for a, b in evaluation["comparisons"]
+        ]
+    )
+    tests.to_csv(figures_dir / "model_tests.csv", index=False)
+    print(f"saved {figures_dir / 'model_tests.csv'}")
+    print(tests.to_string(index=False))

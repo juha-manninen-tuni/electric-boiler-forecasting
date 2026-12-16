@@ -1,5 +1,7 @@
-"""Rolling-origin validation folds and the error report of saved predictions."""
+"""Rolling-origin validation folds, the error report of saved predictions and
+the test of model differences."""
 
+import numpy as np
 import pandas as pd
 
 from boiler_forecast.features import HELSINKI, market_day
@@ -174,3 +176,29 @@ def monthly_errors(predictions: pd.DataFrame, rmae_reference: str) -> pd.DataFra
         )
         tables.append(table.join(day_means))
     return pd.concat(tables).sort_index()
+
+
+def giacomini_white(loss_a: np.ndarray, loss_b: np.ndarray) -> float:
+    """p-value of the one-sided Giacomini-White test of conditional predictive
+    ability (Giacomini & White 2006): a small p-value means that model B is
+    more accurate than model A.
+
+    `loss_a` and `loss_b` are the daily mean absolute errors of the two models
+    on the same market days, in date order (the `mae_mw` of daily_errors).
+    Testing daily losses rather than quarters handles the strong
+    autocorrelation of nearby quarters and the 92- and 100-quarter days. This
+    is the multivariate test of Lago et al. (2021, Section 5.5) and their
+    `epftoolbox`: the loss differential d_t = loss_a - loss_b (positive when B
+    is better) is multiplied by the test function (1, d_{t-1}), a vector of
+    ones is regressed on the products without an intercept, and the statistic
+    (n - 1) R^2, signed by the mean of d, is compared with the chi-squared
+    distribution with 2 degrees of freedom, whose survival function is
+    exp(-x / 2).
+    """
+    d = np.asarray(loss_a) - np.asarray(loss_b)
+    z = np.column_stack([d[1:], d[:-1] * d[1:]])
+    ones = np.ones(len(z))
+    coefficients = np.linalg.lstsq(z, ones, rcond=None)[0]
+    r_squared = 1 - np.mean((ones - z @ coefficients) ** 2)
+    statistic = len(z) * r_squared * np.sign(d[1:].mean())
+    return float(np.exp(-statistic / 2)) if statistic > 0 else 1.0
