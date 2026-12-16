@@ -57,6 +57,27 @@ benchmarks:
 mean_benchmarks:
   mean_last_7_complete_days: {first_day_before: 8, last_day_before: 2}
 
+# Values of the candidate features of phase B, fixed on 16 December 2026 from
+# a description of load against price over the development period (no
+# forecast was used; the periods before and during the validation months
+# agree on cheapest_n):
+# - cheapest_n: the N cheapest quarters of market day D get cheapest_n = 1. 40
+#   quarters (10 hours) is the median daily energy of the fleet in full-load
+#   quarters, 42 before and 40 during the validation months, and about where
+#   the load falls below its daily mean as the price rank rises.
+# - cheap_price_eur_mwh: cheap_quarters_d2 counts the quarters of market day
+#   D-2 below this price. The load stays high up to about 20 EUR/MWh in the
+#   validation months (about 10 before them); at 10 the median count during
+#   the validation months would be 2 quarters a day, at 20 it is 20 (56
+#   before them), so the count varies in both periods.
+# - temperature_delay_hours: an hourly mean temperature from FMI is taken as
+#   public this long after its hour ends. FMI does not document the delay; 3
+#   hours is conservative and costs little in a 24-hour mean.
+features:
+  cheapest_n: 40
+  cheap_price_eur_mwh: 20
+  temperature_delay_hours: 3
+
 # Benchmark: the price rank of each quarter within market day D decides its
 # share of the recent load level (the mean load over market days D-8 to D-2).
 # The shares are the mean ratio of load to the day's mean load in each price

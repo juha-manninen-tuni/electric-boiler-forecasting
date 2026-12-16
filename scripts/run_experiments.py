@@ -99,7 +99,9 @@ if __name__ == "__main__":
     actual = table.set_index("timestamp").reindex(quarters["timestamp"])
     quarters["actual_mw"] = actual["consumption_mw"].to_numpy()
     quarters["actual_minutes"] = actual["consumption_mw_count"].to_numpy()
-    features = model_features(table, quarters, list(config["benchmarks"].values()))
+    features = model_features(
+        table, quarters, list(config["benchmarks"].values()), config["features"]
+    )
     data = pd.concat([quarters, features], axis=1)
 
     predictions = []

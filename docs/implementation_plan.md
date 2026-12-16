@@ -34,7 +34,7 @@ in accuracy comes from the drift handling.
 
 | Phase | Content | Status |
 | --- | --- | --- |
-| A | Evaluation tools, the three model families and figures per run | A1–A2 done |
+| A | Evaluation tools, the three model families and figures per run | done, clean run `20261216T130203Z` |
 | B | Feature set, chosen once | not started |
 | C | Baseline without explicit drift handling | not started |
 | D | Drift handling | D1 data collection can start now |

@@ -19,6 +19,8 @@ from boiler_forecast.features import (
 ISSUE_DAYS_BEFORE, ISSUE_HOUR_UTC = 1, 12
 BENCHMARK_DAYS = [7, 2]
 LEVEL_DAYS = (8, 2)
+FEATURES = {"cheapest_n": 40, "cheap_price_eur_mwh": 20, "temperature_delay_hours": 3}
+TEMPERATURE_DELAY = pd.Timedelta(hours=3)
 
 
 def utc(time: str) -> pd.Timestamp:
@@ -169,7 +171,7 @@ def change_unpublished(table: pd.DataFrame, issue_time: pd.Timestamp) -> pd.Data
     """Change every value not yet published at `issue_time`. Columns without a
     publication time are changed everywhere."""
     changed = table.copy()
-    published = published_at(table)
+    published = published_at(table, TEMPERATURE_DELAY)
     for column in table.columns.drop("timestamp"):
         if column in published:
             late = published[column] > issue_time
@@ -195,8 +197,8 @@ def test_features_use_only_data_published_by_the_issue_time(day):
         != table.loc[day_before, "consumption_mw"]
     ).all()
 
-    before = model_features(table, quarters, BENCHMARK_DAYS)
-    after = model_features(changed, quarters, BENCHMARK_DAYS)
+    before = model_features(table, quarters, BENCHMARK_DAYS, FEATURES)
+    after = model_features(changed, quarters, BENCHMARK_DAYS, FEATURES)
     assert not before.isna().any().any()
     pd.testing.assert_frame_equal(before, after)
     for days in BENCHMARK_DAYS:
@@ -242,7 +244,7 @@ def test_load_level_window_ending_at_the_day_before_is_refused():
 def test_day_mean_price_is_the_mean_over_the_100_quarters_of_the_market_day():
     table = quarter_table("2025-10-01 00:00", "2025-10-30 00:00")
     quarters = forecast_quarters([pd.Timestamp("2025-10-26")], 1, 12)
-    features = model_features(table, quarters, BENCHMARK_DAYS)
+    features = model_features(table, quarters, BENCHMARK_DAYS, FEATURES)
     prices = table.set_index("timestamp").loc[quarters["timestamp"], "price_eur_mwh"]
     assert len(quarters) == 100
     assert np.allclose(features["day_mean_price_eur_mwh"], prices.mean())
@@ -254,7 +256,7 @@ def test_calendar_features_use_finnish_clock_time():
     # Finnish time; its last hour is 00:00 on Saturday the 7th.
     table = quarter_table("2024-11-20 00:00", "2024-12-10 00:00")
     quarters = forecast_quarters([pd.Timestamp("2024-12-06")], 1, 12)
-    features = model_features(table, quarters, BENCHMARK_DAYS)
+    features = model_features(table, quarters, BENCHMARK_DAYS, FEATURES)
     assert list(features["hour"]) == [h for h in [*range(1, 24), 0] for _ in range(4)]
     assert list(features["minute"]) == [0, 15, 30, 45] * 24
     assert list(features["weekday"]) == [4] * 92 + [5] * 4
@@ -277,7 +279,98 @@ def test_price_rank_is_one_for_the_cheapest_and_averages_ties():
 def test_price_rank_ranks_all_100_quarters_of_the_market_day():
     table = quarter_table("2025-10-01 00:00", "2025-10-30 00:00")
     quarters = forecast_quarters([pd.Timestamp("2025-10-26")], 1, 12)
-    features = model_features(table, quarters, BENCHMARK_DAYS)
+    features = model_features(table, quarters, BENCHMARK_DAYS, FEATURES)
     assert sorted(features["price_rank"]) == list(range(1, 101))
     cheapest = features["price_eur_mwh"].idxmin()
     assert features.loc[cheapest, "price_rank"] == 1
+
+
+def features_of(table: pd.DataFrame, day: str) -> pd.DataFrame:
+    quarters = forecast_quarters([pd.Timestamp(day)], ISSUE_DAYS_BEFORE, ISSUE_HOUR_UTC)
+    return model_features(table, quarters, BENCHMARK_DAYS, FEATURES)
+
+
+def in_range(table: pd.DataFrame, start: str, end: str) -> pd.Series:
+    return (table["timestamp"] >= utc(start)) & (table["timestamp"] < utc(end))
+
+
+def test_relative_prices_of_the_market_day():
+    table = quarter_table("2025-10-01 00:00", "2025-10-20 00:00")
+    # Market day 15 October 2025 runs from 21:00 UTC on the 14th.
+    day = in_range(table, "2025-10-14 21:00", "2025-10-15 21:00")
+    table.loc[day & (table["timestamp"].dt.hour == 3), "price_eur_mwh"] = -5.0
+    features = features_of(table, "2025-10-15")
+    prices = features["price_eur_mwh"]
+    np.testing.assert_allclose(
+        features["price_minus_day_min_eur_mwh"], prices - prices.min()
+    )
+    assert list(features["negative_price"]) == list((prices < 0).astype(int))
+    assert features["negative_price"].sum() == 4
+    cheapest = features["cheapest_n"] == 1
+    assert cheapest.sum() == 40
+    assert prices[cheapest].max() < prices[~cheapest].min()
+
+
+@pytest.mark.parametrize(
+    "day, d1_start",
+    [("2025-01-15", "2025-01-13 23:00"), ("2025-07-15", "2025-07-13 22:00")],
+)
+def test_load_d1_known_mean_uses_the_quarters_of_d1_ended_by_the_issue_time(
+    day, d1_start
+):
+    # Market day D-1 starts at 01:00 Finnish time; the issue time is 12:00 UTC
+    # on D-1, so 52 quarters are known in winter and 56 in summer.
+    table = quarter_table("2025-01-01 00:00", "2025-07-20 00:00")
+    issue = pd.Timestamp(day) - pd.Timedelta(days=1) + pd.Timedelta(hours=12)
+    known = in_range(table, d1_start, str(issue))
+    assert known.sum() == (52 if day.startswith("2025-01") else 56)
+    table["consumption_mw"] = np.where(known, 1.0, 1000.0)
+    features = features_of(table, day)
+    assert (features["load_d1_known_mean_mw"] == 1.0).all()
+
+
+def test_load_last_known_is_the_quarter_that_ends_at_the_issue_time():
+    table = quarter_table("2025-01-01 00:00", "2025-01-20 00:00")
+    table.loc[table["timestamp"] == utc("2025-01-14 11:45"), "consumption_mw"] = 42.0
+    assert (features_of(table, "2025-01-15")["load_last_known_mw"] == 42.0).all()
+
+
+def test_energy_d2_sums_the_100_quarters_and_is_missing_with_a_gap():
+    # Market day 28 October 2025: D-2 is 26 October, with 100 quarters.
+    table = quarter_table("2025-10-15 00:00", "2025-10-30 00:00")
+    table["consumption_mw"] = 4.0
+    assert (features_of(table, "2025-10-28")["energy_d2_mwh"] == 0.25 * 4.0 * 100).all()
+    table.loc[table["timestamp"] == utc("2025-10-26 12:00"), "consumption_mw"] = np.nan
+    assert features_of(table, "2025-10-28")["energy_d2_mwh"].isna().all()
+
+
+def test_temperature_is_the_mean_of_the_24_hours_published_by_the_issue_time():
+    # Issue time 12:00 UTC on 14 January; with a 3-hour delay the latest
+    # published hour ends at 09:00.
+    table = quarter_table("2025-01-01 00:00", "2025-01-20 00:00")
+    window = in_range(table, "2025-01-13 09:00", "2025-01-14 09:00")
+    table["national_weighted_temperature_c"] = np.where(window, -5.0, 100.0)
+    # A missing hour inside the window leaves the mean of the other hours.
+    table.loc[
+        in_range(table, "2025-01-13 15:00", "2025-01-13 16:00"),
+        "national_weighted_temperature_c",
+    ] = np.nan
+    features = features_of(table, "2025-01-15")
+    assert (features["temperature_last_24h_mean_c"] == -5.0).all()
+
+
+def test_hourly_temperature_is_published_the_delay_after_its_hour_ends():
+    table = pd.DataFrame({"timestamp": [utc("2025-01-14 11:30")]})
+    published = published_at(table, TEMPERATURE_DELAY)
+    assert published["national_weighted_temperature_c"][0] == utc("2025-01-14 15:00")
+    assert "national_weighted_temperature_c" not in published_at(table)
+
+
+def test_cheap_quarters_d2_counts_the_quarters_of_d2_below_the_threshold():
+    # D-2 of 28 October 2025 is the 100-quarter day 26 October.
+    table = quarter_table("2025-10-15 00:00", "2025-10-30 00:00")
+    d2 = in_range(table, "2025-10-25 22:00", "2025-10-26 23:00")
+    assert d2.sum() == 100
+    table["price_eur_mwh"] = 50.0
+    table.loc[table.index[d2][:30], "price_eur_mwh"] = 10.0
+    assert (features_of(table, "2025-10-28")["cheap_quarters_d2"] == 30).all()

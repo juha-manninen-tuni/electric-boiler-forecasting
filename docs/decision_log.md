@@ -373,3 +373,70 @@ network. All three families are biased low in December 2025 by about the
 same amount, so the winter under-forecast is common to the families rather
 than a property of trees (input for C3). `l2_objective` is not run until
 phase C. After: a clean run once this change is committed.
+
+---
+
+## 16 December 2026, phase A closed
+
+**Change:** none. Clean run `20261216T130203Z` at commit `038dec0` closes A8
+and phase A: it reproduces preview `20261216T124909Z` exactly, the MLP
+included, so the forecasts do not depend on the parallel workers. It is the
+reference run for phase B. Its findings are in `docs/findings.md`.
+
+---
+
+## 16 December 2026, B1: candidate features
+
+**Change:** `model_features` builds the candidate features of phase B for
+every forecast quarter; no experiment uses them yet (B2 does). New:
+
+- Relative prices of market day D: `price_minus_day_min_eur_mwh`,
+  `negative_price` and `cheapest_n` (1 for the N cheapest quarters, N =
+  `features.cheapest_n`), next to `price_rank` from A5.
+- Recent load (`features.recent_values`): `load_d1_known_mean_mw`, the mean
+  load of the quarters of market day D−1 ended by the issue time (52 in
+  winter, 56 in summer) over the quarters with a load; `load_last_known_mw`,
+  the quarter ending at the issue time, missing if it has no load;
+  `energy_d2_mwh`, 0.25 h times the sum of the load of market day D−2, missing
+  if any quarter has no load.
+- Temperature: `temperature_last_24h_mean_c`, the mean national weighted
+  temperature of the 24 hours ending `features.temperature_delay_hours`
+  before the issue time, over the hours with a value. `published_at` now
+  gives the temperature (end of its hour plus the delay), and `known_values`
+  reads it only when given the delay.
+- Storage proxy: `cheap_quarters_d2`, the quarters of market day D−2 below
+  `features.cheap_price_eur_mwh`.
+
+The price features are the prices, the relative prices and
+`cheap_quarters_d2`. The availability test now covers the new columns,
+temperature included, and each feature has its own test.
+
+**Why:** plan B1. The three values were fixed from a description of load
+against price over the development period, before any forecast with these
+features was made (one-off script outside the repository; the reasoning is
+in the config):
+
+- `cheapest_n: 40`: the median daily energy in full-load quarters (load
+  divided by a fleet-size proxy, the largest daily 99th percentile of the
+  previous 56 days) is 42 before and 40 during the validation months.
+- `cheap_price_eur_mwh: 20`: the load relative to the proxy stays high up to
+  about 20 EUR/MWh in the validation months (10 before them); at 20 the
+  median number of cheap quarters a day is 56 before and 20 during the
+  validation months, at 10 only 2 during them.
+- `temperature_delay_hours: 3`: FMI does not document the delay of its hourly
+  observations; 3 hours is conservative. The temperature of day D is an
+  observation made after the issue time, so it is not used here; a named
+  perfect temperature forecast experiment can use it later.
+
+**Data:** on the development period, the new features are missing for 1
+(temperature) and 2 (`cheap_quarters_d2`) market days at the data start, 5
+(`load_last_known_mw`) and 28 (`energy_d2_mwh`) days. The `energy_d2_mwh`
+gaps come from single short quarters (3 to 10 measured minutes) masked by
+`mask_short_quarters`; from May 2026 they recur on a Wednesday every four or
+five weeks around 20:00 to 21:00 Finnish time, which looks like a regular
+break in Fingrid's data. Ten of the 28 days are validation days.
+
+**Runs:** preview `20261216T132336Z` (uncommitted changes, not for the
+thesis): all predictions are identical to the clean phase A run
+`20261216T130203Z`, as expected, because no experiment uses the new
+features yet. No clean run is needed for B1.
