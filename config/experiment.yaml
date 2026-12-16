@@ -1,12 +1,14 @@
 # Methodological choices of the experiments. Code reads these values; it does
 # not define them.
 
-# Each forecast is issued on day D-1 at the issue hour (UTC) for the hours of
-# day-ahead market day D. Market days follow CET, so in Finnish time market day
-# D runs from 01:00 on D to 01:00 on D+1 (23 or 25 hours at the DST changes).
-# The market day is forecast, not the Finnish calendar day, because the prices
-# of its every hour are known at the issue time; the last Finnish hour of day D
-# belongs to market day D+1, whose prices are published only on D.
+# Each forecast is issued on day D-1 at the issue hour (UTC) for the 15-minute
+# quarters of day-ahead market day D, the market time unit of the day-ahead
+# market since 1 October 2025. Market days follow CET, so in Finnish time
+# market day D runs from 01:00 on D to 01:00 on D+1 (96 quarters; 92 or 100 at
+# the DST changes). The market day is forecast, not the Finnish calendar day,
+# because the prices of its every quarter are known at the issue time; the
+# last Finnish hour of day D belongs to market day D+1, whose prices are
+# published only on D.
 # 12:00 UTC is after the publication of the prices of day D (12:45 CET, which
 # is 11:45 UTC in winter and 10:45 UTC in summer) and of Fingrid's wind power
 # forecast (10:00 UTC). The wind forecast covers Finnish calendar days, so for
@@ -41,17 +43,17 @@ validation:
   # ruled out) and lets the model forget the smaller fleet of earlier winters.
   training_window_days: 365
 
-# Benchmarks: the load at the same Finnish clock hour a given number of days
-# before the forecast day. Both days are complete at the issue time: the latest
+# Benchmarks: the load at the same Finnish clock time (quarter) a given number
+# of days before the forecast day. Both days are complete at the issue time: the latest
 # complete market day is D-2, because market day D-1 ends at 01:00 Finnish time
 # on D.
 benchmarks:
-  same_hour_last_week: 7
-  same_hour_latest_complete_day: 2
+  same_time_last_week: 7
+  same_time_latest_complete_day: 2
 
 # Benchmark: the mean load over the 7 latest complete market days, D-8 to D-2,
-# as a flat forecast for every hour of day D. It follows the recent level of
-# the load but not its hourly shape.
+# as a flat forecast for every quarter of day D. It follows the recent level
+# of the load but not its shape within the day.
 mean_benchmarks:
   mean_last_7_complete_days: {first_day_before: 8, last_day_before: 2}
 
@@ -67,12 +69,13 @@ lightgbm:
 # Named experiments: the same model with and without price features. The
 # prices of market day D are published at 12:45 CET on D-1, before the issue
 # time, so the realised day-ahead prices are known when the forecast is made.
-# The load lags are built for the benchmark days above.
+# The load lags are built for the benchmark days above. `minute` (0, 15, 30 or
+# 45) places the quarter within its hour.
 experiments:
   lightgbm_without_prices:
-    features: [hour, weekday, holiday, load_d2_mw, load_d7_mw]
+    features: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw]
   lightgbm_with_prices:
-    features: [hour, weekday, holiday, load_d2_mw, load_d7_mw,
+    features: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw,
                price_eur_mwh, day_mean_price_eur_mwh]
 
 # Scoring and features. The load of a quarter-hour is the mean over the minutes
@@ -87,9 +90,10 @@ experiments:
 evaluation:
   min_actual_minutes: 12
   # Reference model of the rMAE column: a model's MAE divided by this model's
-  # MAE on the same hours (Lago et al. 2021, who recommend the naive forecast
-  # of the same hour a week earlier). Fixed before the results are seen.
-  rmae_reference: same_hour_last_week
+  # MAE on the same quarters (Lago et al. 2021, who recommend the naive
+  # forecast of the same time a week earlier). Fixed before the results are
+  # seen.
+  rmae_reference: same_time_last_week
 
 # Weights of the FMI stations (fmisid) in the national weighted temperature.
 # Each station is weighted by the electricity use of electric boilers in its

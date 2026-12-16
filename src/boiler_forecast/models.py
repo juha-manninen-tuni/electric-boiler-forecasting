@@ -5,24 +5,24 @@ import numpy as np
 import pandas as pd
 
 
-def training_hours(
-    hours: pd.DataFrame, train_days: list[pd.Timestamp], min_actual_minutes: int
+def training_quarters(
+    quarters: pd.DataFrame, train_days: list[pd.Timestamp], min_actual_minutes: int
 ) -> pd.Series:
-    """Which rows of `hours` a model is trained on: the hours of `train_days`
-    whose load was measured from at least `min_actual_minutes` one-minute
-    values, the same hours that would be scored.
+    """Which rows of `quarters` a model is trained on: the quarters of
+    `train_days` whose load was measured from at least `min_actual_minutes`
+    one-minute values, the same quarters that would be scored.
 
-    `hours` has columns `market_day`, `actual_mw` and `actual_minutes`.
-    Returns a boolean mask and prints how many hours of the training days were
-    left out.
+    `quarters` has columns `market_day`, `actual_mw` and `actual_minutes`.
+    Returns a boolean mask and prints how many quarters of the training days
+    were left out.
     """
-    in_window = hours["market_day"].isin(train_days)
-    measured = hours["actual_mw"].notna() & (
-        hours["actual_minutes"] >= min_actual_minutes
+    in_window = quarters["market_day"].isin(train_days)
+    measured = quarters["actual_mw"].notna() & (
+        quarters["actual_minutes"] >= min_actual_minutes
     )
     keep = in_window & measured
     print(
-        f"training_hours: {keep.sum()} of {in_window.sum()} hours kept; "
+        f"training_quarters: {keep.sum()} of {in_window.sum()} quarters kept; "
         f"{(in_window & ~measured).sum()} without load measured from at least "
         f"{min_actual_minutes} minutes"
     )
@@ -35,8 +35,8 @@ def lightgbm_forecast(
     columns: list[str],
     params: dict,
 ) -> np.ndarray:
-    """Train LightGBM on the load (MW) of the `train` hours and forecast the
-    load (MW) of the `forecast` hours.
+    """Train LightGBM on the load (MW) of the `train` quarters and forecast the
+    load (MW) of the `forecast` quarters.
 
     The target is the load itself, with no adjustment for the growth of the
     boiler fleet: trees cannot forecast above the loads seen in training.

@@ -2,11 +2,12 @@
 models.
 
 Writes figures/monthly_errors.csv: the errors of each model by month and over
-all months, on the hours where every model has a forecast and the load was
-measured from enough minutes (from the run's copy of the config). Besides
+all months, on the quarter-hours where every model has a forecast and the load
+was measured from enough minutes (from the run's copy of the config). Besides
 MAE, bias and the largest errors, it has rMAE against the config's reference
-model and monthly means of the daily energy and shape errors. Runs made before
-evaluation.rmae_reference was in the config cannot be reported.
+model and monthly means of the daily energy and shape errors. Hourly runs, made
+before the forecasts moved to quarter-hours on 16 December 2026, cannot be
+reported.
 
 Usage: uv run python scripts/generate_results.py [run_id]
 The run_id defaults to the newest run in results/.
@@ -19,7 +20,7 @@ from pathlib import Path
 import pandas as pd
 import yaml
 
-from boiler_forecast.evaluation import comparable_hours, monthly_errors
+from boiler_forecast.evaluation import comparable_quarters, monthly_errors
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -39,9 +40,13 @@ if __name__ == "__main__":
         )
 
     predictions = pd.read_parquet(run_dir / "predictions.parquet")
+    # The error report assumes quarters (the energy error is 0.25 h per row),
+    # so an hourly run, whose forecasts all start on the hour, is refused.
+    if (predictions["timestamp"].dt.minute == 0).all():
+        sys.exit(f"run {run_id} forecasts hours, not quarter-hours")
     evaluation = config["evaluation"]
     errors = monthly_errors(
-        comparable_hours(predictions, evaluation["min_actual_minutes"]),
+        comparable_quarters(predictions, evaluation["min_actual_minutes"]),
         evaluation["rmae_reference"],
     )
     errors.round(3).to_csv(ROOT / "figures" / "monthly_errors.csv")

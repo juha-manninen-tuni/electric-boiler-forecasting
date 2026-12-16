@@ -1,17 +1,17 @@
 """Run the rolling-origin validation of the development period and save the
 predictions to results/<run_id>/, where run_id is the start time in UTC.
 
-Reads data/interim/hourly.parquet (built by scripts/build_hourly.py) and
-config/experiment.yaml. Each month of the validation, the benchmarks forecast
-from lagged load or from the mean load of recent days, and each named
-experiment of the config trains LightGBM on the hours complete at the month's
-first issue time. Saves:
+Reads data/interim/quarter_hourly.parquet (built by
+scripts/build_quarter_hourly.py) and config/experiment.yaml. Each month of the
+validation, the benchmarks forecast from lagged load or from the mean load of
+recent days, and each named experiment of the config trains LightGBM on the
+quarters complete at the month's first issue time. Saves:
 
-- predictions.parquet: one row per model and forecast hour, with the actual load
-  and the number of minutes it is the mean of,
+- predictions.parquet: one row per model and forecast quarter, with the actual
+  load and the number of minutes it is the mean of,
 - config.yaml: a copy of the config,
 - run.json: the Git commit, whether the working tree had uncommitted changes, and
-  the data manifests the hourly table was built from.
+  the data manifests the quarter-hourly table was built from.
 
 Usage: uv run python scripts/run_experiments.py
 """
@@ -26,13 +26,13 @@ import yaml
 
 from boiler_forecast.evaluation import validation_folds
 from boiler_forecast.features import (
-    forecast_hours,
+    forecast_quarters,
     lagged_consumption,
     load_level,
     model_features,
 )
-from boiler_forecast.hourly import mask_short_hours
-from boiler_forecast.models import lightgbm_forecast, training_hours
+from boiler_forecast.models import lightgbm_forecast, training_quarters
+from boiler_forecast.quarter_hourly import mask_short_quarters
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -63,19 +63,19 @@ if __name__ == "__main__":
     config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
     forecast = config["forecast"]
     # Read the run record first, so that a failure here leaves no run behind.
-    manifests = ROOT / "data" / "interim" / "hourly_manifests.json"
+    manifests = ROOT / "data" / "interim" / "quarter_hourly_manifests.json"
     run = {**git_state(), "manifests": json.loads(manifests.read_text())}
 
-    table = pd.read_parquet(ROOT / "data" / "interim" / "hourly.parquet")
-    # The test period must not be seen here: drop every hour from the start of
-    # its first market day (01:00 Finnish time) on.
+    table = pd.read_parquet(ROOT / "data" / "interim" / "quarter_hourly.parquet")
+    # The test period must not be seen here: drop every quarter from the start
+    # of its first market day (01:00 Finnish time) on.
     test_start = pd.Timestamp(config["periods"]["test"]["start"]) + pd.Timedelta(
         hours=1
     )
     table = table[table["timestamp"] < test_start.tz_localize("Europe/Helsinki")]
-    # One rule for scoring, training and lagged features: an hour measured from
-    # too few minutes has no load anywhere.
-    table = mask_short_hours(table, config["evaluation"]["min_actual_minutes"])
+    # One rule for scoring, training and lagged features: a quarter measured
+    # from too few minutes has no load anywhere.
+    table = mask_short_quarters(table, config["evaluation"]["min_actual_minutes"])
     # Every market day from the start of the development period to the last
     # forecast day, each with its own issue time. A day's features do not
     # depend on the fold, so they are built once; each fold trains on its
@@ -84,45 +84,45 @@ if __name__ == "__main__":
     days = pd.date_range(
         config["periods"]["development"]["start"], folds[-1]["forecast_days"][-1]
     )
-    hours = forecast_hours(
+    quarters = forecast_quarters(
         list(days), forecast["issue_days_before"], forecast["issue_hour_utc"]
     )
-    actual = table.set_index("timestamp").reindex(hours["timestamp"])
-    hours["actual_mw"] = actual["consumption_mw"].to_numpy()
-    hours["actual_minutes"] = actual["consumption_mw_count"].to_numpy()
-    features = model_features(table, hours, list(config["benchmarks"].values()))
-    data = pd.concat([hours, features], axis=1)
+    actual = table.set_index("timestamp").reindex(quarters["timestamp"])
+    quarters["actual_mw"] = actual["consumption_mw"].to_numpy()
+    quarters["actual_minutes"] = actual["consumption_mw_count"].to_numpy()
+    features = model_features(table, quarters, list(config["benchmarks"].values()))
+    data = pd.concat([quarters, features], axis=1)
 
     predictions = []
     for fold in folds:
         print(f"fold {fold['month']}")
-        is_forecast = hours["market_day"].isin(fold["forecast_days"])
-        fold_hours = hours[is_forecast].assign(refit_month=fold["month"])
+        is_forecast = quarters["market_day"].isin(fold["forecast_days"])
+        fold_quarters = quarters[is_forecast].assign(refit_month=fold["month"])
         for model, lag in config["benchmarks"].items():
             predictions.append(
-                fold_hours.assign(
+                fold_quarters.assign(
                     model=model,
-                    forecast_mw=lagged_consumption(table, fold_hours, lag),
+                    forecast_mw=lagged_consumption(table, fold_quarters, lag),
                 )
             )
         for model, window in config["mean_benchmarks"].items():
             predictions.append(
-                fold_hours.assign(
+                fold_quarters.assign(
                     model=model,
                     forecast_mw=load_level(
                         table,
-                        fold_hours,
+                        fold_quarters,
                         window["first_day_before"],
                         window["last_day_before"],
                     ),
                 )
             )
-        is_train = training_hours(
-            hours, fold["train_days"], config["evaluation"]["min_actual_minutes"]
+        is_train = training_quarters(
+            quarters, fold["train_days"], config["evaluation"]["min_actual_minutes"]
         )
         for model, experiment in config["experiments"].items():
             predictions.append(
-                fold_hours.assign(
+                fold_quarters.assign(
                     model=model,
                     forecast_mw=lightgbm_forecast(
                         data[is_train],

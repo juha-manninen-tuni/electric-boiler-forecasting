@@ -5,13 +5,13 @@ import pandas as pd
 import pytest
 
 from boiler_forecast.evaluation import (
-    comparable_hours,
+    comparable_quarters,
     daily_errors,
     latest_complete_day,
     monthly_errors,
     validation_folds,
 )
-from boiler_forecast.features import forecast_hours, published_at
+from boiler_forecast.features import forecast_quarters, published_at
 
 CONFIG = {
     "forecast": {"issue_days_before": 1, "issue_hour_utc": 12},
@@ -67,13 +67,13 @@ def test_training_window_never_exceeds_the_cap():
 
 def test_training_data_is_published_before_the_first_forecast_of_the_month():
     for fold in validation_folds(CONFIG):
-        train = forecast_hours(fold["train_days"][-1:], 1, 12)
-        first = forecast_hours(fold["forecast_days"][:1], 1, 12)
+        train = forecast_quarters(fold["train_days"][-1:], 1, 12)
+        first = forecast_quarters(fold["forecast_days"][:1], 1, 12)
         issue_time = first["issue_time"].iloc[0]
         assert (published_at(train)["consumption_mw"] <= issue_time).all()
         # The day after the last training day is not complete yet.
         next_day = fold["train_days"][-1] + pd.Timedelta(days=1)
-        later = forecast_hours([next_day], 1, 12)
+        later = forecast_quarters([next_day], 1, 12)
         assert (published_at(later)["consumption_mw"] > issue_time).any()
 
 
@@ -91,47 +91,48 @@ def test_no_fold_forecasts_the_test_period():
 
 
 def predictions(rows: list[tuple]) -> pd.DataFrame:
-    """Predictions from (model, UTC hour, forecast, actual, actual minutes)."""
+    """Predictions from (model, UTC quarter, forecast, actual, actual
+    minutes)."""
     columns = ["model", "timestamp", "forecast_mw", "actual_mw", "actual_minutes"]
     data = pd.DataFrame(rows, columns=columns)
     data["timestamp"] = pd.to_datetime(data["timestamp"], utc=True)
     return data
 
 
-def test_comparable_hours_drop_hours_without_actual_few_minutes_or_some_forecast():
+def test_comparable_quarters_drop_quarters_without_actual_few_minutes_or_forecast():
     data = predictions(
         [
-            ("a", "2025-01-15 00:00", 1.0, 2.0, 60),
-            ("b", "2025-01-15 00:00", 1.0, 2.0, 60),
-            ("a", "2025-01-15 01:00", 1.0, np.nan, 0),
-            ("b", "2025-01-15 01:00", 1.0, np.nan, 0),
-            ("a", "2025-01-15 02:00", 1.0, 2.0, 60),
-            ("b", "2025-01-15 02:00", np.nan, 2.0, 60),
-            ("a", "2025-01-15 03:00", 1.0, 2.0, 44),
-            ("b", "2025-01-15 03:00", 1.0, 2.0, 44),
-            ("a", "2025-01-15 04:00", 1.0, 2.0, 45),
-            ("b", "2025-01-15 04:00", 1.0, 2.0, 45),
-            ("a", "2025-01-15 05:00", 1.0, 2.0, 61),
-            ("b", "2025-01-15 05:00", 1.0, 2.0, 61),
+            ("a", "2025-01-15 00:00", 1.0, 2.0, 15),
+            ("b", "2025-01-15 00:00", 1.0, 2.0, 15),
+            ("a", "2025-01-15 00:15", 1.0, np.nan, 0),
+            ("b", "2025-01-15 00:15", 1.0, np.nan, 0),
+            ("a", "2025-01-15 00:30", 1.0, 2.0, 15),
+            ("b", "2025-01-15 00:30", np.nan, 2.0, 15),
+            ("a", "2025-01-15 00:45", 1.0, 2.0, 11),
+            ("b", "2025-01-15 00:45", 1.0, 2.0, 11),
+            ("a", "2025-01-15 01:00", 1.0, 2.0, 12),
+            ("b", "2025-01-15 01:00", 1.0, 2.0, 12),
+            ("a", "2025-01-15 01:15", 1.0, 2.0, 16),
+            ("b", "2025-01-15 01:15", 1.0, 2.0, 16),
         ]
     )
-    kept = comparable_hours(data, min_actual_minutes=45)
+    kept = comparable_quarters(data, min_actual_minutes=12)
     assert set(kept["timestamp"]) == {
         pd.Timestamp("2025-01-15 00:00", tz="UTC"),
-        pd.Timestamp("2025-01-15 04:00", tz="UTC"),
-        pd.Timestamp("2025-01-15 05:00", tz="UTC"),
+        pd.Timestamp("2025-01-15 01:00", tz="UTC"),
+        pd.Timestamp("2025-01-15 01:15", tz="UTC"),
     }
     assert len(kept) == 6
 
 
 def test_monthly_errors_by_market_day_month():
     # 2025-01-31 23:00 UTC is 01:00 on 1 February in Finnish time, the first
-    # hour of market day 1 February.
+    # quarter of market day 1 February.
     data = predictions(
         [
-            ("a", "2025-01-31 21:00", 110.0, 100.0, 60),
-            ("a", "2025-01-31 22:00", 70.0, 100.0, 60),
-            ("a", "2025-01-31 23:00", 250.0, 200.0, 60),
+            ("a", "2025-01-31 22:30", 110.0, 100.0, 15),
+            ("a", "2025-01-31 22:45", 70.0, 100.0, 15),
+            ("a", "2025-01-31 23:00", 250.0, 200.0, 15),
         ]
     )
     errors = monthly_errors(data, rmae_reference="a").loc["a"]
@@ -140,32 +141,34 @@ def test_monthly_errors_by_market_day_month():
         errors.loc["2025-02"],
         errors.loc["all"],
     )
-    assert january["hours"] == 2
+    assert january["quarters"] == 2
     assert january["mae_mw"] == 20.0
     assert january["bias_mw"] == -10.0
     assert january["mae_over_mean_load"] == 0.2
     assert january["max_abs_error_mw"] == 30.0
     assert february["mae_mw"] == 50.0
-    assert total["hours"] == 3
+    assert total["quarters"] == 3
     assert total["mae_mw"] == 30.0
 
 
-def test_daily_errors_separate_the_daily_level_from_the_hourly_shape():
-    hours = forecast_hours([pd.Timestamp("2025-01-15")], 1, 12)["timestamp"]
-    actual = np.arange(24) * 10.0
-    # Model a is 5 MW too high in every hour; model b alternates +5 and -5 MW.
+def test_daily_errors_separate_the_daily_level_from_the_shape_of_the_day():
+    quarters = forecast_quarters([pd.Timestamp("2025-01-15")], 1, 12)["timestamp"]
+    actual = np.arange(96) * 10.0
+    # Model a is 5 MW too high in every quarter; model b alternates +5 and
+    # -5 MW.
     rows = [
-        ("a", t, load + 5.0, load, 60) for t, load in zip(hours, actual, strict=True)
+        ("a", t, load + 5.0, load, 15) for t, load in zip(quarters, actual, strict=True)
     ]
     rows += [
-        ("b", t, load + (5.0 if i % 2 else -5.0), load, 60)
-        for i, (t, load) in enumerate(zip(hours, actual, strict=True))
+        ("b", t, load + (5.0 if i % 2 else -5.0), load, 15)
+        for i, (t, load) in enumerate(zip(quarters, actual, strict=True))
     ]
     daily = daily_errors(predictions(rows))
     a = daily.loc[("a", pd.Timestamp("2025-01-15"))]
     b = daily.loc[("b", pd.Timestamp("2025-01-15"))]
-    assert a["hours"] == 24
+    assert a["quarters"] == 96
     assert a["level_error_mw"] == 5.0
+    # 5 MW too high for 24 hours is 120 MWh: 96 quarters of 0.25 h at 5 MW.
     assert a["energy_error_mwh"] == 120.0
     assert a["shape_mae_mw"] == 0.0
     assert a["mae_mw"] == 5.0
@@ -175,34 +178,35 @@ def test_daily_errors_separate_the_daily_level_from_the_hourly_shape():
 
 
 def test_daily_errors_follow_market_days_and_report_incomplete_days(capsys):
-    # Market day 30 March 2025 has 23 hours (summer time starts) and is
-    # complete. Market day 31 March has 24 hours; its last hour is left out
-    # here, so it is the one incomplete day.
+    # Market day 30 March 2025 has 92 quarters (summer time starts) and is
+    # complete. Market day 31 March has 96; its last quarter is left out here,
+    # so it is the one incomplete day.
     days = [pd.Timestamp("2025-03-30"), pd.Timestamp("2025-03-31")]
-    hours = forecast_hours(days, 1, 12)["timestamp"]
-    rows = [("a", t, 1.0, 0.0, 60) for t in hours.iloc[:-1]]
+    quarters = forecast_quarters(days, 1, 12)["timestamp"]
+    rows = [("a", t, 1.0, 0.0, 15) for t in quarters.iloc[:-1]]
     daily = daily_errors(predictions(rows)).loc["a"]
-    assert daily.loc[pd.Timestamp("2025-03-30"), "hours"] == 23
-    assert daily.loc[pd.Timestamp("2025-03-31"), "hours"] == 23
+    assert daily.loc[pd.Timestamp("2025-03-30"), "quarters"] == 92
+    assert daily.loc[pd.Timestamp("2025-03-31"), "quarters"] == 95
     assert "1 of 2 model-days" in capsys.readouterr().out
 
 
 def test_rmae_is_one_for_the_reference_and_scales_with_the_mae():
     data = predictions(
         [
-            ("ref", "2025-01-15 10:00", 110.0, 100.0, 60),
-            ("ref", "2025-01-15 11:00", 90.0, 100.0, 60),
-            ("ref", "2025-02-15 10:00", 130.0, 100.0, 60),
-            ("double", "2025-01-15 10:00", 120.0, 100.0, 60),
-            ("double", "2025-01-15 11:00", 80.0, 100.0, 60),
-            ("double", "2025-02-15 10:00", 160.0, 100.0, 60),
+            ("ref", "2025-01-15 10:00", 110.0, 100.0, 15),
+            ("ref", "2025-01-15 10:15", 90.0, 100.0, 15),
+            ("ref", "2025-02-15 10:00", 130.0, 100.0, 15),
+            ("double", "2025-01-15 10:00", 120.0, 100.0, 15),
+            ("double", "2025-01-15 10:15", 80.0, 100.0, 15),
+            ("double", "2025-02-15 10:00", 160.0, 100.0, 15),
         ]
     )
     errors = monthly_errors(data, rmae_reference="ref")
     assert errors.loc["ref", "rmae"].tolist() == pytest.approx([1.0, 1.0, 1.0])
     assert errors.loc["double", "rmae"].tolist() == pytest.approx([2.0, 2.0, 2.0])
-    # Daily energy errors of "double": 0 MWh on 15 January, 60 MWh on 15
-    # February; the January day has a shape error of 20 MW and no level error.
+    # Daily energy errors of "double": 0 MWh on 15 January, 60 MW for one
+    # quarter, 15 MWh, on 15 February; the January day has a shape error of
+    # 20 MW and no level error.
     assert errors.loc[("double", "2025-01"), "mean_abs_energy_error_mwh"] == 0.0
     assert errors.loc[("double", "2025-01"), "mean_shape_mae_mw"] == 20.0
-    assert errors.loc[("double", "all"), "mean_abs_energy_error_mwh"] == 30.0
+    assert errors.loc[("double", "all"), "mean_abs_energy_error_mwh"] == 7.5

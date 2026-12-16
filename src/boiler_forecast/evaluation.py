@@ -6,7 +6,8 @@ from boiler_forecast.features import HELSINKI, market_day
 
 
 def latest_complete_day(issue_time: pd.Timestamp) -> pd.Timestamp:
-    """The latest market day whose every hour has ended by `issue_time` (UTC).
+    """The latest market day whose every quarter has ended by `issue_time`
+    (UTC).
 
     Market day D ends at 01:00 Finnish time on D+1.
     """
@@ -60,25 +61,27 @@ def validation_folds(config: dict) -> list[dict]:
     return folds
 
 
-def comparable_hours(
+def comparable_quarters(
     predictions: pd.DataFrame, min_actual_minutes: int
 ) -> pd.DataFrame:
-    """Keep the hours where the load was measured from at least
+    """Keep the quarters where the load was measured from at least
     `min_actual_minutes` one-minute values and every model has a forecast, so
-    that all models are scored on the same hours.
+    that all models are scored on the same quarters.
 
-    `predictions` has one row per model and hour, with columns `model`,
+    `predictions` has one row per model and quarter, with columns `model`,
     `timestamp`, `forecast_mw`, `actual_mw` and `actual_minutes`. A forecast is
-    missing when a lagged load hour is missing in the data. Prints how many
-    hours were left out and why.
+    missing when a lagged load quarter is missing in the data. Prints how many
+    quarters were left out and why.
     """
-    by_hour = predictions.groupby("timestamp")
-    no_actual = by_hour["actual_mw"].first().isna()
-    few_minutes = ~no_actual & (by_hour["actual_minutes"].first() < min_actual_minutes)
-    no_forecast = by_hour["forecast_mw"].apply(lambda f: f.isna().any())
+    by_quarter = predictions.groupby("timestamp")
+    no_actual = by_quarter["actual_mw"].first().isna()
+    few_minutes = ~no_actual & (
+        by_quarter["actual_minutes"].first() < min_actual_minutes
+    )
+    no_forecast = by_quarter["forecast_mw"].apply(lambda f: f.isna().any())
     keep = ~no_actual & ~few_minutes & ~no_forecast
     print(
-        f"comparable_hours: {keep.sum()} of {len(keep)} hours kept; "
+        f"comparable_quarters: {keep.sum()} of {len(keep)} quarters kept; "
         f"{no_actual.sum()} without measured load, "
         f"{few_minutes.sum()} measured from fewer than {min_actual_minutes} "
         f"minutes, {(no_forecast & ~no_actual & ~few_minutes).sum()} more "
@@ -92,25 +95,26 @@ def daily_errors(predictions: pd.DataFrame) -> pd.DataFrame:
     model forecast for the day from when in the day it placed it.
 
     Error is forecast minus actual. Indexed by `model` and `market_day`, with
-    columns `hours` (the comparable hours of the day), `energy_error_mwh` (the
-    sum of the hourly errors: an error of 1 MW for one hour is 1 MWh),
-    `level_error_mw` (the mean error of the day), `shape_mae_mw` (the mean
-    absolute error left after subtracting the day's mean error, so the error
-    in the hourly shape) and `mae_mw`. Run comparable_hours first. A day with
-    dropped hours sums fewer hours and its energy error is not rescaled;
-    prints how many model-days have fewer hours than their market day (23, 24
-    or 25).
+    columns `quarters` (the comparable quarters of the day),
+    `energy_error_mwh` (the sum of the errors times 0.25 h: an error of 1 MW
+    for one quarter is 0.25 MWh), `level_error_mw` (the mean error of the
+    day), `shape_mae_mw` (the mean absolute error left after subtracting the
+    day's mean error, so the error in the shape of the day) and `mae_mw`. Run
+    comparable_quarters first. A day with dropped quarters sums fewer quarters
+    and its energy error is not rescaled; prints how many model-days have
+    fewer quarters than their market day (92, 96 or 100).
     """
     data = predictions.assign(
         market_day=market_day(predictions["timestamp"]),
         error=predictions["forecast_mw"] - predictions["actual_mw"],
     )
+    data["energy_error_mwh"] = data["error"] * 0.25
     level = data.groupby(["model", "market_day"])["error"].transform("mean")
     data["abs_error"] = data["error"].abs()
     data["abs_shape_error"] = (data["error"] - level).abs()
     table = data.groupby(["model", "market_day"]).agg(
-        hours=("error", "size"),
-        energy_error_mwh=("error", "sum"),
+        quarters=("error", "size"),
+        energy_error_mwh=("energy_error_mwh", "sum"),
         level_error_mw=("error", "mean"),
         shape_mae_mw=("abs_shape_error", "mean"),
         mae_mw=("abs_error", "mean"),
@@ -118,11 +122,11 @@ def daily_errors(predictions: pd.DataFrame) -> pd.DataFrame:
     days = table.index.get_level_values("market_day").to_series()
     start = (days + pd.Timedelta(hours=1)).dt.tz_localize(HELSINKI)
     end = (days + pd.Timedelta(days=1, hours=1)).dt.tz_localize(HELSINKI)
-    market_day_hours = ((end - start) / pd.Timedelta(hours=1)).to_numpy()
-    incomplete = table["hours"].to_numpy() < market_day_hours
+    market_day_quarters = ((end - start) / pd.Timedelta(minutes=15)).to_numpy()
+    incomplete = table["quarters"].to_numpy() < market_day_quarters
     print(
         f"daily_errors: {incomplete.sum()} of {len(table)} model-days have "
-        f"fewer comparable hours than their market day"
+        f"fewer comparable quarters than their market day"
     )
     return table
 
@@ -130,15 +134,15 @@ def daily_errors(predictions: pd.DataFrame) -> pd.DataFrame:
 def monthly_errors(predictions: pd.DataFrame, rmae_reference: str) -> pd.DataFrame:
     """Errors of each model by month of the market day, and over all months.
 
-    Error is forecast minus actual, in MW. Columns: `hours`, `mean_load_mw`,
+    Error is forecast minus actual, in MW. Columns: `quarters`, `mean_load_mw`,
     `mae_mw`, `mae_over_mean_load` (MAE divided by the mean load, which shows
     whether errors grow faster than the load level), `rmae` (MAE divided by
     the MAE of the model `rmae_reference` in the same month: the rMAE of Lago
     et al. 2021), `bias_mw` (mean error; negative when the model forecasts too
     low), `p90_abs_error_mw`, `max_abs_error_mw`, and from daily_errors the
     monthly means `mean_abs_energy_error_mwh` and `mean_shape_mae_mw`. Run
-    comparable_hours first so that every model is scored on the same hours,
-    which also makes rMAE compare the same hours.
+    comparable_quarters first so that every model is scored on the same
+    quarters, which also makes rMAE compare the same quarters.
     """
     data = predictions.assign(
         month=market_day(predictions["timestamp"]).dt.strftime("%Y-%m"),
@@ -149,12 +153,12 @@ def monthly_errors(predictions: pd.DataFrame, rmae_reference: str) -> pd.DataFra
     daily["month"] = daily["market_day"].dt.strftime("%Y-%m")
     daily["abs_energy_error_mwh"] = daily["energy_error_mwh"].abs()
     tables = []
-    for hours, days in [
+    for quarters, days in [
         (data, daily),
         (data.assign(month="all"), daily.assign(month="all")),
     ]:
-        table = hours.groupby(["model", "month"]).agg(
-            hours=("error", "size"),
+        table = quarters.groupby(["model", "month"]).agg(
+            quarters=("error", "size"),
             mean_load_mw=("actual_mw", "mean"),
             mae_mw=("abs_error", "mean"),
             bias_mw=("error", "mean"),
