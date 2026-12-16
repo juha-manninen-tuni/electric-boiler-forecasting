@@ -115,11 +115,13 @@ The benchmarks of the same time on D−2 and D−7 ignore that the cheap quarter
 move from day to day, so beating them is easy. A simple price-aware rule makes
 the comparison much stronger.
 
-In `models.py`, add `price_rank_benchmark(train, forecast, n_bins)`:
+In `models.py`, add `price_rank_benchmark(train, forecast, level, n_bins)`:
 
 1. For each training day, divide each quarter's load by the day's mean load.
-2. Scale the price rank to `n_bins` equal bins (96 in the config), so that
-   92- and 100-quarter days fit the same bins.
+2. Scale the price rank to `n_bins` equal bins (24 in the config), so that
+   92- and 100-quarter days fit the same bins. Not 96: the market days before
+   1 October 2025, with one price per hour, fill only 58 of 96 bins, and the
+   October 2025 fold trains only on them (decision log, A5).
 3. The share of bin b is the mean of the load ratios in that bin over the
    training days.
 4. The forecast is `load_level` (the mean of D−8 to D−2) times the share of

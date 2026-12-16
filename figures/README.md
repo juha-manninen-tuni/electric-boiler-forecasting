@@ -7,4 +7,5 @@ the thesis.
 
 | File | Thesis number | Produced by | Run ID |
 | --- | --- | --- | --- |
-| `20261216T110310Z/monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261216T110310Z` (first 15-minute run: benchmarks and LightGBM on load in MW, commit `c7c8eeb`) |
+| `20261216T120937Z/monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261216T120937Z` (benchmarks and LightGBM on load in MW, commit `7e37112`; the same predictions as the first 15-minute run `20261216T110310Z`) |
+| `20261216T120937Z/model_tests.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261216T120937Z` (first Giacomini–White tests, commit `7e37112`) |

@@ -4,7 +4,7 @@ the test of model differences."""
 import numpy as np
 import pandas as pd
 
-from boiler_forecast.features import HELSINKI, market_day
+from boiler_forecast.features import market_day, market_day_quarters
 
 
 def latest_complete_day(issue_time: pd.Timestamp) -> pd.Timestamp:
@@ -122,10 +122,7 @@ def daily_errors(predictions: pd.DataFrame) -> pd.DataFrame:
         mae_mw=("abs_error", "mean"),
     )
     days = table.index.get_level_values("market_day").to_series()
-    start = (days + pd.Timedelta(hours=1)).dt.tz_localize(HELSINKI)
-    end = (days + pd.Timedelta(days=1, hours=1)).dt.tz_localize(HELSINKI)
-    market_day_quarters = ((end - start) / pd.Timedelta(minutes=15)).to_numpy()
-    incomplete = table["quarters"].to_numpy() < market_day_quarters
+    incomplete = table["quarters"].to_numpy() < market_day_quarters(days)
     print(
         f"daily_errors: {incomplete.sum()} of {len(table)} model-days have "
         f"fewer comparable quarters than their market day"

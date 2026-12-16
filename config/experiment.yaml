@@ -57,6 +57,20 @@ benchmarks:
 mean_benchmarks:
   mean_last_7_complete_days: {first_day_before: 8, last_day_before: 2}
 
+# Benchmark: the price rank of each quarter within market day D decides its
+# share of the recent load level (the mean load over market days D-8 to D-2).
+# The shares are the mean ratio of load to the day's mean load in each price
+# rank bin over the training days of the fold. The rank is scaled to n_bins
+# equal bins so that 92- and 100-quarter days fit. 24 bins, not 96: before
+# 1 October 2025 the four quarters of an hour share one price and so one
+# average rank, and those market days fill only 58 of 96 bins but all 24, so
+# with 96 bins the October 2025 fold, trained only on such days, would have
+# bins without a share. Fixed before any result of the benchmark was seen.
+price_rank_benchmark:
+  n_bins: 24
+  first_day_before: 8
+  last_day_before: 2
+
 # Gradient-boosted trees (LightGBM), first version: the target is the load in
 # MW, with no adjustment for the growth of the boiler fleet.
 # LightGBM's default settings, not tuned. Only the seed and a fixed thread
@@ -96,11 +110,10 @@ evaluation:
   rmae_reference: same_time_last_week
   # Model pairs [A, B] compared with the Giacomini-White test on daily mean
   # absolute errors: a small p-value means B is more accurate than A. Fixed
-  # before the results are seen. The benchmark of the first pair is replaced
-  # by the price-rank benchmark once it exists (plan A5); the pairs of the
-  # other model families are added with the models.
+  # before the results are seen. The pairs of the other model families are
+  # added with the models.
   comparisons:
-    - [same_time_latest_complete_day, lightgbm_with_prices]
+    - [price_rank_benchmark, lightgbm_with_prices]
     - [lightgbm_without_prices, lightgbm_with_prices]
 
 # Weights of the FMI stations (fmisid) in the national weighted temperature.

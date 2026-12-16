@@ -52,6 +52,14 @@ def market_day(timestamps: pd.Series) -> pd.Series:
     return local.dt.tz_localize(None).dt.normalize()
 
 
+def market_day_quarters(days: pd.Series) -> np.ndarray:
+    """The number of quarters of each market day (naive dates): 96, or 92 on
+    the last Sunday of March and 100 on the last Sunday of October."""
+    start = (days + pd.Timedelta(hours=1)).dt.tz_localize(HELSINKI)
+    end = (days + pd.Timedelta(days=1, hours=1)).dt.tz_localize(HELSINKI)
+    return ((end - start) / pd.Timedelta(minutes=15)).to_numpy()
+
+
 def published_at(table: pd.DataFrame) -> pd.DataFrame:
     """When each value of the quarter-hourly table became public (UTC), for
     the columns that are used as features. A feature built at an issue time may
@@ -187,6 +195,16 @@ def load_level(
     return quarters["market_day"].map(levels).to_numpy()
 
 
+def price_rank(prices: pd.Series, market_days: pd.Series) -> pd.Series:
+    """The rank of each quarter's day-ahead price among the quarters of its
+    market day: 1 for the cheapest. Quarters with the same price get their
+    average rank, as the four quarters of an hour do before 1 October 2025,
+    when they share the price of the hour. Known when the prices of the
+    market day are published (see published_at).
+    """
+    return prices.groupby(market_days).rank(method="average")
+
+
 def model_features(
     table: pd.DataFrame,
     quarters: pd.DataFrame,
@@ -207,6 +225,8 @@ def model_features(
       2025 the price of its hour), and `day_mean_price_eur_mwh`: the mean
       price over the quarters of market day D. Both are published at 12:45
       CET on D-1 (see published_at).
+    - `price_rank`: the rank of the quarter's price within market day D (see
+      price_rank), known with the prices.
 
     Every value read from `table` goes through known_values, which raises if
     it is published after the issue time.
@@ -226,5 +246,8 @@ def model_features(
     features["price_eur_mwh"] = price
     features["day_mean_price_eur_mwh"] = (
         features["price_eur_mwh"].groupby(quarters["market_day"]).transform("mean")
+    )
+    features["price_rank"] = price_rank(
+        features["price_eur_mwh"], quarters["market_day"]
     )
     return features

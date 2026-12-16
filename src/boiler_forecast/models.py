@@ -1,8 +1,11 @@
-"""Training and forecasting of the gradient-boosted trees (LightGBM)."""
+"""Training and forecasting of the gradient-boosted trees (LightGBM), and the
+price-rank benchmark, which is trained on the same quarters."""
 
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
+
+from boiler_forecast.features import market_day_quarters
 
 
 def training_quarters(
@@ -47,3 +50,41 @@ def lightgbm_forecast(
     data = lgb.Dataset(train[columns], label=train["actual_mw"])
     model = lgb.train({**params, "verbose": -1}, data)
     return model.predict(forecast[columns])
+
+
+def price_rank_benchmark(
+    train: pd.DataFrame, forecast: pd.DataFrame, level: np.ndarray, n_bins: int
+) -> np.ndarray:
+    """Benchmark forecast (MW) of the `forecast` quarters from the rank of
+    each quarter's price within its market day: the recent load level times
+    the typical share of the day's mean load in quarters of that rank. Unlike
+    the benchmarks of the same time on earlier days, it follows the cheap
+    quarters as they move from day to day.
+
+    1. Each `train` quarter's load is divided by the mean load of its market
+       day (over the day's training quarters).
+    2. The price rank is scaled to `n_bins` equal bins, so that 92- and
+       100-quarter days fit the same bins: a quarter of rank r on a day of n
+       quarters is in bin floor((r - 0.5) / n * n_bins).
+    3. The share of a bin is the mean of the load ratios of the training
+       quarters in it.
+    4. The forecast is `level` (one value per forecast quarter, the recent
+       load level of features.load_level) times the share of the quarter's
+       bin.
+
+    Both frames have `market_day` and `price_rank`, and `train` also
+    `actual_mw`. Raises if a forecast quarter falls in a bin without training
+    quarters, rather than leave its forecast missing.
+    """
+
+    def bins(frame: pd.DataFrame) -> np.ndarray:
+        quarters = market_day_quarters(frame["market_day"])
+        return np.floor((frame["price_rank"].to_numpy() - 0.5) / quarters * n_bins)
+
+    day_mean = train.groupby("market_day")["actual_mw"].transform("mean")
+    ratio = train["actual_mw"] / day_mean
+    shares = ratio.groupby(bins(train)).mean()
+    share = shares.reindex(bins(forecast)).to_numpy()
+    if np.isnan(share).any():
+        raise ValueError("price_rank_benchmark: a price rank bin has no training data")
+    return level * share

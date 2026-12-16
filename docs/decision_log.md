@@ -200,3 +200,41 @@ without comparable quarters, and LightGBM with prices is significantly more
 accurate than both the benchmark and LightGBM without prices (p < 10⁻¹⁸).
 The first p-values for the thesis come from a clean run once this change is
 committed.
+
+---
+
+## 16 December 2026, A5: price-rank benchmark
+
+**Change:** a new benchmark, `price_rank_benchmark`
+(`models.price_rank_benchmark`), trained on the same quarters as the models
+of each fold. Each training quarter's load is divided by its market day's
+mean load; the price rank within the market day (`features.price_rank`, 1 for
+the cheapest, ties averaged) is scaled to 24 equal bins; the share of a bin is
+the mean load ratio in it; the forecast is the mean load of market days D−8
+to D−2 times the share of the quarter's bin. `price_rank` is also a new
+column of `model_features`, unused by the current experiments, for B1. It
+replaces `same_time_latest_complete_day` in the first pair of
+`evaluation.comparisons`. The number of quarters of a market day (92, 96 or
+100) moves to `features.market_day_quarters`, which `daily_errors` now uses.
+
+**Why:** the benchmarks of the same time on D−2 and D−7 ignore that the cheap
+quarters move from day to day, so a price-aware rule is a stronger reference
+for the value of prices. 24 bins instead of the planned 96, decided before
+any result of the benchmark was seen: before 1 October 2025 the four quarters
+of an hour share one price and so one average rank, and those market days
+fill only 58 of the 96 bins (24 of 24 with 24 bins). The October 2025 fold
+trains only on such days, so with 96 bins 38 bins would have no share and
+their quarters no forecast. With 24 bins, each bin holds four adjacent price
+ranks on a 96-quarter day. The benchmark raises rather than leave a
+forecast missing. No threshold on the day's mean load is needed: the
+smallest is 4.0 MW (13 March 2025), and the largest ratio of quarter load to
+day mean on any development day is 5.9.
+
+**Runs:** clean run `20261216T120937Z` at commit `7e37112` closes A4: it
+reproduces preview `20261216T120535Z` exactly. Preview `20261216T121540Z`
+(uncommitted changes, not for the thesis): the benchmark forecasts every
+quarter (the comparable quarters are unchanged), it is the most accurate
+benchmark over all months but only a little better than the flat mean of
+D−8 to D−2, whose level it shares: its gain is in the shape of the day, not
+the energy. LightGBM with prices remains significantly more accurate than it.
+After: a clean run once this change is committed.

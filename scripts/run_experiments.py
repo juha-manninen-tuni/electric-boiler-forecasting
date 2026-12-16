@@ -3,9 +3,10 @@ predictions to results/<run_id>/, where run_id is the start time in UTC.
 
 Reads data/interim/quarter_hourly.parquet (built by
 scripts/build_quarter_hourly.py) and config/experiment.yaml. Each month of the
-validation, the benchmarks forecast from lagged load or from the mean load of
-recent days, and each named experiment of the config trains LightGBM on the
-quarters complete at the month's first issue time. Saves:
+validation, the benchmarks forecast from lagged load, from the mean load of
+recent days or from the price rank of each quarter (trained on the same
+quarters as the models), and each named experiment of the config trains
+LightGBM on the quarters complete at the month's first issue time. Saves:
 
 - predictions.parquet: one row per model and forecast quarter, with the actual
   load and the number of minutes it is the mean of,
@@ -31,7 +32,11 @@ from boiler_forecast.features import (
     load_level,
     model_features,
 )
-from boiler_forecast.models import lightgbm_forecast, training_quarters
+from boiler_forecast.models import (
+    lightgbm_forecast,
+    price_rank_benchmark,
+    training_quarters,
+)
 from boiler_forecast.quarter_hourly import mask_short_quarters
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -119,6 +124,21 @@ if __name__ == "__main__":
             )
         is_train = training_quarters(
             quarters, fold["train_days"], config["evaluation"]["min_actual_minutes"]
+        )
+        price_rank = config["price_rank_benchmark"]
+        level = load_level(
+            table,
+            fold_quarters,
+            price_rank["first_day_before"],
+            price_rank["last_day_before"],
+        )
+        predictions.append(
+            fold_quarters.assign(
+                model="price_rank_benchmark",
+                forecast_mw=price_rank_benchmark(
+                    data[is_train], data[is_forecast], level, price_rank["n_bins"]
+                ),
+            )
         )
         for model, experiment in config["experiments"].items():
             predictions.append(

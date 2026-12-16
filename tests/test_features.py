@@ -9,7 +9,9 @@ from boiler_forecast.features import (
     lagged_consumption,
     load_level,
     market_day,
+    market_day_quarters,
     model_features,
+    price_rank,
     published_at,
     same_clock_time_before,
 )
@@ -257,3 +259,25 @@ def test_calendar_features_use_finnish_clock_time():
     assert list(features["minute"]) == [0, 15, 30, 45] * 24
     assert list(features["weekday"]) == [4] * 92 + [5] * 4
     assert list(features["holiday"]) == [1] * 92 + [0] * 4
+
+
+def test_market_day_quarters_are_92_96_or_100():
+    days = pd.Series(pd.to_datetime(["2025-03-30", "2025-06-15", "2025-10-26"]))
+    assert list(market_day_quarters(days)) == [92, 96, 100]
+
+
+def test_price_rank_is_one_for_the_cheapest_and_averages_ties():
+    # Day 1 has one price per hour, so its quarters tie in fours, as before
+    # 1 October 2025.
+    prices = pd.Series([30.0, 10.0, 20.0, 10.0] + [5.0] * 4 + [7.0] * 4)
+    days = pd.Series(pd.to_datetime(["2025-10-01"] * 4 + ["2025-09-01"] * 8))
+    assert list(price_rank(prices, days)) == [4, 1.5, 3, 1.5] + [2.5] * 4 + [6.5] * 4
+
+
+def test_price_rank_ranks_all_100_quarters_of_the_market_day():
+    table = quarter_table("2025-10-01 00:00", "2025-10-30 00:00")
+    quarters = forecast_quarters([pd.Timestamp("2025-10-26")], 1, 12)
+    features = model_features(table, quarters, BENCHMARK_DAYS)
+    assert sorted(features["price_rank"]) == list(range(1, 101))
+    cheapest = features["price_eur_mwh"].idxmin()
+    assert features.loc[cheapest, "price_rank"] == 1
