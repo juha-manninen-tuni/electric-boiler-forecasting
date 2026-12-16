@@ -238,3 +238,39 @@ benchmark over all months but only a little better than the flat mean of
 D−8 to D−2, whose level it shares: its gain is in the shape of the day, not
 the energy. LightGBM with prices remains significantly more accurate than it.
 After: a clean run once this change is committed.
+
+---
+
+## 16 December 2026, A6: LightGBM objective and tree settings
+
+**Change:** every LightGBM model uses `objective: l1` (was LightGBM's
+default L2). Three tree settings are fixed in `lightgbm_settings`: `default`
+(LightGBM's own tree settings), `smaller_trees` (`num_leaves` 15,
+`learning_rate` 0.05, `num_iterations` 400) and `larger_leaves`
+(`min_data_in_leaf` 100). Each LightGBM experiment names its setting; both
+current experiments use `default`. The other two are used only for the
+with/without-prices pair of phase C, to show whether the conclusions hold.
+
+**Why:** the MAE is minimised by the median, and the L2 objective forecasts
+the conditional mean (Kolassa 2020); the fleet load is close to on/off, so
+the two differ. The settings are fixed before any run and not tuned on the
+validation months. Sources: LightGBM documentation, Parameters (defaults
+`num_leaves` 31, `learning_rate` 0.1, `num_iterations` 100,
+`min_data_in_leaf` 20; `l1` is an alias of the `regression_l1` objective)
+and Parameters Tuning ("Use small `num_leaves`" and `min_data_in_leaf`
+against over-fitting, where a large value "can avoid growing too deep a
+tree, but may cause under-fitting"; "Use small `learning_rate` with large
+`num_iterations`" for accuracy). The exact values of the alternatives have
+no source. `smaller_trees` combines an over-fitting change with an accuracy
+change, so a difference cannot be attributed to one of them.
+
+**Runs:** clean run `20261216T121729Z` at commit `c6adca5` closes A5: it
+reproduces preview `20261216T121540Z` exactly, and is the L2 run before this
+change. Preview `20261216T122351Z` (uncommitted changes, not for the thesis):
+the benchmarks are unchanged; LightGBM with prices is about as accurate as
+with L2 and LightGBM without prices slightly less, both are biased lower
+over all months, as expected of the median of a load skewed towards high
+values, and the winter under-forecast (December 2025 to February 2026,
+November 2026) remains. Both model tests stay significant. The objective
+does not explain the winter bias (input for C3). After: a clean run once
+this change is committed.

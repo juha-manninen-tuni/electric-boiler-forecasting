@@ -157,6 +157,14 @@ Run all experiments with `default`. Run the with/without-prices pair of
 phase C also with the other two settings, and report whether the conclusions
 hold. Do not tune on the validation months.
 
+Sources: `default` is LightGBM's own defaults (`num_leaves` 31,
+`learning_rate` 0.1, `num_iterations` 100, `min_data_in_leaf` 20; LightGBM
+documentation, Parameters). The two alternatives move in the directions that
+the documentation's Parameters Tuning page gives against over-fitting (fewer
+leaves, larger `min_data_in_leaf`) and for accuracy (smaller learning rate with
+more iterations). Their exact values have no source: they are fixed in advance,
+and the thesis says so.
+
 ### A7. LASSO
 
 A linear model is easy to interpret and is the standard benchmark in price

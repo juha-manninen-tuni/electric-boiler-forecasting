@@ -6,7 +6,8 @@ scripts/build_quarter_hourly.py) and config/experiment.yaml. Each month of the
 validation, the benchmarks forecast from lagged load, from the mean load of
 recent days or from the price rank of each quarter (trained on the same
 quarters as the models), and each named experiment of the config trains
-LightGBM on the quarters complete at the month's first issue time. Saves:
+LightGBM, with the tree settings it names, on the quarters complete at the
+month's first issue time. Saves:
 
 - predictions.parquet: one row per model and forecast quarter, with the actual
   load and the number of minutes it is the mean of,
@@ -141,6 +142,7 @@ if __name__ == "__main__":
             )
         )
         for model, experiment in config["experiments"].items():
+            settings = config["lightgbm_settings"][experiment["lightgbm_settings"]]
             predictions.append(
                 fold_quarters.assign(
                     model=model,
@@ -148,7 +150,7 @@ if __name__ == "__main__":
                         data[is_train],
                         data[is_forecast],
                         experiment["features"],
-                        config["lightgbm"],
+                        {**config["lightgbm"], **settings},
                     ),
                 )
             )

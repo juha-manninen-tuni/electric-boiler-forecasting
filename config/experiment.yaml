@@ -72,13 +72,30 @@ price_rank_benchmark:
   last_day_before: 2
 
 # Gradient-boosted trees (LightGBM), first version: the target is the load in
-# MW, with no adjustment for the growth of the boiler fleet.
-# LightGBM's default settings, not tuned. Only the seed and a fixed thread
-# count are set, so that the runs are deterministic.
+# MW, with no adjustment for the growth of the boiler fleet. Parameters of
+# every LightGBM model: the seed and a fixed thread count, so that the runs are
+# deterministic, and the L1 objective, which forecasts the conditional median
+# and so matches the MAE (Kolassa 2020); LightGBM's default L2 objective
+# forecasts the conditional mean, and the near on/off fleet load makes the two
+# differ.
 lightgbm:
   seed: 0
   deterministic: true
   num_threads: 1
+  objective: l1
+
+# Tree settings, added to the parameters above; each LightGBM experiment names
+# one. Not tuned on the validation months: fixed before any run, to show that
+# the conclusions do not depend on them. `default` keeps LightGBM's own tree
+# settings (num_leaves 31, learning_rate 0.1, num_iterations 100,
+# min_data_in_leaf 20). The others move in the directions of LightGBM's
+# Parameters Tuning page: fewer leaves against over-fitting, with a smaller
+# learning rate and more iterations for accuracy, and larger leaves against
+# over-fitting. Their exact values have no source.
+lightgbm_settings:
+  default: {}
+  smaller_trees: {num_leaves: 15, learning_rate: 0.05, num_iterations: 400}
+  larger_leaves: {min_data_in_leaf: 100}
 
 # Named experiments: the same model with and without price features. The
 # prices of market day D are published at 12:45 CET on D-1, before the issue
@@ -87,8 +104,10 @@ lightgbm:
 # 45) places the quarter within its hour.
 experiments:
   lightgbm_without_prices:
+    lightgbm_settings: default
     features: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw]
   lightgbm_with_prices:
+    lightgbm_settings: default
     features: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw,
                price_eur_mwh, day_mean_price_eur_mwh]
 

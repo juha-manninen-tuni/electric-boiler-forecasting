@@ -1,11 +1,17 @@
-"""Tests of the training quarters and the price-rank benchmark, on synthetic
-data."""
+"""Tests of the training quarters, LightGBM and the price-rank benchmark, on
+synthetic data."""
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from boiler_forecast.models import price_rank_benchmark, training_quarters
+from boiler_forecast.models import (
+    lightgbm_forecast,
+    price_rank_benchmark,
+    training_quarters,
+)
+
+LIGHTGBM = {"seed": 0, "deterministic": True, "num_threads": 1, "objective": "l1"}
 
 
 def test_training_quarters_need_a_training_day_and_enough_minutes():
@@ -62,3 +68,42 @@ def test_price_rank_benchmark_refuses_bins_without_training_data():
     forecast = rank_day("2025-10-01", list(range(1, 97)))
     with pytest.raises(ValueError, match="no training data"):
         price_rank_benchmark(train, forecast, np.ones(96), n_bins=96)
+
+
+def lightgbm_data(rows: int, seed: int) -> pd.DataFrame:
+    """Load that is on (100 MW) when the price is low and off otherwise."""
+    rng = np.random.default_rng(seed)
+    data = pd.DataFrame({"hour": rng.integers(0, 24, rows)})
+    data["price_eur_mwh"] = rng.uniform(-10, 200, rows)
+    data["actual_mw"] = np.where(data["price_eur_mwh"] < 50, 100.0, 0.0)
+    return data
+
+
+def test_lightgbm_gives_the_same_forecast_for_the_same_input():
+    train, forecast = lightgbm_data(2000, seed=0), lightgbm_data(200, seed=1)
+    columns = ["hour", "price_eur_mwh"]
+    first = lightgbm_forecast(train, forecast, columns, LIGHTGBM)
+    second = lightgbm_forecast(train, forecast, columns, LIGHTGBM)
+    np.testing.assert_array_equal(first, second)
+
+
+def test_lightgbm_tree_settings_reach_the_model():
+    train, forecast = lightgbm_data(2000, seed=0), lightgbm_data(200, seed=1)
+    columns = ["hour", "price_eur_mwh"]
+    default = lightgbm_forecast(train, forecast, columns, LIGHTGBM)
+    smaller_trees = {"num_leaves": 15, "learning_rate": 0.05, "num_iterations": 400}
+    other = lightgbm_forecast(train, forecast, columns, {**LIGHTGBM, **smaller_trees})
+    assert not np.array_equal(default, other)
+
+
+def test_lightgbm_l1_objective_forecasts_the_median_not_the_mean():
+    # One training quarter in ten has a spike of 1000 MW instead of its on or
+    # off load. The median ignores the spikes; the mean (L2) is pulled up.
+    train, forecast = lightgbm_data(2000, seed=0), lightgbm_data(200, seed=1)
+    train.loc[train.index % 10 == 0, "actual_mw"] = 1000.0
+    columns = ["hour", "price_eur_mwh"]
+    l1 = lightgbm_forecast(train, forecast, columns, LIGHTGBM)
+    l2 = lightgbm_forecast(train, forecast, columns, {**LIGHTGBM, "objective": "l2"})
+    on_or_off = np.isclose(l1, 100, atol=1) | np.isclose(l1, 0, atol=1)
+    assert on_or_off.mean() > 0.9
+    assert l2.mean() > l1.mean() + 50
