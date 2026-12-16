@@ -20,7 +20,7 @@ clean run `20261216T110310Z`.
 - Log every change in `docs/decision_log.md`. Fix each decision rule before
   the results are seen.
 - Write what a clean run shows in `docs/findings.md`, in its entry format.
-- Never run the test period before phase E.
+- Never run the test period before E2.
 
 Everything works on the 15-minute quarters of market day D: 96 quarters, or
 92 or 100 at the DST changes. A load of P MW over one quarter is 0.25·P MWh.
@@ -39,7 +39,7 @@ in accuracy comes from the drift handling.
 | B | Feature set, chosen once | not started |
 | C | Baseline without explicit drift handling | not started |
 | D | Drift handling | D1 data collection can start now |
-| E | Freeze, test period, TK2 | waits for the supervisor |
+| E | TK2, then freeze and test period | TK2 waits for the supervisor; test data from March 2027 |
 
 ---
 
@@ -55,7 +55,14 @@ bounded window.
 `rmae`, `mean_abs_energy_error_mwh` and `mean_shape_mae_mw` in the monthly
 table. The 15-minute resolution was done on 16 December.
 
-### A3. Giacomini–White test
+### A3. Figures per run
+
+`generate_results.py` overwrites `figures/monthly_errors.csv` on every run.
+Write the outputs to `figures/<run_id>/` instead, so that each thesis figure
+and table can be traced to its run. Do this first, because A4 adds a new
+output file.
+
+### A4. Giacomini–White test
 
 MAE differences need uncertainty, and the errors of nearby quarters are
 strongly autocorrelated. Test on daily loss differentials (Lago et al. 2021,
@@ -94,17 +101,17 @@ evaluation:
   skill_reference: price_rank_benchmark
 ```
 
-Until A4 exists, use `same_time_latest_complete_day` in place of the
+Until A5 exists, use `same_time_latest_complete_day` in place of the
 price-rank benchmark. Add each model pair once the model exists. The phase D
-pairs are added before phase D is run (D3).
+pairs are added before any phase D run (D5).
 
-`generate_results.py` writes `figures/model_tests.csv` with one row per pair:
+`generate_results.py` writes `figures/<run_id>/model_tests.csv` with one row per pair:
 the mean daily loss of each model, the number of days and the p-value.
 
 Tests: B better by a constant on every day gives p < 0.01, A better gives
 p = 1, and swapping A and B swaps the conclusion.
 
-### A4. Price-rank benchmark
+### A5. Price-rank benchmark
 
 The benchmarks of the same time on D−2 and D−7 ignore that the cheap quarters
 move from day to day, so beating them is easy. A simple price-aware rule makes
@@ -121,12 +128,13 @@ In `models.py`, add `price_rank_benchmark(train, forecast, n_bins)`:
    the quarter's bin.
 
 Before 1 October 2025 the four quarters of an hour share one price. Give tied
-quarters their average rank.
+quarters their average rank. Put the ranking in one function,
+`features.price_rank`, which B1 reuses as a model input.
 
 Add it to `run_experiments.py` as a benchmark, trained on the same training
 days as the models of each fold.
 
-### A5. LightGBM settings
+### A6. LightGBM settings
 
 The default L2 objective forecasts the conditional mean, while the MAE is
 minimised by the median (Kolassa 2020). The fleet load is close to on/off, so
@@ -149,7 +157,7 @@ Run all experiments with `default`. Run the with/without-prices pair of
 phase C also with the other two settings, and report whether the conclusions
 hold. Do not tune on the validation months.
 
-### A6. LASSO
+### A7. LASSO
 
 A linear model is easy to interpret and is the standard benchmark in price
 forecasting (Lago et al. 2021, LEAR).
@@ -174,7 +182,7 @@ Add `models.lasso_forecast(train, forecast, columns)`:
   dummy so that the dummies and the intercept are not collinear. OLS is used
   only in the sensitivity run of C1.
 
-### A7. MLP
+### A8. MLP
 
 A neural network is the third family. Use scikit-learn's `MLPRegressor`,
 which is already a dependency.
@@ -192,7 +200,7 @@ Add `models.mlp_forecast(train, forecast, columns)`:
   rather than the latest days.
 - Average the forecasts of 5 seeds from the config, because a single network
   varies from seed to seed.
-- Handle missing inputs as for LASSO.
+- Handle missing inputs as for LASSO (A7).
 
 ```yaml
 mlp:
@@ -203,12 +211,6 @@ mlp:
 
 Tests: the same input and seeds give the same forecast, and the scalers use
 only the training rows.
-
-### A8. Figures per run
-
-`generate_results.py` overwrites `figures/monthly_errors.csv` on every run.
-Write the outputs to `figures/<run_id>/` instead, so that each thesis figure
-and table can be traced to its run.
 
 Run A3–A8 on the current features. They change no conclusions yet.
 
@@ -234,8 +236,8 @@ Add them to `features.model_features` in groups:
 
 Details:
 
-- **Relative prices** of market day D. `price_rank` has 1 for the cheapest
-  quarter and averages ties. `cheapest_n` is 1 for the N cheapest quarters,
+- **Relative prices** of market day D. `price_rank` (from A5) has 1 for the
+  cheapest quarter and averages ties. `cheapest_n` is 1 for the N cheapest quarters,
   with N from the config. Boilers with storage respond more to the price rank
   within the day than to the price level.
 - **Recent load.** `load_d1_known_mean_mw` is the mean of the quarters of
@@ -267,7 +269,8 @@ new columns. Add one test per feature on a small synthetic day, including a
 
 ### B2. Group ablation
 
-Write the decision rule in the decision log before running: a group is kept
+Run it with the three families of phase A, LightGBM with its `default`
+settings. Write the decision rule in the decision log before running: a group is kept
 if adding it to the core lowers the 15-minute MAE over the validation months
 for at least two of the three families. Test the price groups only within the
 with-prices models.
@@ -316,10 +319,11 @@ tests.
 
 In the hourly runs of December 2026, LightGBM with prices forecast too low in
 December 2025 to February 2026 and in November 2026. In January 2026 it was
-less accurate than the model without prices. Two hypotheses are that trees
+less accurate than the model without prices. Two hypotheses were that trees
 cannot forecast above the loads seen in training, and that heat demand was
-missing as an input. LASSO and the MLP can forecast above the training range,
-so comparing the three families tests the first hypothesis.
+missing as an input. B2 shows whether temperature helps. C3 checks whether the
+winter bias remains with the chosen features, and whether it is smaller for
+LASSO and the MLP, which can forecast above the training range.
 
 In `notebooks/05_winter_bias.ipynb`, which is exploration and not a thesis
 result:
@@ -331,7 +335,8 @@ result:
 
 ### C4. Log
 
-Add a decision-log entry that names the phase C run and the findings of C3.
+Add a decision-log entry that names the phase C run and the findings of C2
+and C3, and write the findings in `docs/findings.md`.
 
 ---
 
@@ -339,6 +344,10 @@ Add a decision-log entry that names the phase C run and the findings of C3.
 
 The features, models, folds and window are the same as in phase C. Each
 method is a named experiment next to the phase C experiments.
+
+Order: D1 can start now, because it is data collection only. D2–D4 start after
+phase C. Before the first phase D run, fix the comparison pairs of D5 in the
+config, so that they are chosen before any phase D result is seen.
 
 | Method | Applies to | Task |
 | --- | --- | --- |
@@ -503,29 +512,28 @@ the shares of every day average 1, and a 100-quarter day keeps its energy.
 
 ### D5. Compare with the baseline
 
-Add the pairs [phase C experiment, phase D experiment] to
-`evaluation.comparisons` before running phase D. Test each with the
+The pairs [phase C experiment, phase D experiment] are in
+`evaluation.comparisons` since before the first phase D run. Test each with the
 Giacomini–White test. With about ten tests, treat single p-values near 0.05
 with caution.
 
-Optional: rerun the best variant with a 180-day window. Rossi (2013)
+Then choose the final setup for each family: the phase C version or one
+drift-handling method. Write the rule in the decision log before the phase D
+runs, for example: adopt a method only if its Giacomini–White p-value against
+phase C is below 0.05 for that family.
+
+Optional: rerun the final setup with a 180-day window. Rossi (2013)
 recommends reporting results for more than one window length.
 
 ---
 
-## Phase E. Freeze, test and TK2
+## Phase E. TK2, freeze and test
 
-### E1. Freeze and test
+TK2 is developed on the validation months like everything else, so it comes
+before the freeze. The test period ends on 1 March 2027, so the test run
+cannot be made before its data are available in March 2027.
 
-1. Freeze the config and record the frozen protocol in the decision log.
-   Juha tags the commit.
-2. Add `scripts/run_test.py`, which runs the test period with monthly refits.
-   It runs once, on a clean working tree.
-3. In the thesis, call the validation figures development results. Phases B,
-   C and D all chose on the same validation months, so those figures are
-   optimistic. Only the test period gives an unbiased estimate.
-
-### E2. TK2 before gate closure (waits for the supervisor)
+### E1. TK2 before gate closure (waits for the supervisor)
 
 At 12:00 UTC the prices of day D are published, so they are data, not a
 forecast. TK2 is meaningful for a forecaster before gate closure (12:00 CET,
@@ -533,6 +541,7 @@ which is 11:00 UTC in winter and 10:00 UTC in summer). Once agreed:
 
 - Add a second forecast setup with an issue time before 10:00 UTC on D−1,
   for example 09:00 UTC. `known_values` will then refuse the prices of D.
+- Use the final with-prices setup of each family from D5.
 - The wind forecast of D is published at 10:00 UTC on D−1. Check whether an
   earlier forecast of Fingrid 246 exists, or leave wind out of this setup.
 - Price inputs, as named experiments: (a) none; (b) the prices of D−1 as a
@@ -543,11 +552,21 @@ which is 11:00 UTC in winter and 10:00 UTC in summer). Once agreed:
 - Decide whether these models train on realised prices or on the same kind
   of price forecast as they are tested with, and log the decision.
 
-### E3. Update `CLAUDE.md`
+### E2. Freeze and test
 
-After the supervisor meeting, update the research questions and the "key
-assumption" paragraph in `CLAUDE.md`. They still describe TK2 as noise on a
-perfect price forecast.
+1. Freeze the config and record the frozen protocol in the decision log.
+   Juha tags the commit.
+2. Add `scripts/run_test.py`, which runs the test period with monthly refits
+   for the frozen setups, TK2 included. It runs once, on a clean working
+   tree.
+3. In the thesis, call the validation figures development results. Phases B,
+   C and D all chose on the same validation months, so those figures are
+   optimistic. Only the test period gives an unbiased estimate.
+
+### Any time after the supervisor meeting: update `CLAUDE.md`
+
+Update the research questions and the "key assumption" paragraph in
+`CLAUDE.md`. They still describe TK2 as noise on a perfect price forecast.
 
 ---
 
