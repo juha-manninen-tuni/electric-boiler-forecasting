@@ -6,6 +6,7 @@ import pytest
 
 from boiler_forecast.features import (
     REALISED_TEMPERATURE,
+    experiment_columns,
     experiment_inputs,
     forecast_quarters,
     known_values,
@@ -409,7 +410,7 @@ def test_temperature_of_the_forecast_day_is_refused_as_a_known_value():
         )
 
 
-def perfect_temperature_setup(experiment: dict) -> pd.DataFrame:
+def perfect_temperature_setup(experiment: dict, columns: list[str]) -> pd.DataFrame:
     table = quarter_table("2025-01-01 00:00", "2025-01-20 00:00")
     # Market day 15 January 2025 runs from 23:00 UTC on the 14th.
     day = in_range(table, "2025-01-14 23:00", "2025-01-15 23:00")
@@ -418,22 +419,52 @@ def perfect_temperature_setup(experiment: dict) -> pd.DataFrame:
     data = pd.concat(
         [quarters, model_features(table, quarters, BENCHMARK_DAYS, FEATURES)], axis=1
     )
-    return experiment_inputs(data, table, quarters, experiment)
+    return experiment_inputs(data, table, quarters, experiment, columns)
 
 
 def test_perfect_temperature_is_the_realised_mean_of_the_market_day():
     inputs = perfect_temperature_setup(
-        {"features": [REALISED_TEMPERATURE], "perfect_temperature": True}
+        {"perfect_temperature": True}, [REALISED_TEMPERATURE]
     )
     assert (inputs[REALISED_TEMPERATURE] == -12.0).all()
 
 
 def test_realised_temperature_is_refused_without_the_switch():
     with pytest.raises(ValueError, match="perfect_temperature: true"):
-        perfect_temperature_setup({"features": ["hour", REALISED_TEMPERATURE]})
+        perfect_temperature_setup({}, ["hour", REALISED_TEMPERATURE])
     with pytest.raises(ValueError, match="perfect_temperature: true"):
         perfect_temperature_setup(
-            {"features": [REALISED_TEMPERATURE], "perfect_temperature": "yes"}
+            {"perfect_temperature": "yes"}, [REALISED_TEMPERATURE]
         )
-    inputs = perfect_temperature_setup({"features": ["hour"]})
+    inputs = perfect_temperature_setup({}, ["hour"])
     assert REALISED_TEMPERATURE not in inputs
+
+
+GROUPS = {
+    "core": ["hour", "load_d2_mw"],
+    "basic_prices": ["price_eur_mwh"],
+    "recent_load": ["energy_d2_mwh"],
+}
+
+
+def test_experiment_columns_are_the_columns_of_its_groups_in_order():
+    experiment = {"feature_groups": ["core", "basic_prices"]}
+    columns = experiment_columns(
+        "lasso_with_prices", experiment, GROUPS, ["basic_prices"]
+    )
+    assert columns == ["hour", "load_d2_mw", "price_eur_mwh"]
+
+
+def test_experiment_without_prices_may_not_list_a_price_group():
+    experiment = {"feature_groups": ["core", "recent_load"]}
+    columns = experiment_columns(
+        "mlp_without_prices_recent_load", experiment, GROUPS, ["basic_prices"]
+    )
+    assert columns == ["hour", "load_d2_mw", "energy_d2_mwh"]
+    with pytest.raises(ValueError, match="price group"):
+        experiment_columns(
+            "mlp_without_prices",
+            {"feature_groups": ["core", "basic_prices"]},
+            GROUPS,
+            ["basic_prices"],
+        )

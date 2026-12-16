@@ -309,6 +309,18 @@ if adding it to the core lowers the 15-minute MAE over the validation months
 for at least two of the three families. Test the price groups only within the
 with-prices models.
 
+The groups are named once in the config (`feature_groups`, with
+`price_groups` marking the price-derived ones), and each experiment lists its
+groups. Per family, four ablation experiments run next to the pair without
+and with prices, all in one run so that every model is scored on the same
+quarters: `<family>_without_prices_recent_load` and
+`<family>_without_prices_temperature` (added to the core, compared with
+`<family>_without_prices`), `<family>_with_prices_relative_prices` and
+`<family>_with_prices_storage_proxy` (added to the core and the basic prices,
+compared with `<family>_with_prices`). The recent-load group covers only the
+last one or two days (D−1 known so far, D−2), a short-term state of the heat
+storages, unlike the multi-day level of phase D.
+
 Groups, not automatic selection per model: groups answer the thesis
 questions (does temperature help, do relative prices help), the number of
 runs stays small, and LASSO already selects within a group. Inputs about the

@@ -407,20 +407,39 @@ def perfect_temperature(table: pd.DataFrame, quarters: pd.DataFrame) -> np.ndarr
     return by_quarter.groupby(quarters["market_day"]).transform("mean").to_numpy()
 
 
+def experiment_columns(
+    name: str, experiment: dict, feature_groups: dict, price_groups: list[str]
+) -> list[str]:
+    """The feature columns of the named experiment `name`: the columns of its
+    `feature_groups`, in the order listed. Raises if an experiment whose name
+    contains "without_prices" lists one of the `price_groups`, because the
+    models without prices use no price-derived feature.
+    """
+    groups = experiment["feature_groups"]
+    if "without_prices" in name and set(groups) & set(price_groups):
+        raise ValueError(f"{name} lists a price group: {groups}")
+    return [column for group in groups for column in feature_groups[group]]
+
+
 def experiment_inputs(
-    data: pd.DataFrame, table: pd.DataFrame, quarters: pd.DataFrame, experiment: dict
+    data: pd.DataFrame,
+    table: pd.DataFrame,
+    quarters: pd.DataFrame,
+    experiment: dict,
+    columns: list[str],
 ) -> pd.DataFrame:
-    """The input rows of one named experiment: `data` (the quarters and their
-    model_features), with the column REALISED_TEMPERATURE added only if the
-    experiment sets `perfect_temperature: true`. Raises if any other
-    experiment lists that column, so that the realised temperature of D can
-    reach a model only through the explicit switch.
+    """The input rows of one named experiment with feature `columns` (from
+    experiment_columns): `data` (the quarters and their model_features), with
+    the column REALISED_TEMPERATURE added only if the experiment sets
+    `perfect_temperature: true`. Raises if any other experiment uses that
+    column, so that the realised temperature of D can reach a model only
+    through the explicit switch.
     """
     if experiment.get("perfect_temperature") is True:
         return data.assign(
             **{REALISED_TEMPERATURE: perfect_temperature(table, quarters)}
         )
-    if REALISED_TEMPERATURE in experiment["features"]:
+    if REALISED_TEMPERATURE in columns:
         raise ValueError(
             f"{REALISED_TEMPERATURE} is not known at the issue time; only an "
             f"experiment with perfect_temperature: true may use it"

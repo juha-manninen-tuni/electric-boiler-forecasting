@@ -483,3 +483,50 @@ explicit, and the tests check that no other path reads the temperature of D.
 thesis): all predictions identical to the clean phase A run
 `20261216T130203Z`, because no experiment uses the changed features yet. No
 clean run is needed.
+
+---
+
+## 16 December 2026, B2: decision rule of the group ablation (before any run)
+
+**Change:** the feature groups of plan B1 are named once in the config
+(`feature_groups`), and each experiment lists its groups. Four ablation
+experiments per family, LightGBM with its `default` settings:
+
+| Experiment | Groups | Reference |
+| --- | --- | --- |
+| `<family>_without_prices_recent_load` | core, recent load | `<family>_without_prices` |
+| `<family>_without_prices_temperature` | core, temperature | `<family>_without_prices` |
+| `<family>_with_prices_relative_prices` | core, basic prices, relative prices | `<family>_with_prices` |
+| `<family>_with_prices_storage_proxy` | core, basic prices, storage proxy | `<family>_with_prices` |
+
+**Decision rule, fixed before any of these experiments has run:**
+
+- A group is kept if adding it to its reference lowers the 15-minute MAE over
+  all validation months (October 2025 to November 2026, the `all` row of
+  `monthly_errors.csv`) for at least two of the three families. Any decrease
+  counts; no significance test is part of the rule.
+- The non-price groups (recent load, temperature) are added to the core in
+  the models without prices. The price groups (relative prices, storage
+  proxy) are tested only within the models with prices, added to the core
+  and the basic prices.
+- Core and basic prices are not tested: the core is every model's base, and
+  the basic prices define the models with prices (RQ1).
+- Each group is tested on its own against its reference; the kept groups are
+  combined in B3 without further testing.
+- All experiments run in one clean run, so every model is scored on the same
+  comparable quarters.
+
+**Why:** plan B2. Groups rather than automatic selection per model, so that
+the set answers the thesis questions and does not favour one family. Naming
+the groups once keeps the feature lists of 18 experiments consistent, and a
+check stops any experiment named `..._without_prices` that lists a price
+group.
+
+**Runs:** preview `20261216T150129Z` (uncommitted changes, not for the
+thesis; 35 minutes): the six experiments of phase A are identical to the
+clean run `20261216T130203Z`, and the comparable quarters are unchanged, so
+every model is scored on the same quarters. Applying the rule to the preview
+would keep recent load (lower for 3 of 3 families), relative prices (3 of 3)
+and the storage proxy (2 of 3), and drop temperature (lower only for
+LightGBM). The decision is taken on a clean run once this change is
+committed (B3).

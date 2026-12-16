@@ -154,38 +154,97 @@ mlp:
   price_transform: asinh
   n_jobs: 5
 
-# Named experiments: the same model with and without price features. Each
-# names its model family (lightgbm, lasso or mlp). The
-# prices of market day D are published at 12:45 CET on D-1, before the issue
-# time, so the realised day-ahead prices are known when the forecast is made.
-# The load lags are built for the benchmark days above. `minute` (0, 15, 30 or
-# 45) places the quarter within its hour.
+# Feature groups of plan B1, built by features.model_features. Every model
+# has the core. The prices of market day D are published at 12:45 CET on D-1,
+# before the issue time, so the realised day-ahead prices are known when the
+# forecast is made. `minute` (0, 15, 30 or 45) places the quarter within its
+# hour; the load lags are built for the benchmark days above.
+feature_groups:
+  core: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw]
+  basic_prices: [price_eur_mwh, day_mean_price_eur_mwh]
+  relative_prices: [price_rank, price_minus_day_min_eur_mwh, negative_price,
+                    cheapest_n]
+  recent_load: [load_d1_known_mean_mw, load_last_known_mw, energy_d2_mwh]
+  temperature: [temperature_last_24h_mean_c]
+  storage_proxy: [cheap_quarters_d2]
+
+# Groups derived from prices. The models without prices (experiments named
+# ..._without_prices) may use none of them; the run stops if one does.
+price_groups: [basic_prices, relative_prices, storage_proxy]
+
+# Named experiments. Each names its model family (lightgbm, lasso or mlp) and
+# its feature groups. Per family: the pair without and with prices, and the
+# four group-ablation experiments of plan B2 (decision rule in the decision
+# log, 16 December 2026): recent load and temperature added to the core
+# without prices, relative prices and the storage proxy added to the core and
+# basic prices.
 experiments:
   lightgbm_without_prices:
     model: lightgbm
     lightgbm_settings: default
-    features: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw]
+    feature_groups: [core]
   lightgbm_with_prices:
     model: lightgbm
     lightgbm_settings: default
-    features: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw,
-               price_eur_mwh, day_mean_price_eur_mwh]
+    feature_groups: [core, basic_prices]
+  lightgbm_without_prices_recent_load:
+    model: lightgbm
+    lightgbm_settings: default
+    feature_groups: [core, recent_load]
+  lightgbm_without_prices_temperature:
+    model: lightgbm
+    lightgbm_settings: default
+    feature_groups: [core, temperature]
+  lightgbm_with_prices_relative_prices:
+    model: lightgbm
+    lightgbm_settings: default
+    feature_groups: [core, basic_prices, relative_prices]
+  lightgbm_with_prices_storage_proxy:
+    model: lightgbm
+    lightgbm_settings: default
+    feature_groups: [core, basic_prices, storage_proxy]
   lasso_without_prices:
     model: lasso
     penalty: aic
-    features: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw]
+    feature_groups: [core]
   lasso_with_prices:
     model: lasso
     penalty: aic
-    features: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw,
-               price_eur_mwh, day_mean_price_eur_mwh]
+    feature_groups: [core, basic_prices]
+  lasso_without_prices_recent_load:
+    model: lasso
+    penalty: aic
+    feature_groups: [core, recent_load]
+  lasso_without_prices_temperature:
+    model: lasso
+    penalty: aic
+    feature_groups: [core, temperature]
+  lasso_with_prices_relative_prices:
+    model: lasso
+    penalty: aic
+    feature_groups: [core, basic_prices, relative_prices]
+  lasso_with_prices_storage_proxy:
+    model: lasso
+    penalty: aic
+    feature_groups: [core, basic_prices, storage_proxy]
   mlp_without_prices:
     model: mlp
-    features: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw]
+    feature_groups: [core]
   mlp_with_prices:
     model: mlp
-    features: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw,
-               price_eur_mwh, day_mean_price_eur_mwh]
+    feature_groups: [core, basic_prices]
+  mlp_without_prices_recent_load:
+    model: mlp
+    feature_groups: [core, recent_load]
+  mlp_without_prices_temperature:
+    model: mlp
+    feature_groups: [core, temperature]
+  mlp_with_prices_relative_prices:
+    model: mlp
+    feature_groups: [core, basic_prices, relative_prices]
+  mlp_with_prices_storage_proxy:
+    model: mlp
+    feature_groups: [core, basic_prices, storage_proxy]
 
 # Scoring and features. The load of a quarter-hour is the mean over the minutes
 # of the quarter, where values that share a start minute (a second copy of the
