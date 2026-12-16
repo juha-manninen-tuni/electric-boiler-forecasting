@@ -91,11 +91,15 @@ lightgbm:
 # min_data_in_leaf 20). The others move in the directions of LightGBM's
 # Parameters Tuning page: fewer leaves against over-fitting, with a smaller
 # learning rate and more iterations for accuracy, and larger leaves against
-# over-fitting. Their exact values have no source.
+# over-fitting. Their exact values have no source. `l2_objective` replaces the
+# L1 objective by LightGBM's default L2, which forecasts the conditional mean
+# like LASSO and the MLP: it measures how much of the difference between the
+# families comes from the loss.
 lightgbm_settings:
   default: {}
   smaller_trees: {num_leaves: 15, learning_rate: 0.05, num_iterations: 400}
   larger_leaves: {min_data_in_leaf: 100}
+  l2_objective: {objective: l2}
 
 # Linear models (LASSO, and OLS in a sensitivity run), one per Finnish clock
 # quarter, after the LEAR model of Lago et al. (2021). Prices go through the
@@ -105,8 +109,24 @@ lightgbm_settings:
 lasso:
   price_transform: asinh
 
+# Neural network (scikit-learn's MLPRegressor), one row per quarter, with hour,
+# minute, weekday and holiday as 0/1 dummies and prices through the asinh
+# transform of LASSO (asinh | none). Not tuned on the validation months: the
+# architecture and the number of epochs are fixed in advance, there is no early
+# stopping, and the batch size is scikit-learn's default (200 rows). One
+# network per seed, and the forecasts are averaged. The loss is the squared
+# error, the only one MLPRegressor offers, so the MLP forecasts the mean.
+# n_jobs networks are fitted at once (one BLAS thread each); it changes the
+# run time, not the forecasts.
+mlp:
+  hidden_layer_sizes: [64, 64]
+  max_iter: 200
+  seeds: [0, 1, 2, 3, 4]
+  price_transform: asinh
+  n_jobs: 5
+
 # Named experiments: the same model with and without price features. Each
-# names its model family (lightgbm or lasso). The
+# names its model family (lightgbm, lasso or mlp). The
 # prices of market day D are published at 12:45 CET on D-1, before the issue
 # time, so the realised day-ahead prices are known when the forecast is made.
 # The load lags are built for the benchmark days above. `minute` (0, 15, 30 or
@@ -128,6 +148,13 @@ experiments:
   lasso_with_prices:
     model: lasso
     penalty: aic
+    features: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw,
+               price_eur_mwh, day_mean_price_eur_mwh]
+  mlp_without_prices:
+    model: mlp
+    features: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw]
+  mlp_with_prices:
+    model: mlp
     features: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw,
                price_eur_mwh, day_mean_price_eur_mwh]
 
@@ -155,6 +182,7 @@ evaluation:
     - [price_rank_benchmark, lightgbm_with_prices]
     - [lightgbm_without_prices, lightgbm_with_prices]
     - [lasso_without_prices, lasso_with_prices]
+    - [mlp_without_prices, mlp_with_prices]
 
 # Weights of the FMI stations (fmisid) in the national weighted temperature.
 # Each station is weighted by the electricity use of electric boilers in its

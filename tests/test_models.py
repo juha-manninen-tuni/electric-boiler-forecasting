@@ -1,5 +1,5 @@
-"""Tests of the training quarters, LightGBM, the linear models and the
-price-rank benchmark, on synthetic data."""
+"""Tests of the training quarters, the model families (LightGBM, linear, MLP)
+and the price-rank benchmark, on synthetic data."""
 
 import numpy as np
 import pandas as pd
@@ -9,6 +9,7 @@ from boiler_forecast.models import (
     asinh_transform,
     lasso_forecast,
     lightgbm_forecast,
+    mlp_forecast,
     price_rank_benchmark,
     training_quarters,
 )
@@ -181,6 +182,49 @@ def test_linear_model_leaves_out_rows_with_missing_inputs(capsys):
     forecast = linear_data(1, seed=1)
     forecast.loc[7, "price_eur_mwh"] = np.nan
     result = lasso_forecast(train, forecast, LINEAR_COLUMNS, "none", "asinh")
+    assert np.isnan(result[7])
+    assert not np.isnan(np.delete(result, 7)).any()
+    assert "1 training quarters and 1 forecast quarters" in capsys.readouterr().out
+
+
+# A small network, so that the tests run fast.
+MLP = {
+    "hidden_layer_sizes": [8],
+    "max_iter": 30,
+    "seeds": [0, 1, 2, 3],
+    "price_transform": "asinh",
+    "n_jobs": 1,
+}
+
+
+def test_mlp_gives_the_same_forecast_for_the_same_input_and_seeds():
+    train, forecast = linear_data(20, seed=0), linear_data(1, seed=1)
+    first = mlp_forecast(train, forecast, LINEAR_COLUMNS, MLP)
+    second = mlp_forecast(train, forecast, LINEAR_COLUMNS, MLP)
+    np.testing.assert_array_equal(first, second)
+
+
+def test_mlp_forecast_does_not_depend_on_the_number_of_parallel_fits():
+    train, forecast = linear_data(20, seed=0), linear_data(1, seed=1)
+    one = mlp_forecast(train, forecast, LINEAR_COLUMNS, MLP)
+    four = mlp_forecast(train, forecast, LINEAR_COLUMNS, {**MLP, "n_jobs": 4})
+    np.testing.assert_array_equal(one, four)
+
+
+def test_mlp_is_fitted_on_the_training_rows_only():
+    train, forecast = linear_data(20, seed=0), linear_data(1, seed=1)
+    alone = mlp_forecast(train, forecast, LINEAR_COLUMNS, MLP)
+    # An extreme extra forecast row must not change the other forecasts.
+    extreme = forecast.iloc[[0]].assign(load_d2_mw=1e6, price_eur_mwh=1e6)
+    together = mlp_forecast(train, pd.concat([forecast, extreme]), LINEAR_COLUMNS, MLP)
+    np.testing.assert_array_equal(together[:96], alone)
+
+
+def test_mlp_leaves_out_rows_with_missing_inputs(capsys):
+    train, forecast = linear_data(20, seed=0), linear_data(1, seed=1)
+    train.loc[5, "load_d2_mw"] = np.nan
+    forecast.loc[7, "price_eur_mwh"] = np.nan
+    result = mlp_forecast(train, forecast, LINEAR_COLUMNS, MLP)
     assert np.isnan(result[7])
     assert not np.isnan(np.delete(result, 7)).any()
     assert "1 training quarters and 1 forecast quarters" in capsys.readouterr().out

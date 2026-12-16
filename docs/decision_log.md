@@ -329,3 +329,47 @@ smallest daily shape error of all models. LASSO is biased low in winter much
 like LightGBM, which speaks against the hypothesis that the winter
 under-forecast comes from trees not forecasting above the training range
 (input for C3). After: a clean run once this change is committed.
+
+---
+
+## 16 December 2026, A8: MLP, and the L2 objective as a LightGBM setting
+
+**Change:** `models.mlp_forecast` trains scikit-learn's `MLPRegressor`, one
+row per quarter: `hour`, `minute`, `weekday` and `holiday` as 0/1 dummies,
+prices through the asinh transform of LASSO (`mlp.price_transform`), the
+continuous inputs and the target standardised on the training rows, the
+dummies not. Fixed in advance, not tuned: two hidden layers of 64 units, 200
+epochs, scikit-learn's default batch of 200 rows, no early stopping, and the
+mean of the forecasts of 5 seeds. Rows with a missing input are handled as
+for LASSO. The seeds are fitted in parallel with joblib (`mlp.n_jobs: 5`),
+with BLAS limited to one thread per worker (`threadpoolctl`). `joblib` and
+`threadpoolctl` are declared in `pyproject.toml` at the versions already
+installed with scikit-learn (1.6.0 and 3.8.0); no package version changed.
+New experiments `mlp_without_prices` and `mlp_with_prices` and their pair in
+`evaluation.comparisons`. A fourth LightGBM setting, `l2_objective`
+(`objective: l2`), for the with/without-prices pair of phase C.
+
+**Why:** the MLP is the third model family of the plan. Option A of the
+runtime choice (batch 200, 5 seeds), chosen by Juha: one fit at the planned
+size took 45 s on synthetic data, a batch of 1000 only 1.75 times less, and
+3 seeds would have made the seed average noisier. Parallel fitting cuts the
+run time without changing the forecasts: with one BLAS thread per worker each
+network is computed the same way whatever `n_jobs` is (tested with 1 and 4).
+`MLPRegressor` offers only the squared error for a real-valued target, so the
+MLP and LASSO forecast the conditional mean while LightGBM forecasts the median
+(A6); `l2_objective` measures how much of the difference between the families
+comes from the loss. Reaching 200 epochs is the fixed training length, so its
+`ConvergenceWarning` is not shown.
+
+**Runs:** clean run `20261216T124003Z` at commit `6f7d121` closes A7: it
+reproduces preview `20261216T123246Z` exactly. Preview `20261216T124909Z`
+(uncommitted changes, not for the thesis) took 11 minutes, against about 3
+before the MLP. The earlier models are unchanged, the MLP leaves out the same
+training and forecast quarters as LASSO, and the comparable quarters are
+unchanged. The MLP with prices is significantly more accurate than without;
+with prices the families rank LightGBM, LASSO, MLP over all months. The MLP
+without prices is less accurate than every benchmark, which fits an untuned
+network. All three families are biased low in December 2025 by about the
+same amount, so the winter under-forecast is common to the families rather
+than a property of trees (input for C3). `l2_objective` is not run until
+phase C. After: a clean run once this change is committed.

@@ -151,11 +151,14 @@ lightgbm_settings:
   default: {}
   smaller_trees: {num_leaves: 15, learning_rate: 0.05, num_iterations: 400}
   larger_leaves: {min_data_in_leaf: 100}
+  l2_objective: {objective: l2}
 ```
 
 Run all experiments with `default`. Run the with/without-prices pair of
-phase C also with the other two settings, and report whether the conclusions
-hold. Do not tune on the validation months.
+phase C also with the other three settings, and report whether the conclusions
+hold. Do not tune on the validation months. `l2_objective` (added with A8)
+forecasts the mean like LASSO and the MLP, so it measures how much of the
+difference between the families comes from the loss.
 
 Sources: `default` is LightGBM's own defaults (`num_leaves` 31,
 `learning_rate` 0.1, `num_iterations` 100, `min_data_in_leaf` 20; LightGBM
@@ -213,17 +216,25 @@ Add `models.mlp_forecast(train, forecast, columns)`:
   rather than the latest days.
 - Average the forecasts of 5 seeds from the config, because a single network
   varies from seed to seed.
-- Handle missing inputs as for LASSO (A7).
+- Handle missing inputs as for LASSO (A7), and transform the prices with the
+  same asinh transform. The dummies are not standardised.
+- Fit the seeds in parallel with joblib (`mlp.n_jobs`), with BLAS limited to
+  one thread per worker, so that the forecasts do not depend on `n_jobs`.
+- The loss is the squared error, the only one `MLPRegressor` offers, so the
+  MLP and LASSO forecast the mean while LightGBM forecasts the median (A6);
+  see `l2_objective` there.
 
 ```yaml
 mlp:
   hidden_layer_sizes: [64, 64]
   max_iter: 200
   seeds: [0, 1, 2, 3, 4]
+  price_transform: asinh
+  n_jobs: 5
 ```
 
-Tests: the same input and seeds give the same forecast, and the scalers use
-only the training rows.
+Tests: the same input and seeds give the same forecast, `n_jobs` 1 and 4 give
+identical forecasts, and the scalers use only the training rows.
 
 Run A3–A8 on the current features. They change no conclusions yet.
 
