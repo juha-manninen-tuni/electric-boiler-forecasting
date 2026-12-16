@@ -1,0 +1,592 @@
+# Implementation plan
+
+The single plan for the forecasting work, 16 December 2026. It replaces every
+earlier plan and instruction file. Copy it over `docs/implementation_plan.md`
+in the repository.
+
+Written against commit `c7c8eeb` ("Finalize quarter-hour resolution") and its
+clean run `20261216T110310Z`.
+
+## Rules for every task
+
+- Claude Code edits the working tree only. Juha commits and tags.
+- Methodological values go in `config/experiment.yaml`, not in code.
+- Every new input goes through `known_values`, has a docstring stating when it
+  is published, and is added to the availability test in
+  `tests/test_features.py`.
+- Do one task per session. Run `uv run python -m pytest` and ruff, and let
+  Juha commit before the next task. Any run that feeds the thesis is made on
+  a clean working tree.
+- Log every change in `docs/decision_log.md`. Fix each decision rule before
+  the results are seen.
+- Write what a clean run shows in `docs/findings.md`, in its entry format.
+- Never run the test period before phase E.
+
+Everything works on the 15-minute quarters of market day D: 96 quarters, or
+92 or 100 at the DST changes. A load of P MW over one quarter is 0.25·P MWh.
+
+## Overview
+
+The same three model families run in every phase: LASSO regression, LightGBM
+and a small neural network (MLP). The feature set is chosen once, in phase B.
+Phase C is the baseline without explicit drift handling. Phase D adds drift
+handling with the same features, models and validation months, so any change
+in accuracy comes from the drift handling.
+
+| Phase | Content | Status |
+| --- | --- | --- |
+| A | Evaluation tools, the three model families and figures per run | A1–A2 done |
+| B | Feature set, chosen once | not started |
+| C | Baseline without explicit drift handling | not started |
+| D | Drift handling | D1 data collection can start now |
+| E | Freeze, test period, TK2 | waits for the supervisor |
+
+---
+
+## Phase A. Evaluation tools and model families
+
+### A1. Training window capped at 365 days (done 15 December)
+
+`validation.training_window_days: 365`. The Giacomini–White test needs a
+bounded window.
+
+### A2. Error report (done 15 December)
+
+`rmae`, `mean_abs_energy_error_mwh` and `mean_shape_mae_mw` in the monthly
+table. The 15-minute resolution was done on 16 December.
+
+### A3. Giacomini–White test
+
+MAE differences need uncertainty, and the errors of nearby quarters are
+strongly autocorrelated. Test on daily loss differentials (Lago et al. 2021,
+Section 5.5).
+
+In `evaluation.py`, add `giacomini_white(loss_a, loss_b)`. The inputs are the
+daily mean absolute errors of models A and B on the same days, in date order.
+
+```
+d_t       = loss_a[t] - loss_b[t]          # positive when B is better
+h_{t-1}   = (1, d_{t-1})                    # test function: constant and lag
+Z_t       = h_{t-1} * d_t                   # for t = 2..n
+regress a vector of ones on Z (no intercept); R2 = 1 - mean(residual^2)
+stat      = (n - 1) * R2 * sign(mean(d_t for t = 2..n))
+p_value   = exp(-stat / 2) if stat > 0 else 1.0
+```
+
+The last line is the chi-squared survival function with 2 degrees of freedom,
+so no new dependency is needed. A small p-value means B is significantly more
+accurate than A (one-sided). This follows the multivariate test of
+`epftoolbox`. Daily averaging also handles 92- and 100-quarter days. Do not
+add `epftoolbox` as a dependency, because it pulls in TensorFlow. A one-off
+cross-check in a scratch environment is enough. Do not add a Diebold–Mariano
+test.
+
+Fix the tested pairs in the config before the results are seen:
+
+```yaml
+evaluation:
+  # [A, B]: a small p-value means B is more accurate than A.
+  comparisons:
+    - [price_rank_benchmark, lightgbm_with_prices]
+    - [lightgbm_without_prices, lightgbm_with_prices]
+    - [lasso_without_prices, lasso_with_prices]
+    - [mlp_without_prices, mlp_with_prices]
+  skill_reference: price_rank_benchmark
+```
+
+Until A4 exists, use `same_time_latest_complete_day` in place of the
+price-rank benchmark. Add each model pair once the model exists. The phase D
+pairs are added before phase D is run (D3).
+
+`generate_results.py` writes `figures/model_tests.csv` with one row per pair:
+the mean daily loss of each model, the number of days and the p-value.
+
+Tests: B better by a constant on every day gives p < 0.01, A better gives
+p = 1, and swapping A and B swaps the conclusion.
+
+### A4. Price-rank benchmark
+
+The benchmarks of the same time on D−2 and D−7 ignore that the cheap quarters
+move from day to day, so beating them is easy. A simple price-aware rule makes
+the comparison much stronger.
+
+In `models.py`, add `price_rank_benchmark(train, forecast, n_bins)`:
+
+1. For each training day, divide each quarter's load by the day's mean load.
+2. Scale the price rank to `n_bins` equal bins (96 in the config), so that
+   92- and 100-quarter days fit the same bins.
+3. The share of bin b is the mean of the load ratios in that bin over the
+   training days.
+4. The forecast is `load_level` (the mean of D−8 to D−2) times the share of
+   the quarter's bin.
+
+Before 1 October 2025 the four quarters of an hour share one price. Give tied
+quarters their average rank.
+
+Add it to `run_experiments.py` as a benchmark, trained on the same training
+days as the models of each fold.
+
+### A5. LightGBM settings
+
+The default L2 objective forecasts the conditional mean, while the MAE is
+minimised by the median (Kolassa 2020). The fleet load is close to on/off, so
+the two differ.
+
+```yaml
+lightgbm:
+  seed: 0
+  deterministic: true
+  num_threads: 1
+  objective: l1
+# Fixed before any run, to show the conclusions do not depend on them.
+lightgbm_settings:
+  default: {}
+  smaller_trees: {num_leaves: 15, learning_rate: 0.05, num_iterations: 400}
+  larger_leaves: {min_data_in_leaf: 100}
+```
+
+Run all experiments with `default`. Run the with/without-prices pair of
+phase C also with the other two settings, and report whether the conclusions
+hold. Do not tune on the validation months.
+
+### A6. LASSO
+
+A linear model is easy to interpret and is the standard benchmark in price
+forecasting (Lago et al. 2021, LEAR).
+
+Add `models.lasso_forecast(train, forecast, columns)`:
+
+- Fit one model per Finnish clock quarter, which gives 96 models per refit.
+  On a 92- or 100-quarter day the clock quarter is the key.
+- Use the same feature columns as the matching LightGBM experiment, with
+  weekday as dummies.
+- Fit `StandardScaler` on the training rows only.
+- `LassoLarsIC(criterion="aic")` chooses the penalty at every refit. Lago et
+  al. use AIC with LARS and then refit with coordinate descent. State the
+  simplification in the thesis.
+- Make the price transform a config option, `lasso.price_transform: asinh |
+  none`, with `asinh` as the default (Lago et al. 2021).
+- Rows with missing inputs are left out of training and give a missing
+  forecast. That quarter then drops out of `comparable_quarters` for every
+  model. The code prints the count, and the thesis reports it.
+- Add a config option `lasso.penalty: aic | none`. With `none`, the same code
+  fits plain OLS (`LinearRegression`) on the same inputs. Drop one weekday
+  dummy so that the dummies and the intercept are not collinear. OLS is used
+  only in the sensitivity run of C1.
+
+### A7. MLP
+
+A neural network is the third family. Use scikit-learn's `MLPRegressor`,
+which is already a dependency.
+
+Add `models.mlp_forecast(train, forecast, columns)`:
+
+- Use one row per quarter and the same feature columns as LightGBM. Encode
+  hour, minute and weekday as dummies.
+- Standardise the inputs and the target on the training rows only.
+- Fix the architecture and the number of epochs in the config, for example
+  two hidden layers of 64 units. Do not tune them on the validation months.
+  This keeps the MLP as untuned as LightGBM's default settings, and the thesis
+  states it as a limitation.
+- Do not use `early_stopping`, because it holds out a random sample of rows
+  rather than the latest days.
+- Average the forecasts of 5 seeds from the config, because a single network
+  varies from seed to seed.
+- Handle missing inputs as for LASSO.
+
+```yaml
+mlp:
+  hidden_layer_sizes: [64, 64]
+  max_iter: 200
+  seeds: [0, 1, 2, 3, 4]
+```
+
+Tests: the same input and seeds give the same forecast, and the scalers use
+only the training rows.
+
+### A8. Figures per run
+
+`generate_results.py` overwrites `figures/monthly_errors.csv` on every run.
+Write the outputs to `figures/<run_id>/` instead, so that each thesis figure
+and table can be traced to its run.
+
+Run A3–A8 on the current features. They change no conclusions yet.
+
+---
+
+## Phase B. Feature set, chosen once
+
+The features are chosen before the model comparison, with all three families,
+so that the set does not favour one of them.
+
+### B1. Candidate features
+
+Add them to `features.model_features` in groups:
+
+| Group | Features | Status |
+| --- | --- | --- |
+| Core | hour, minute, weekday, holiday, `load_d2_mw`, `load_d7_mw` | exists |
+| Basic prices | `price_eur_mwh`, `day_mean_price_eur_mwh` | exists |
+| Relative prices | `price_rank`, `price_minus_day_min_eur_mwh`, `negative_price`, `cheapest_n` | new |
+| Recent load | `load_d1_known_mean_mw`, `load_last_known_mw`, `energy_d2_mwh` | new |
+| Temperature | `temperature_last_24h_mean_c` | new |
+| Storage proxy | `cheap_quarters_d2` | new |
+
+Details:
+
+- **Relative prices** of market day D. `price_rank` has 1 for the cheapest
+  quarter and averages ties. `cheapest_n` is 1 for the N cheapest quarters,
+  with N from the config. Boilers with storage respond more to the price rank
+  within the day than to the price level.
+- **Recent load.** `load_d1_known_mean_mw` is the mean of the quarters of
+  market day D−1 known at the issue time, and `load_last_known_mw` is the
+  latest known quarter. Fingrid's page for dataset 371 describes real-time
+  measurements updated every minute but gives no publication delay. Keep the
+  rule that a quarter is known at its end, and state in the thesis that the
+  delay is not documented and that later corrections cannot be seen in a
+  historical download. `energy_d2_mwh` is the sum of 0.25 × load over market
+  day D−2. It is missing if any quarter of D−2 is missing. Print the count and
+  fill nothing.
+- **Temperature.** Add `national_weighted_temperature_c` to `published_at`
+  with a publication delay from the config, conservative until FMI's delay is
+  confirmed. The feature is the mean of the 24 hours before the issue time.
+  Realised temperature on day D may be used only in a separately named
+  "perfect weather forecast" experiment.
+- **Storage proxy.** `cheap_quarters_d2` counts the quarters of market day D−2
+  with a price below `features.cheap_price_eur_mwh`. Counting the N cheapest
+  quarters would always give N.
+
+Every price-derived feature, past prices included, counts as a price
+feature: `price_eur_mwh`, `day_mean_price_eur_mwh`, the relative prices and
+`cheap_quarters_d2`. The models "without prices" use none of them. The wind
+forecast stays out of the main pair, because it partly stands in for prices.
+
+Tests: extend `test_features_use_only_data_published_by_the_issue_time` to the
+new columns. Add one test per feature on a small synthetic day, including a
+100-quarter day for `price_rank`.
+
+### B2. Group ablation
+
+Write the decision rule in the decision log before running: a group is kept
+if adding it to the core lowers the 15-minute MAE over the validation months
+for at least two of the three families. Test the price groups only within the
+with-prices models.
+
+Groups, not automatic selection per model: groups answer the thesis
+questions (does temperature help, do relative prices help), the number of
+runs stays small, and LASSO already selects within a group. Inputs about the
+fleet level (capacity, recent level) are drift handling and belong to
+phase D.
+
+### B3. Fix the set
+
+Record the chosen set in the config and the decision log. It does not change
+in phases C and D.
+
+---
+
+## Phase C. Baseline without explicit drift handling
+
+### C1. Main runs
+
+Run 3 families × with/without prices = 6 experiments, plus the benchmarks.
+The target is the load in MW. The models are refit monthly on the rolling
+365-day window, as now.
+
+| Experiment | Model | Prices |
+| --- | --- | --- |
+| `lasso_without_prices` / `lasso_with_prices` | LASSO | no / yes |
+| `lightgbm_without_prices` / `lightgbm_with_prices` | LightGBM | no / yes |
+| `mlp_without_prices` / `mlp_with_prices` | MLP | no / yes |
+
+Sensitivity run: `ols_without_prices` and `ols_with_prices`, the LASSO pair
+with `lasso.penalty: none`. They show how much the penalty helps and are not
+repeated in phases B and D.
+
+### C2. Frozen-model diagnostic
+
+Train each family once on the market days complete before 1 October 2025.
+Never refit, and forecast October 2025 to November 2026. Plot the monthly bias
+and MAE of the frozen and the refitted models against the commissioning
+dates. The gap shows how large the drift is and how much monthly refitting
+alone removes. Report it in the thesis as a diagnostic, without statistical
+tests.
+
+### C3. Diagnose the winter errors
+
+In the hourly runs of December 2026, LightGBM with prices forecast too low in
+December 2025 to February 2026 and in November 2026. In January 2026 it was
+less accurate than the model without prices. Two hypotheses are that trees
+cannot forecast above the loads seen in training, and that heat demand was
+missing as an input. LASSO and the MLP can forecast above the training range,
+so comparing the three families tests the first hypothesis.
+
+In `notebooks/05_winter_bias.ipynb`, which is exploration and not a thesis
+result:
+
+1. Compare the January 2026 distributions of price, temperature and load with
+   those of that fold's training window.
+2. Plot the residuals against temperature and price, for each family.
+3. Plot the monthly energy and shape errors of each family.
+
+### C4. Log
+
+Add a decision-log entry that names the phase C run and the findings of C3.
+
+---
+
+## Phase D. Drift handling
+
+The features, models, folds and window are the same as in phase C. Each
+method is a named experiment next to the phase C experiments.
+
+| Method | Applies to | Task |
+| --- | --- | --- |
+| Capacity normalisation | all three families | D1, D2 |
+| Level-relative target | all three families | D3 |
+| Two-stage energy × shape | one configuration | D4 |
+
+The supervisor suggested these on 16 December 2026, together with retraining
+on recent data (already in place). A separate model for the trend itself is
+not planned. Two years of data contain only a handful of commissioning dates,
+which is too few to model, so mention it as future work.
+
+### D1. Capacity step series (data collection can start now)
+
+Wind power forecasts are normalised by installed capacity. No public time
+series of electric boiler capacity exists. The Energiateollisuus statistics
+give only the commissioning year, and six boilers were commissioned in 2025,
+inside the data period (Salmisaari, Hepokorpi, Kolabacken, Lielahti 4–5,
+Martinlaakso and Toppila).
+
+Juha creates `docs/boiler_capacity_steps.csv` by hand:
+
+```
+plant;company;heat_capacity_mw;in_operation_from;date_precision;source_url;accessed
+```
+
+- One row per boiler that started operating on or after 1 December 2024,
+  including those under construction.
+- `in_operation_from` is the first day of commercial operation, taken from the
+  utility's announcement or annual report. If only the month is known, use
+  its first day and set `date_precision: month`. Never guess a date.
+- One row `plant: existing fleet` holds the sum of the older boilers.
+- Copy the project file `boiler-weights/city_weights.md` to
+  `docs/boiler_capacity_2025.md`, because it records the sources.
+- The file belongs in `docs/`, not `data/raw/`, because it is collected by
+  hand.
+
+Caveats for the thesis:
+
+- The statistics give heat output capacity, not electrical input. The two are
+  close for electric boilers. State this as an assumption.
+- Dataset 371 may not cover every boiler on the list. Ask Fingrid which
+  boilers are included and whether the set has changed since 3 December 2024.
+- A commissioning date is public by the day it happens, so the capacity on
+  day D is known at the issue time.
+
+Code: `features.capacity_from_steps(days, steps)` returns the cumulative
+`heat_capacity_mw` of the rows with `in_operation_from` on or before each
+market day. Test: with one new boiler, the capacity is the old sum the day
+before and the new sum from that date.
+
+### D2. Capacity normalisation
+
+The mean load of recent days mostly measures the price regime, because cheap
+weeks have high load. Boilers run near full power in cheap quarters, so a high
+quantile tracks the fleet size better. In a long expensive spell (January
+2026), however, the boilers rarely run and a quantile falls too.
+
+In the exploration notebook, compare these candidates over the development
+period and plot them against the commissioning dates:
+
+- the 95th and 99th percentiles and the maximum of the quarter load, over 56
+  and 112 days;
+- a running maximum of the daily 99th percentile, which never decreases. Check
+  its largest jumps, because one outlier day sets the level for good;
+- the capacity step series of D1.
+
+Check whether the growth looks like steps or a trend. Choose one method
+before running any forecast with it.
+
+```yaml
+normalisation:
+  method: capacity_steps   # none | quantile | running_max | capacity_steps
+  capacity_steps_file: docs/boiler_capacity_steps.csv
+  min_proxy_mw: 10         # stop if any day has a smaller proxy
+```
+
+Implement only the chosen method, through `known_values`. In the normalised
+experiments, divide the target and every load feature by the proxy, forecast,
+then multiply back. Print the number of days with a proxy below
+`min_proxy_mw` and stop if there are any.
+
+Experiments: `<family>_with_prices_normalised` and
+`<family>_without_prices_normalised` for all three families.
+
+### D3. Level-relative target
+
+The model learns the load relative to the recent level, so a larger fleet
+changes the level but not the relationships the model learns. Heidrich et al.
+(2022) do this for electrical load with a level profile plus a model of the
+remainder. Clements & Hendry (1996) show that correcting for recent errors
+removes the bias after a level shift.
+
+The level is the mean load over the latest complete market days known at the
+issue time:
+
+```
+L_D = mean load over market days D-1-N .. D-2   (N from the config)
+```
+
+- `difference` (default): target = load − L_D, every load feature minus L_D,
+  forecast + L_D.
+- `ratio`: target = load / L_D, forecast × L_D. L_D can be close to zero in a
+  long expensive spell. Print the number of days with L_D below
+  `min_level_mw` and stop if there are any. Do not clip or fill.
+
+```yaml
+level_relative:
+  form: difference        # difference | ratio
+  window_days: 7          # market days D-8 .. D-2
+  min_level_mw: 10        # ratio form only
+```
+
+Code: `features.recent_level(table, days, window_days)`, reusing the logic of
+`load_level`. The transform and its inverse live in one place, used by all
+three families.
+
+The recent level partly measures the price regime (D2), so this target may
+remove part of the price signal. The with/without-prices pair shows whether
+the measured value of prices shrinks.
+
+Experiments: `<family>_with_prices_level_relative` and
+`<family>_without_prices_level_relative`.
+
+Tests: on a synthetic series whose level doubles on a given day, the
+difference target has the same within-day pattern before and after, and the
+inverse transform returns the original load exactly.
+
+### D4. Two-stage model: daily energy × quarter shape
+
+One model forecasts the energy of market day D, and a second forecasts how
+that energy is spread over the quarters. This matches the energy/shape split
+of the error report, so the thesis can say which stage limits the accuracy.
+
+- **Stage 1, daily energy.** One row per market day. The target is
+  `energy_mwh`. The features are day-level price summaries of D (mean,
+  minimum, number of quarters below `cheap_price_eur_mwh`), the chosen
+  day-level features of phase B and the proxy of D2. A year gives only about
+  365 rows, so compare LASSO and LightGBM for this stage once and fix the
+  choice.
+- **Stage 2, shape.** One row per quarter. The target is load_q divided by
+  the day's mean load, which averages 1 over the day. The features are the
+  relative prices, hour, minute, weekday and holiday. Leave days with a mean
+  load below `min_day_mean_mw` out of stage 2 training and print the count.
+  Rescale the forecast shares so that they average exactly 1 over the day.
+- **Forecast.** mean load (MW) = energy_mwh / (0.25 × number of quarters),
+  then load_q = mean load × share_q.
+- **Without prices.** No price feature in either stage. Stage 2 then reduces
+  to a calendar profile.
+
+```yaml
+two_stage:
+  energy_model: lasso      # lasso | lightgbm, compared once, then fixed
+  shape_model: lightgbm
+  min_day_mean_mw: 10
+```
+
+Experiments: `two_stage_with_prices` and `two_stage_without_prices`.
+
+Tests: a synthetic day with a known energy and shape is reproduced exactly,
+the shares of every day average 1, and a 100-quarter day keeps its energy.
+
+### D5. Compare with the baseline
+
+Add the pairs [phase C experiment, phase D experiment] to
+`evaluation.comparisons` before running phase D. Test each with the
+Giacomini–White test. With about ten tests, treat single p-values near 0.05
+with caution.
+
+Optional: rerun the best variant with a 180-day window. Rossi (2013)
+recommends reporting results for more than one window length.
+
+---
+
+## Phase E. Freeze, test and TK2
+
+### E1. Freeze and test
+
+1. Freeze the config and record the frozen protocol in the decision log.
+   Juha tags the commit.
+2. Add `scripts/run_test.py`, which runs the test period with monthly refits.
+   It runs once, on a clean working tree.
+3. In the thesis, call the validation figures development results. Phases B,
+   C and D all chose on the same validation months, so those figures are
+   optimistic. Only the test period gives an unbiased estimate.
+
+### E2. TK2 before gate closure (waits for the supervisor)
+
+At 12:00 UTC the prices of day D are published, so they are data, not a
+forecast. TK2 is meaningful for a forecaster before gate closure (12:00 CET,
+which is 11:00 UTC in winter and 10:00 UTC in summer). Once agreed:
+
+- Add a second forecast setup with an issue time before 10:00 UTC on D−1,
+  for example 09:00 UTC. `known_values` will then refuse the prices of D.
+- The wind forecast of D is published at 10:00 UTC on D−1. Check whether an
+  earlier forecast of Fingrid 246 exists, or leave wind out of this setup.
+- Price inputs, as named experiments: (a) none; (b) the prices of D−1 as a
+  simple forecast; (c) realised prices with synthetic errors of a realistic
+  structure, a day-level shift plus AR(1) noise scaled to the price level,
+  with seeds from the config. Independent noise on each quarter would keep
+  most of the price ranks and understate the sensitivity.
+- Decide whether these models train on realised prices or on the same kind
+  of price forecast as they are tested with, and log the decision.
+
+### E3. Update `CLAUDE.md`
+
+After the supervisor meeting, update the research questions and the "key
+assumption" paragraph in `CLAUDE.md`. They still describe TK2 as noise on a
+perfect price forecast.
+
+---
+
+## Sources
+
+- Clements & Hendry 1996, Intercept corrections and structural change,
+  Journal of Applied Econometrics 11(5), 475–494,
+  doi:10.1002/(SICI)1099-1255(199609)11:5<475::AID-JAE409>3.0.CO;2-9
+- Giacomini & White 2006, Econometrica 74(6), 1545–1578,
+  doi:10.1111/j.1468-0262.2006.00718.x
+- Heidrich, Ludwig, Turowski, Mikut & Hagenmeyer 2022, Adaptively coping with
+  concept drifts in energy time series forecasting using profiles,
+  e-Energy '22, 459–470, doi:10.1145/3538637.3539759
+- Kolassa 2020, International Journal of Forecasting 36(1), 208–211,
+  doi:10.1016/j.ijforecast.2019.02.017
+- Lago, Marcjasz, De Schutter & Weron 2021, Applied Energy 293, 116983,
+  doi:10.1016/j.apenergy.2021.116983
+- Rossi 2013, Advances in forecasting under instability, Handbook of Economic
+  Forecasting, doi:10.1016/B978-0-444-62731-5.00021-X
+- Tibshirani 1996, JRSS B 58(1), 267–288,
+  doi:10.1111/j.2517-6161.1996.tb02080.x
+
+---
+
+## Appendix: decision-log entry to add now
+
+```
+## 16 December 2026, plan reorganised into phases
+
+**Change:** `docs/implementation_plan.md` replaced by a plan in phases A–E.
+The same three model families (LASSO, LightGBM, MLP) run in every phase. The
+feature set is chosen once in phase B. Phase C is the baseline without
+explicit drift handling; phase D adds capacity normalisation, a
+level-relative target and a two-stage energy × shape model.
+
+**Why:** the supervisor's notes on concept drift (16 December 2026) and the
+need to show how much drift handling improves on a baseline in this data.
+A separate trend model is left as future work.
+
+**Runs:** clean run `20261216T110310Z` at commit `c7c8eeb` is the first
+15-minute run and closes the entry on the 15-minute resolution.
+```

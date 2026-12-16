@@ -1,0 +1,130 @@
+# Decision log
+
+Every change to the forecast setup, in date order: what changed, and which
+validation result or argument prompted it. The validation months are used to
+make these decisions, so their errors are development results and optimistic;
+only the test period, run once with the frozen protocol, gives an unbiased
+estimate. Numbers are not copied here: each entry names the `run_id` whose
+saved results show them.
+
+Entry format:
+
+- **Date**, step of `docs/implementation_plan.md`
+- **Change:** what was changed.
+- **Why:** the result or argument that prompted it.
+- **Runs:** the `run_id` before and after, where results changed.
+
+---
+
+## 11 December 2026, plan adopted
+
+**Change:** adopted `docs/implementation_plan.md`, revised after review. No
+code changed yet. Decisions fixed before any new results were seen:
+
+- The models "without prices" use no price-derived feature, past prices
+  included (`cheap_hours_d2` too). The main with/without pair leaves out the
+  wind forecast in both models; a pair with wind in both is optional later.
+- Model differences are tested with the Giacomini–White test on daily mean
+  absolute errors; no Diebold–Mariano test. The tested model pairs, the rMAE
+  reference (`same_hour_last_week`) and the skill reference
+  (`price_rank_benchmark`) are fixed in the config in advance.
+- `cheap_hours_d2` counts the hours of D−2 below a price threshold from the
+  config; `energy_d2_mwh` is missing if any hour of D−2 is missing.
+- Capacity proxy candidates to compare before fixing the normalisation: 95th
+  and 99th percentile and maximum of hourly load over 56 and 112 days, and a
+  running maximum of the daily 99th percentile.
+- LASSO price inputs use the asinh transform by default (config option).
+- The test period runs from a separate script, `scripts/run_test.py`, once,
+  on a clean working tree; Juha tags the frozen commit.
+
+**Why:** review of the setup on 11 December 2026: price information is known
+at the 12:00 UTC issue time, LightGBM is biased low in winter, model
+differences had no uncertainty, the benchmarks ignore prices, and the L2
+objective does not match the MAE metric.
+
+**Runs:** the baseline for step 1 is `20261215T085847Z`, on a clean working
+tree at commit `f33df3a`. Run `20261211T115122Z` had uncommitted changes and
+is not used.
+
+---
+
+## 15 December 2026, step 1: training window capped at 365 days
+
+**Change:** `validation.training_window_days: 365`. Each refit trains on at
+most the 365 latest complete market days; the window grows from the
+development start until the January 2026 fold, then rolls.
+
+**Why:** the Giacomini–White test (step 3) requires a bounded estimation
+window, and a rolling window lets the model forget the smaller fleet of
+winter 2024–25. Chosen for the test, not because of a validation result.
+
+**Runs:** before `20261215T085847Z`. Preview `20261215T090000Z` (uncommitted
+changes, not for the thesis): the benchmarks and the folds October to
+December 2025 are unchanged, as expected; LightGBM is slightly worse overall,
+and the winter under-forecast (January 2026, November 2026) remains. So
+forgetting winter 2024–25 does not explain the winter bias, which points to
+step 4. After: a run on a clean tree once step 1 is committed.
+
+---
+
+## 15 December 2026, step 2: error report extended
+
+**Change:** in the monthly error table, `relative_mae` is renamed
+`mae_over_mean_load`, and three columns are added: `rmae` (MAE divided by
+the MAE of `evaluation.rmae_reference: same_hour_last_week` on the same
+hours), `mean_abs_energy_error_mwh` and `mean_shape_mae_mw`, both from the new
+`daily_errors`, which splits each market day's error into energy (level) and
+hourly shape. Days with dropped hours are not rescaled. The number of model-days
+with fewer comparable hours than their market day is printed (55 of 2130 in
+the preview run: 11 days for each of 5 models).
+
+**Why:** "rMAE" in Lago et al. (2021) means MAE relative to a naive forecast,
+so the old name would have confused readers. The energy/shape split separates
+"how much heat" from "when" (RQ3). Report only; no prediction changes.
+
+**Runs:** no new run. `generate_results.py` reads `rmae_reference` from the
+run's copy of the config, so it needs a run made after this change; the clean
+run planned after step 1 can serve both steps. Preview on `20261215T090000Z`
+(not for the thesis): in January 2026 LightGBM with prices has the smallest
+shape error of all models but the largest daily energy error, so its winter
+error is a level problem, not a timing problem. Input for step 4.
+
+---
+
+## 16 December 2026, forecast resolution changed to 15 minutes
+
+**Change:** the forecasts and their scoring move from hours to the 15-minute
+market time unit; the hourly resolution is dropped, and 15-minute MAE is the
+primary metric. `scripts/build_quarter_hourly.py` builds
+`data/interim/quarter_hourly.parquet`, one row per UTC quarter-hour. The
+boiler load is the mean of the minutes of each quarter. Prices up to market
+day 30 September 2025 are hourly, and each quarter gets the price of its
+hour, which is the price it was traded at (`repeat_in_quarters`); the hourly
+temperature is repeated in the same way. A quarter with load measured from
+fewer than 12 of 15 minutes is masked (`evaluation.min_actual_minutes: 12`,
+was 45 of 60). A market day has 96 quarters (92 or 100 at the DST changes).
+The load of a quarter is known at its end. Whole-day lags keep the Finnish
+clock time; a clock time that does not exist on the earlier day (03:00 to
+03:45 on the spring DST day) uses the same quarter an hour later, so 03:15
+becomes 04:15. The benchmarks are renamed `same_time_last_week` (also the
+rMAE reference) and `same_time_latest_complete_day`, and both LightGBM
+experiments get the feature `minute` (0, 15, 30 or 45). The daily energy
+error counts 0.25 h per quarter. `generate_results.py` refuses hourly runs.
+
+**Why:** requested by the supervisor. Since 1 October 2025 the day-ahead
+market has a 15-minute market time unit, and in 99 % of its hours the four
+quarter prices differ, so the forecast follows the unit the prices are set
+in. 12 minutes is the nearest whole number at least as strict as 45 of 60;
+11 would mask 31 quarters of the development period and 12 masks 33.
+Accepted limitation: before October 2025 the four quarters of an hour share
+one price, so the early folds train mostly on data without within-hour price
+differences.
+
+**Runs:** the hour means of the new table equal the old hourly table for
+load in complete hours, prices, the wind forecast and temperature. The
+earlier hourly runs, such as `20261215T085847Z`, are not comparable with
+15-minute runs. Preview `20261216T102839Z` (uncommitted changes, not for the
+thesis): the model ranking is unchanged, and the 15-minute MAE of each model
+is close to its hourly MAE in `20261215T090000Z`, as expected from the small
+within-hour variation of the load. After: a run on a clean tree once this
+change is committed.
