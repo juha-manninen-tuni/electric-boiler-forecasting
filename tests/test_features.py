@@ -5,7 +5,10 @@ import pandas as pd
 import pytest
 
 from boiler_forecast.features import (
+    REALISED_TEMPERATURE,
+    experiment_inputs,
     forecast_quarters,
+    known_values,
     lagged_consumption,
     load_level,
     market_day,
@@ -19,7 +22,12 @@ from boiler_forecast.features import (
 ISSUE_DAYS_BEFORE, ISSUE_HOUR_UTC = 1, 12
 BENCHMARK_DAYS = [7, 2]
 LEVEL_DAYS = (8, 2)
-FEATURES = {"cheapest_n": 40, "cheap_price_eur_mwh": 20, "temperature_delay_hours": 3}
+FEATURES = {
+    "cheapest_n": 40,
+    "cheap_price_eur_mwh": 20,
+    "temperature_delay_hours": 3,
+    "max_missing_quarters_d2": 4,
+}
 TEMPERATURE_DELAY = pd.Timedelta(hours=3)
 
 
@@ -200,6 +208,7 @@ def test_features_use_only_data_published_by_the_issue_time(day):
     before = model_features(table, quarters, BENCHMARK_DAYS, FEATURES)
     after = model_features(changed, quarters, BENCHMARK_DAYS, FEATURES)
     assert not before.isna().any().any()
+    assert REALISED_TEMPERATURE not in before
     pd.testing.assert_frame_equal(before, after)
     for days in BENCHMARK_DAYS:
         np.testing.assert_array_equal(
@@ -335,12 +344,23 @@ def test_load_last_known_is_the_quarter_that_ends_at_the_issue_time():
     assert (features_of(table, "2025-01-15")["load_last_known_mw"] == 42.0).all()
 
 
-def test_energy_d2_sums_the_100_quarters_and_is_missing_with_a_gap():
+def test_energy_d2_covers_the_100_quarters_and_allows_a_few_missing(capsys):
     # Market day 28 October 2025: D-2 is 26 October, with 100 quarters.
     table = quarter_table("2025-10-15 00:00", "2025-10-30 00:00")
     table["consumption_mw"] = 4.0
-    assert (features_of(table, "2025-10-28")["energy_d2_mwh"] == 0.25 * 4.0 * 100).all()
-    table.loc[table["timestamp"] == utc("2025-10-26 12:00"), "consumption_mw"] = np.nan
+    energy = 0.25 * 4.0 * 100
+    assert (features_of(table, "2025-10-28")["energy_d2_mwh"] == energy).all()
+    # Four quarters without load: the mean of the other 96 stands for them.
+    gap = in_range(table, "2025-10-26 12:00", "2025-10-26 13:00")
+    table.loc[gap, "consumption_mw"] = np.nan
+    table.loc[
+        in_range(table, "2025-10-26 14:00", "2025-10-26 15:00"), "consumption_mw"
+    ] = 8.0
+    expected = 0.25 * 100 * (92 * 4.0 + 4 * 8.0) / 96
+    assert np.allclose(features_of(table, "2025-10-28")["energy_d2_mwh"], expected)
+    assert "1 at most 4 quarters of D-2 without load" in capsys.readouterr().out
+    # A fifth quarter without load: missing.
+    table.loc[table["timestamp"] == utc("2025-10-26 16:00"), "consumption_mw"] = np.nan
     assert features_of(table, "2025-10-28")["energy_d2_mwh"].isna().all()
 
 
@@ -374,3 +394,46 @@ def test_cheap_quarters_d2_counts_the_quarters_of_d2_below_the_threshold():
     table["price_eur_mwh"] = 50.0
     table.loc[table.index[d2][:30], "price_eur_mwh"] = 10.0
     assert (features_of(table, "2025-10-28")["cheap_quarters_d2"] == 30).all()
+
+
+def test_temperature_of_the_forecast_day_is_refused_as_a_known_value():
+    table = quarter_table("2025-01-01 00:00", "2025-01-20 00:00")
+    quarters = forecast_quarters([pd.Timestamp("2025-01-15")], 1, 12)
+    with pytest.raises(ValueError, match="not known at the issue time"):
+        known_values(
+            table,
+            "national_weighted_temperature_c",
+            quarters["timestamp"],
+            quarters["issue_time"],
+            TEMPERATURE_DELAY,
+        )
+
+
+def perfect_temperature_setup(experiment: dict) -> pd.DataFrame:
+    table = quarter_table("2025-01-01 00:00", "2025-01-20 00:00")
+    # Market day 15 January 2025 runs from 23:00 UTC on the 14th.
+    day = in_range(table, "2025-01-14 23:00", "2025-01-15 23:00")
+    table["national_weighted_temperature_c"] = np.where(day, -12.0, 100.0)
+    quarters = forecast_quarters([pd.Timestamp("2025-01-15")], 1, 12)
+    data = pd.concat(
+        [quarters, model_features(table, quarters, BENCHMARK_DAYS, FEATURES)], axis=1
+    )
+    return experiment_inputs(data, table, quarters, experiment)
+
+
+def test_perfect_temperature_is_the_realised_mean_of_the_market_day():
+    inputs = perfect_temperature_setup(
+        {"features": [REALISED_TEMPERATURE], "perfect_temperature": True}
+    )
+    assert (inputs[REALISED_TEMPERATURE] == -12.0).all()
+
+
+def test_realised_temperature_is_refused_without_the_switch():
+    with pytest.raises(ValueError, match="perfect_temperature: true"):
+        perfect_temperature_setup({"features": ["hour", REALISED_TEMPERATURE]})
+    with pytest.raises(ValueError, match="perfect_temperature: true"):
+        perfect_temperature_setup(
+            {"features": [REALISED_TEMPERATURE], "perfect_temperature": "yes"}
+        )
+    inputs = perfect_temperature_setup({"features": ["hour"]})
+    assert REALISED_TEMPERATURE not in inputs

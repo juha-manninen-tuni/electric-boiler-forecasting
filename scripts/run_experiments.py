@@ -29,6 +29,7 @@ import yaml
 
 from boiler_forecast.evaluation import validation_folds
 from boiler_forecast.features import (
+    experiment_inputs,
     forecast_quarters,
     lagged_consumption,
     load_level,
@@ -103,6 +104,13 @@ if __name__ == "__main__":
         table, quarters, list(config["benchmarks"].values()), config["features"]
     )
     data = pd.concat([quarters, features], axis=1)
+    # Each experiment's input rows, checked before any model is trained: only
+    # an experiment with perfect_temperature: true gets the realised
+    # temperature of the forecast day.
+    inputs = {
+        model: experiment_inputs(data, table, quarters, experiment)
+        for model, experiment in config["experiments"].items()
+    }
 
     predictions = []
     for fold in folds:
@@ -150,23 +158,23 @@ if __name__ == "__main__":
             if experiment["model"] == "lightgbm":
                 settings = config["lightgbm_settings"][experiment["lightgbm_settings"]]
                 forecast_mw = lightgbm_forecast(
-                    data[is_train],
-                    data[is_forecast],
+                    inputs[model][is_train],
+                    inputs[model][is_forecast],
                     experiment["features"],
                     {**config["lightgbm"], **settings},
                 )
             elif experiment["model"] == "lasso":
                 forecast_mw = lasso_forecast(
-                    data[is_train],
-                    data[is_forecast],
+                    inputs[model][is_train],
+                    inputs[model][is_forecast],
                     experiment["features"],
                     experiment["penalty"],
                     config["lasso"]["price_transform"],
                 )
             elif experiment["model"] == "mlp":
                 forecast_mw = mlp_forecast(
-                    data[is_train],
-                    data[is_forecast],
+                    inputs[model][is_train],
+                    inputs[model][is_forecast],
                     experiment["features"],
                     config["mlp"],
                 )

@@ -73,10 +73,18 @@ mean_benchmarks:
 # - temperature_delay_hours: an hourly mean temperature from FMI is taken as
 #   public this long after its hour ends. FMI does not document the delay; 3
 #   hours is conservative and costs little in a 24-hour mean.
+# - max_missing_quarters_d2: energy_d2_mwh is the number of quarters of market
+#   day D-2 times 0.25 h times the mean load of its quarters with a load, and
+#   missing if more quarters than this have no load. The gaps of the
+#   development period are 1 to 3 masked quarters (a monthly break in the
+#   Fingrid data), so with a strict rule 10 validation days would drop out of
+#   the comparison of every model in the runs with this feature. Changed from
+#   the strict rule on 16 December 2026, before any forecast used it.
 features:
   cheapest_n: 40
   cheap_price_eur_mwh: 20
   temperature_delay_hours: 3
+  max_missing_quarters_d2: 4
 
 # Benchmark: the price rank of each quarter within market day D decides its
 # share of the recent load level (the mean load over market days D-8 to D-2).

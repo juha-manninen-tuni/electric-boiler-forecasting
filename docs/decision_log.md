@@ -440,3 +440,46 @@ break in Fingrid's data. Ten of the 28 days are validation days.
 thesis): all predictions are identical to the clean phase A run
 `20261216T130203Z`, as expected, because no experiment uses the new
 features yet. No clean run is needed for B1.
+
+---
+
+## 16 December 2026, B1: energy of D−2 with a few missing quarters; perfect temperature switch
+
+**Change:**
+
+- `energy_d2_mwh` is now 0.25 h × the number of quarters of market day D−2
+  × the mean load of its quarters with a load, and missing only if more than
+  `features.max_missing_quarters_d2: 4` quarters have no load (was: missing if
+  any quarter has no load). Both counts are printed.
+- The realised mean temperature of market day D
+  (`realised_temperature_d_mean_c`, `features.perfect_temperature`) reaches a
+  model only through the per-experiment switch `perfect_temperature: true`
+  (`features.experiment_inputs`). It is read from the table directly, because
+  `known_values` refuses it; `model_features` never builds it, and any
+  experiment without the switch that lists it stops the run before any model
+  is trained. Plan C1 adds `<family>_with_prices_perfect_temperature` for all
+  three families, whether or not B2 keeps temperature, as a diagnostic outside
+  the model choice.
+
+**Why:** the strict rule followed the plan, but the development period's
+gaps in D−2 are one to three short quarters masked by
+`mask_short_quarters`, mostly from a monthly break in the Fingrid data. Each
+would have removed a whole forecast day from the LASSO and MLP forecasts
+and so, through `comparable_quarters`, from the scores of every model in the
+runs with this feature: 10 validation days. The B2 runs must score the same
+days with and without each feature group, so the feature must not decide
+which days are scored. A few missing quarters hardly change a day's energy.
+Changed before any forecast used the feature. With the new rule the feature
+is missing on 14 market days, all before the validation months (the data
+start and the long load gaps of December 2024 to April 2025), and on no
+validation day.
+
+The perfect temperature experiments answer how much a perfect temperature
+forecast of day D would add at most. Realised values replace forecasts only
+in a named experiment (CLAUDE.md), so the switch makes the exception
+explicit, and the tests check that no other path reads the temperature of D.
+
+**Runs:** preview `20261216T144558Z` (uncommitted changes, not for the
+thesis): all predictions identical to the clean phase A run
+`20261216T130203Z`, because no experiment uses the changed features yet. No
+clean run is needed.

@@ -244,8 +244,11 @@ def recent_values(
     - `load_last_known_mw`: the load of the latest quarter ended by the issue
       time. Missing if that quarter has no load; no earlier quarter is used
       in its place.
-    - `energy_d2_mwh`: the energy of market day D-2, the sum of 0.25 h times
-      the load of its quarters. Missing if any quarter has no load.
+    - `energy_d2_mwh`: the energy of market day D-2: 0.25 h times its number
+      of quarters (92, 96 or 100) times the mean load of the quarters with a
+      load. Missing if more than `settings["max_missing_quarters_d2"]`
+      quarters have no load. A single masked quarter would otherwise remove
+      the day, and the forecasts of every model for it, from the comparison.
     - `temperature_last_24h_mean_c`: the mean national weighted temperature of
       the 24 hours that end `settings["temperature_delay_hours"]` before the
       issue time, the latest hours published by then (see published_at), over
@@ -261,7 +264,7 @@ def recent_values(
     delay = pd.Timedelta(hours=settings["temperature_delay_hours"])
     quarter = pd.Timedelta(minutes=15)
     rows = {}
-    gaps = {"load_d1": 0, "last": 0, "energy_d2": 0, "temperature": 0}
+    gaps = {"load_d1": 0, "last": 0, "energy_d2": 0, "no_energy": 0, "temperature": 0}
     issue_times = quarters.groupby("market_day")["issue_time"].first()
     for day, issue in issue_times.items():
         d1 = market_day_starts(day - pd.Timedelta(days=1))
@@ -286,14 +289,19 @@ def recent_values(
         )
         gaps["load_d1"] += bool(np.isnan(load_d1).any())
         gaps["last"] += bool(np.isnan(last[0]))
-        gaps["energy_d2"] += bool(np.isnan(load_d2).any())
+        missing_d2 = np.isnan(load_d2).sum()
+        no_energy = missing_d2 > settings["max_missing_quarters_d2"]
+        gaps["energy_d2"] += bool(missing_d2) and not no_energy
+        gaps["no_energy"] += bool(no_energy)
         gaps["temperature"] += bool(np.isnan(temperature).any())
         rows[day] = {
             "load_d1_known_mean_mw": np.nan
             if np.isnan(load_d1).all()
             else np.nanmean(load_d1),
             "load_last_known_mw": last[0],
-            "energy_d2_mwh": 0.25 * load_d2.sum(),
+            "energy_d2_mwh": np.nan
+            if no_energy
+            else 0.25 * len(load_d2) * np.nanmean(load_d2),
             "temperature_last_24h_mean_c": np.nan
             if np.isnan(temperature).all()
             else np.nanmean(temperature),
@@ -305,7 +313,9 @@ def recent_values(
         f"recent_values: of {len(rows)} market days, {gaps['load_d1']} have "
         f"known quarters of D-1 without load (mean of the others), "
         f"{gaps['last']} no load in the latest known quarter (missing), "
-        f"{gaps['energy_d2']} quarters of D-2 without load (energy missing) "
+        f"{gaps['energy_d2']} at most {settings['max_missing_quarters_d2']} "
+        f"quarters of D-2 without load (energy from the mean of the others), "
+        f"{gaps['no_energy']} more (energy missing) "
         f"and {gaps['temperature']} hours without temperature (mean of the "
         f"others)"
     )
@@ -373,3 +383,46 @@ def model_features(
         int
     )
     return pd.concat([features, recent_values(table, quarters, settings)], axis=1)
+
+
+# The realised temperature of market day D, as a perfect temperature forecast.
+REALISED_TEMPERATURE = "realised_temperature_d_mean_c"
+
+
+def perfect_temperature(table: pd.DataFrame, quarters: pd.DataFrame) -> np.ndarray:
+    """The realised mean national weighted temperature of each forecast
+    quarter's market day D, over the hours with a value (missing if none).
+
+    It is observed only after the issue time, so it is read from the table
+    directly: known_values would refuse it. Use it only through
+    experiment_inputs, as a perfect temperature forecast in a named
+    experiment (realised values replace forecasts only in a named
+    experiment). It is a diagnostic of how much a perfect temperature
+    forecast would add, outside the model choice.
+    """
+    temperature = table.set_index("timestamp")["national_weighted_temperature_c"]
+    by_quarter = pd.Series(
+        temperature.reindex(quarters["timestamp"]).to_numpy(), index=quarters.index
+    )
+    return by_quarter.groupby(quarters["market_day"]).transform("mean").to_numpy()
+
+
+def experiment_inputs(
+    data: pd.DataFrame, table: pd.DataFrame, quarters: pd.DataFrame, experiment: dict
+) -> pd.DataFrame:
+    """The input rows of one named experiment: `data` (the quarters and their
+    model_features), with the column REALISED_TEMPERATURE added only if the
+    experiment sets `perfect_temperature: true`. Raises if any other
+    experiment lists that column, so that the realised temperature of D can
+    reach a model only through the explicit switch.
+    """
+    if experiment.get("perfect_temperature") is True:
+        return data.assign(
+            **{REALISED_TEMPERATURE: perfect_temperature(table, quarters)}
+        )
+    if REALISED_TEMPERATURE in experiment["features"]:
+        raise ValueError(
+            f"{REALISED_TEMPERATURE} is not known at the issue time; only an "
+            f"experiment with perfect_temperature: true may use it"
+        )
+    return data

@@ -270,14 +270,24 @@ Details:
   measurements updated every minute but gives no publication delay. Keep the
   rule that a quarter is known at its end, and state in the thesis that the
   delay is not documented and that later corrections cannot be seen in a
-  historical download. `energy_d2_mwh` is the sum of 0.25 × load over market
-  day D−2. It is missing if any quarter of D−2 is missing. Print the count and
-  fill nothing.
+  historical download. `energy_d2_mwh` is 0.25 h × the number of quarters of
+  market day D−2 × the mean load of its quarters with a load. It is missing
+  if more than `features.max_missing_quarters_d2` (4) quarters have no load.
+  Print both counts. The strict rule (missing if any quarter is missing) was
+  dropped before any forecast used the feature: single masked quarters of a
+  monthly break in the Fingrid data would have removed 10 validation days
+  from the comparison of every model in the B2 runs, which must score the
+  same days (decision log).
 - **Temperature.** Add `national_weighted_temperature_c` to `published_at`
   with a publication delay from the config, conservative until FMI's delay is
-  confirmed. The feature is the mean of the 24 hours before the issue time.
-  Realised temperature on day D may be used only in a separately named
-  "perfect weather forecast" experiment.
+  confirmed (`features.temperature_delay_hours`: 3). The feature is the mean
+  of the 24 hours whose hourly means are published by the issue time.
+  Realised temperature on day D (`realised_temperature_d_mean_c`, the mean of
+  market day D) reaches a model only through the per-experiment switch
+  `perfect_temperature: true` (`features.experiment_inputs`); any other
+  experiment that lists it stops the run, and `model_features` never builds
+  it, so the availability test still fails for any other use. It is used
+  only in the perfect temperature experiments of C1.
 - **Storage proxy.** `cheap_quarters_d2` counts the quarters of market day D−2
   with a price below `features.cheap_price_eur_mwh`. Counting the N cheapest
   quarters would always give N.
@@ -329,6 +339,14 @@ The target is the load in MW. The models are refit monthly on the rolling
 Sensitivity run: `ols_without_prices` and `ols_with_prices`, the LASSO pair
 with `penalty: none`. They show how much the penalty helps and are not
 repeated in phases B and D.
+
+Perfect temperature diagnostic: `<family>_with_prices_perfect_temperature`
+for all three families, whether or not B2 keeps the temperature group. Each
+is the family's with-prices experiment plus `realised_temperature_d_mean_c`
+(and `temperature_last_24h_mean_c` if B3 keeps it), with
+`perfect_temperature: true`. It shows how much a perfect temperature forecast
+of day D would add at most. It is a diagnostic outside the model choice: it
+is not compared in phase D and does not change the final setups.
 
 ### C2. Frozen-model diagnostic
 
