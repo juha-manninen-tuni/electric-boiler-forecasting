@@ -2,7 +2,7 @@
 
 import pandas as pd
 
-from boiler_forecast.features import market_day
+from boiler_forecast.features import HELSINKI, market_day
 
 
 def latest_complete_day(issue_time: pd.Timestamp) -> pd.Timestamp:
@@ -22,9 +22,11 @@ def validation_folds(config: dict) -> list[dict]:
     """The refits of the rolling-origin validation, one per month.
 
     Each fold has `month` (YYYY-MM), `forecast_days`, the market days of the
-    month, and `train_days`, every market day from the start of the
-    development period to the latest day complete at the issue time of the
-    month's first forecast. The training window expands from fold to fold.
+    month, and `train_days`, the market days up to the latest day complete at
+    the issue time of the month's first forecast: at most
+    `training_window_days` of them, and none before the start of the
+    development period. The window grows from fold to fold until it reaches
+    the cap, then rolls; the Giacomini-White test needs a bounded window.
     Forecast days never reach the end of the development period, so the test
     period is never forecast here.
     """
@@ -46,10 +48,12 @@ def validation_folds(config: dict) -> list[dict]:
             + pd.Timedelta(hours=forecast["issue_hour_utc"])
         ).tz_localize("UTC")
         last_train_day = latest_complete_day(first_issue)
+        window = pd.Timedelta(days=validation["training_window_days"] - 1)
+        first_train_day = max(first_day, last_train_day - window)
         folds.append(
             {
                 "month": str(month),
-                "train_days": list(pd.date_range(first_day, last_train_day)),
+                "train_days": list(pd.date_range(first_train_day, last_train_day)),
                 "forecast_days": list(pd.date_range(start, end)),
             }
         )
@@ -83,25 +87,73 @@ def comparable_hours(
     return predictions[predictions["timestamp"].isin(keep.index[keep])]
 
 
-def monthly_errors(predictions: pd.DataFrame) -> pd.DataFrame:
+def daily_errors(predictions: pd.DataFrame) -> pd.DataFrame:
+    """Errors of each model by market day, separating how much energy the
+    model forecast for the day from when in the day it placed it.
+
+    Error is forecast minus actual. Indexed by `model` and `market_day`, with
+    columns `hours` (the comparable hours of the day), `energy_error_mwh` (the
+    sum of the hourly errors: an error of 1 MW for one hour is 1 MWh),
+    `level_error_mw` (the mean error of the day), `shape_mae_mw` (the mean
+    absolute error left after subtracting the day's mean error, so the error
+    in the hourly shape) and `mae_mw`. Run comparable_hours first. A day with
+    dropped hours sums fewer hours and its energy error is not rescaled;
+    prints how many model-days have fewer hours than their market day (23, 24
+    or 25).
+    """
+    data = predictions.assign(
+        market_day=market_day(predictions["timestamp"]),
+        error=predictions["forecast_mw"] - predictions["actual_mw"],
+    )
+    level = data.groupby(["model", "market_day"])["error"].transform("mean")
+    data["abs_error"] = data["error"].abs()
+    data["abs_shape_error"] = (data["error"] - level).abs()
+    table = data.groupby(["model", "market_day"]).agg(
+        hours=("error", "size"),
+        energy_error_mwh=("error", "sum"),
+        level_error_mw=("error", "mean"),
+        shape_mae_mw=("abs_shape_error", "mean"),
+        mae_mw=("abs_error", "mean"),
+    )
+    days = table.index.get_level_values("market_day").to_series()
+    start = (days + pd.Timedelta(hours=1)).dt.tz_localize(HELSINKI)
+    end = (days + pd.Timedelta(days=1, hours=1)).dt.tz_localize(HELSINKI)
+    market_day_hours = ((end - start) / pd.Timedelta(hours=1)).to_numpy()
+    incomplete = table["hours"].to_numpy() < market_day_hours
+    print(
+        f"daily_errors: {incomplete.sum()} of {len(table)} model-days have "
+        f"fewer comparable hours than their market day"
+    )
+    return table
+
+
+def monthly_errors(predictions: pd.DataFrame, rmae_reference: str) -> pd.DataFrame:
     """Errors of each model by month of the market day, and over all months.
 
     Error is forecast minus actual, in MW. Columns: `hours`, `mean_load_mw`,
-    `mae_mw`, `relative_mae` (MAE divided by the mean load, which shows
-    whether errors grow faster than the load level), `bias_mw` (mean error;
-    negative when the model forecasts too low), `p90_abs_error_mw` and
-    `max_abs_error_mw`. Run comparable_hours first so that every model is
-    scored on the same hours.
+    `mae_mw`, `mae_over_mean_load` (MAE divided by the mean load, which shows
+    whether errors grow faster than the load level), `rmae` (MAE divided by
+    the MAE of the model `rmae_reference` in the same month: the rMAE of Lago
+    et al. 2021), `bias_mw` (mean error; negative when the model forecasts too
+    low), `p90_abs_error_mw`, `max_abs_error_mw`, and from daily_errors the
+    monthly means `mean_abs_energy_error_mwh` and `mean_shape_mae_mw`. Run
+    comparable_hours first so that every model is scored on the same hours,
+    which also makes rMAE compare the same hours.
     """
     data = predictions.assign(
         month=market_day(predictions["timestamp"]).dt.strftime("%Y-%m"),
         error=predictions["forecast_mw"] - predictions["actual_mw"],
     )
     data["abs_error"] = data["error"].abs()
+    daily = daily_errors(predictions).reset_index()
+    daily["month"] = daily["market_day"].dt.strftime("%Y-%m")
+    daily["abs_energy_error_mwh"] = daily["energy_error_mwh"].abs()
     tables = []
-    for months in [data, data.assign(month="all")]:
-        grouped = months.groupby(["model", "month"])
-        table = grouped.agg(
+    for hours, days in [
+        (data, daily),
+        (data.assign(month="all"), daily.assign(month="all")),
+    ]:
+        table = hours.groupby(["model", "month"]).agg(
             hours=("error", "size"),
             mean_load_mw=("actual_mw", "mean"),
             mae_mw=("abs_error", "mean"),
@@ -109,6 +161,12 @@ def monthly_errors(predictions: pd.DataFrame) -> pd.DataFrame:
             p90_abs_error_mw=("abs_error", lambda e: e.quantile(0.9)),
             max_abs_error_mw=("abs_error", "max"),
         )
-        table.insert(3, "relative_mae", table["mae_mw"] / table["mean_load_mw"])
-        tables.append(table)
+        table.insert(3, "mae_over_mean_load", table["mae_mw"] / table["mean_load_mw"])
+        reference_mae = table.loc[rmae_reference, "mae_mw"]
+        table.insert(4, "rmae", table["mae_mw"].div(reference_mae, level="month"))
+        day_means = days.groupby(["model", "month"]).agg(
+            mean_abs_energy_error_mwh=("abs_energy_error_mwh", "mean"),
+            mean_shape_mae_mw=("shape_mae_mw", "mean"),
+        )
+        tables.append(table.join(day_means))
     return pd.concat(tables).sort_index()

@@ -26,15 +26,20 @@ periods:
   # to be agreed with the supervisor.
   test: {start: "2026-12-01", end: "2027-03-01"}
 
-# Rolling-origin validation within the development period. The training window
-# expands and the models are refit at the start of each month, then forecast
-# every market day of that month. A refit trains on the market days that are
-# complete at the issue time of the month's first forecast. The first refit
-# has about ten months of training data; winter 2024-25 is used only for
-# training.
+# Rolling-origin validation within the development period. The models are
+# refit at the start of each month, then forecast every market day of that
+# month. A refit trains on the market days that are complete at the issue time
+# of the month's first forecast, at most training_window_days of the latest
+# ones: the window grows from the development start until it reaches the cap,
+# then rolls. The first refit has about ten months of training data; winter
+# 2024-25 is used only for training.
 validation:
   first_month: "2025-10"
   last_month: "2026-11"
+  # Refits train on at most this many latest complete market days. A bounded
+  # window is required by the Giacomini-White test (expanding windows are
+  # ruled out) and lets the model forget the smaller fleet of earlier winters.
+  training_window_days: 365
 
 # Benchmarks: the load at the same Finnish clock hour a given number of days
 # before the forecast day. Both days are complete at the issue time: the latest
@@ -78,6 +83,10 @@ experiments:
 # hour: it is not scored, not trained on and not used as a lagged feature.
 evaluation:
   min_actual_minutes: 45
+  # Reference model of the rMAE column: a model's MAE divided by this model's
+  # MAE on the same hours (Lago et al. 2021, who recommend the naive forecast
+  # of the same hour a week earlier). Fixed before the results are seen.
+  rmae_reference: same_hour_last_week
 
 # Weights of the FMI stations (fmisid) in the national weighted temperature.
 # Each station is weighted by the electricity use of electric boilers in its

@@ -6,6 +6,7 @@ import pytest
 
 from boiler_forecast.evaluation import (
     comparable_hours,
+    daily_errors,
     latest_complete_day,
     monthly_errors,
     validation_folds,
@@ -18,7 +19,11 @@ CONFIG = {
         "development": {"start": "2024-12-04", "end": "2026-12-01"},
         "test": {"start": "2026-12-01", "end": "2027-03-01"},
     },
-    "validation": {"first_month": "2025-10", "last_month": "2026-11"},
+    "validation": {
+        "first_month": "2025-10",
+        "last_month": "2026-11",
+        "training_window_days": 365,
+    },
 }
 
 
@@ -37,12 +42,27 @@ def test_folds_cover_each_validation_month_once_and_in_order():
     assert days == list(pd.date_range("2025-10-01", "2026-11-30"))
 
 
-def test_training_window_expands_and_starts_at_the_development_start():
-    folds = validation_folds(CONFIG)
-    for fold in folds:
-        assert fold["train_days"][0] == pd.Timestamp("2024-12-04")
-    lengths = [len(fold["train_days"]) for fold in folds]
-    assert lengths == sorted(lengths)
+def test_early_fold_trains_from_the_development_start():
+    folds = {fold["month"]: fold for fold in validation_folds(CONFIG)}
+    # Market days 2024-12-04 to 2025-09-29: shorter than the cap.
+    train_days = folds["2025-10"]["train_days"]
+    assert train_days[0] == pd.Timestamp("2024-12-04")
+    assert len(train_days) < 365
+
+
+def test_late_fold_trains_on_exactly_the_latest_365_complete_days():
+    folds = {fold["month"]: fold for fold in validation_folds(CONFIG)}
+    train_days = folds["2026-11"]["train_days"]
+    # The first forecast of November is issued on 31 October 12:00 UTC, when
+    # market day 30 October is the latest complete day.
+    assert train_days[-1] == pd.Timestamp("2026-10-30")
+    assert train_days == list(pd.date_range("2025-10-31", "2026-10-30"))
+
+
+def test_training_window_never_exceeds_the_cap():
+    for fold in validation_folds(CONFIG):
+        assert len(fold["train_days"]) <= 365
+        assert fold["train_days"][0] >= pd.Timestamp("2024-12-04")
 
 
 def test_training_data_is_published_before_the_first_forecast_of_the_month():
@@ -60,7 +80,11 @@ def test_training_data_is_published_before_the_first_forecast_of_the_month():
 def test_no_fold_forecasts_the_test_period():
     config = {
         **CONFIG,
-        "validation": {"first_month": "2026-11", "last_month": "2026-12"},
+        "validation": {
+            "first_month": "2026-11",
+            "last_month": "2026-12",
+            "training_window_days": 365,
+        },
     }
     days = [day for fold in validation_folds(config) for day in fold["forecast_days"]]
     assert max(days) == pd.Timestamp("2026-11-30")
@@ -110,7 +134,7 @@ def test_monthly_errors_by_market_day_month():
             ("a", "2025-01-31 23:00", 250.0, 200.0, 60),
         ]
     )
-    errors = monthly_errors(data).loc["a"]
+    errors = monthly_errors(data, rmae_reference="a").loc["a"]
     january, february, total = (
         errors.loc["2025-01"],
         errors.loc["2025-02"],
@@ -119,8 +143,66 @@ def test_monthly_errors_by_market_day_month():
     assert january["hours"] == 2
     assert january["mae_mw"] == 20.0
     assert january["bias_mw"] == -10.0
-    assert january["relative_mae"] == 0.2
+    assert january["mae_over_mean_load"] == 0.2
     assert january["max_abs_error_mw"] == 30.0
     assert february["mae_mw"] == 50.0
     assert total["hours"] == 3
     assert total["mae_mw"] == 30.0
+
+
+def test_daily_errors_separate_the_daily_level_from_the_hourly_shape():
+    hours = forecast_hours([pd.Timestamp("2025-01-15")], 1, 12)["timestamp"]
+    actual = np.arange(24) * 10.0
+    # Model a is 5 MW too high in every hour; model b alternates +5 and -5 MW.
+    rows = [
+        ("a", t, load + 5.0, load, 60) for t, load in zip(hours, actual, strict=True)
+    ]
+    rows += [
+        ("b", t, load + (5.0 if i % 2 else -5.0), load, 60)
+        for i, (t, load) in enumerate(zip(hours, actual, strict=True))
+    ]
+    daily = daily_errors(predictions(rows))
+    a = daily.loc[("a", pd.Timestamp("2025-01-15"))]
+    b = daily.loc[("b", pd.Timestamp("2025-01-15"))]
+    assert a["hours"] == 24
+    assert a["level_error_mw"] == 5.0
+    assert a["energy_error_mwh"] == 120.0
+    assert a["shape_mae_mw"] == 0.0
+    assert a["mae_mw"] == 5.0
+    assert b["level_error_mw"] == 0.0
+    assert b["energy_error_mwh"] == 0.0
+    assert b["shape_mae_mw"] == 5.0
+
+
+def test_daily_errors_follow_market_days_and_report_incomplete_days(capsys):
+    # Market day 30 March 2025 has 23 hours (summer time starts) and is
+    # complete. Market day 31 March has 24 hours; its last hour is left out
+    # here, so it is the one incomplete day.
+    days = [pd.Timestamp("2025-03-30"), pd.Timestamp("2025-03-31")]
+    hours = forecast_hours(days, 1, 12)["timestamp"]
+    rows = [("a", t, 1.0, 0.0, 60) for t in hours.iloc[:-1]]
+    daily = daily_errors(predictions(rows)).loc["a"]
+    assert daily.loc[pd.Timestamp("2025-03-30"), "hours"] == 23
+    assert daily.loc[pd.Timestamp("2025-03-31"), "hours"] == 23
+    assert "1 of 2 model-days" in capsys.readouterr().out
+
+
+def test_rmae_is_one_for_the_reference_and_scales_with_the_mae():
+    data = predictions(
+        [
+            ("ref", "2025-01-15 10:00", 110.0, 100.0, 60),
+            ("ref", "2025-01-15 11:00", 90.0, 100.0, 60),
+            ("ref", "2025-02-15 10:00", 130.0, 100.0, 60),
+            ("double", "2025-01-15 10:00", 120.0, 100.0, 60),
+            ("double", "2025-01-15 11:00", 80.0, 100.0, 60),
+            ("double", "2025-02-15 10:00", 160.0, 100.0, 60),
+        ]
+    )
+    errors = monthly_errors(data, rmae_reference="ref")
+    assert errors.loc["ref", "rmae"].tolist() == pytest.approx([1.0, 1.0, 1.0])
+    assert errors.loc["double", "rmae"].tolist() == pytest.approx([2.0, 2.0, 2.0])
+    # Daily energy errors of "double": 0 MWh on 15 January, 60 MWh on 15
+    # February; the January day has a shape error of 20 MW and no level error.
+    assert errors.loc[("double", "2025-01"), "mean_abs_energy_error_mwh"] == 0.0
+    assert errors.loc[("double", "2025-01"), "mean_shape_mae_mw"] == 20.0
+    assert errors.loc[("double", "all"), "mean_abs_energy_error_mwh"] == 30.0
