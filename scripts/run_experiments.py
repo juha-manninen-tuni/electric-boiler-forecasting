@@ -5,9 +5,10 @@ Reads data/interim/quarter_hourly.parquet (built by
 scripts/build_quarter_hourly.py) and config/experiment.yaml. Each month of the
 validation, the benchmarks forecast from lagged load, from the mean load of
 recent days or from the price rank of each quarter (trained on the same
-quarters as the models), and each named experiment of the config trains
-LightGBM, with the tree settings it names, on the quarters complete at the
-month's first issue time. Saves:
+quarters as the models), and each named experiment of the config trains its
+model family (LightGBM with the tree settings it names, or a linear model with
+the penalty it names) on the quarters complete at the month's first issue
+time. Saves:
 
 - predictions.parquet: one row per model and forecast quarter, with the actual
   load and the number of minutes it is the mean of,
@@ -34,6 +35,7 @@ from boiler_forecast.features import (
     model_features,
 )
 from boiler_forecast.models import (
+    lasso_forecast,
     lightgbm_forecast,
     price_rank_benchmark,
     training_quarters,
@@ -142,17 +144,24 @@ if __name__ == "__main__":
             )
         )
         for model, experiment in config["experiments"].items():
-            settings = config["lightgbm_settings"][experiment["lightgbm_settings"]]
-            predictions.append(
-                fold_quarters.assign(
-                    model=model,
-                    forecast_mw=lightgbm_forecast(
-                        data[is_train],
-                        data[is_forecast],
-                        experiment["features"],
-                        {**config["lightgbm"], **settings},
-                    ),
+            if experiment["model"] == "lightgbm":
+                settings = config["lightgbm_settings"][experiment["lightgbm_settings"]]
+                forecast_mw = lightgbm_forecast(
+                    data[is_train],
+                    data[is_forecast],
+                    experiment["features"],
+                    {**config["lightgbm"], **settings},
                 )
+            else:
+                forecast_mw = lasso_forecast(
+                    data[is_train],
+                    data[is_forecast],
+                    experiment["features"],
+                    experiment["penalty"],
+                    config["lasso"]["price_transform"],
+                )
+            predictions.append(
+                fold_quarters.assign(model=model, forecast_mw=forecast_mw)
             )
     predictions = pd.concat(predictions, ignore_index=True)
 

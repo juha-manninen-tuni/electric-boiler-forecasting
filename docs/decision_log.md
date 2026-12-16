@@ -274,3 +274,58 @@ values, and the winter under-forecast (December 2025 to February 2026,
 November 2026) remains. Both model tests stay significant. The objective
 does not explain the winter bias (input for C3). After: a clean run once
 this change is committed.
+
+---
+
+## 16 December 2026, A7: LASSO
+
+**Change:** `models.lasso_forecast` fits one linear model per Finnish clock
+quarter (96 per refit; a 92- or 100-quarter day uses the models of its clock
+times). Inputs: the experiment's feature columns without `hour` and `minute`,
+which are constant within a clock quarter; `weekday` as six 0/1 dummies
+(Monday left out) and `holiday` as a 0/1 dummy; price columns (`*_eur_mwh`)
+through `asinh((x − median) / MAD)`; the continuous inputs standardised. The
+transform and the scaler use the training rows of the clock quarter only.
+`penalty: aic` chooses the LASSO penalty by AIC along the LARS path at every
+refit (`LassoLarsIC`); `penalty: none` fits OLS on the same inputs. Rows with
+a missing input are left out of training and get a missing forecast; the
+counts are printed. New experiments `lasso_without_prices` and
+`lasso_with_prices` (same features as the LightGBM pair) and the pair
+[`lasso_without_prices`, `lasso_with_prices`] in `evaluation.comparisons`.
+Each experiment now names its `model` (lightgbm or lasso).
+
+**Why:** a linear model is easy to interpret and is the standard benchmark in
+price forecasting (Lago et al. 2021, LEAR). Decided before any LASSO result
+was seen, after reading LEAR's code in `epftoolbox` (`models/_lear.py`,
+`data/_wrangling.py`):
+
+- LEAR's asinh transform ("Invariant") first subtracts the median and divides
+  by the MAD (scaled by 1/0.6745, `statsmodels.robust.mad`), both from the
+  training data, and then takes asinh. A plain asinh of the price in EUR/MWh
+  would act almost as a logarithm. LEAR transforms every non-dummy input and
+  its target, which are prices; here only the price inputs are transformed,
+  and the load target is not.
+- LEAR does not scale its seven weekday dummies; neither does this model. One
+  weekday dummy is dropped for LASSO as well as OLS, because `LassoLarsIC`
+  estimates the noise variance from an OLS fit on the same inputs, which is
+  singular with seven dummies and an intercept.
+- The penalty is named per experiment instead of one `lasso.penalty` switch,
+  so that the LASSO and OLS pairs of C1 can run in the same run.
+- LEAR refits with coordinate descent (`Lasso`) at the penalty chosen by
+  `LassoLarsIC`; this refit is left out, and the thesis states it.
+
+**Runs:** clean run `20261216T122613Z` at commit `abc3f48` closes A6: it
+reproduces preview `20261216T122351Z` exactly. Preview `20261216T123246Z`
+(uncommitted changes, not for the thesis): the earlier models are unchanged,
+and the LASSO forecasts are missing only where the lag benchmarks' are, so
+the comparable quarters are unchanged. Training quarters left out for a
+missing input: 1510 per refit in the early folds, falling to 20 in November
+2026. They are the quarters whose D−2 or D−7 load lag falls before the data
+start (3 December 2024) or in the load gaps of 15–16 December 2024, 17–20
+January 2025 and 11–12 April 2025; LightGBM trains on them with the missing
+inputs. LASSO with prices is significantly more accurate than LASSO without
+prices, less accurate than LightGBM with prices over all months, but has the
+smallest daily shape error of all models. LASSO is biased low in winter much
+like LightGBM, which speaks against the hypothesis that the winter
+under-forecast comes from trees not forecasting above the training range
+(input for C3). After: a clean run once this change is committed.

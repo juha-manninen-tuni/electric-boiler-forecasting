@@ -97,17 +97,37 @@ lightgbm_settings:
   smaller_trees: {num_leaves: 15, learning_rate: 0.05, num_iterations: 400}
   larger_leaves: {min_data_in_leaf: 100}
 
-# Named experiments: the same model with and without price features. The
+# Linear models (LASSO, and OLS in a sensitivity run), one per Finnish clock
+# quarter, after the LEAR model of Lago et al. (2021). Prices go through the
+# asinh transform of LEAR, asinh((price - median) / MAD) over the training
+# rows (asinh | none). Each linear experiment names its penalty: aic (LASSO,
+# the penalty chosen by AIC at every refit) or none (ordinary least squares).
+lasso:
+  price_transform: asinh
+
+# Named experiments: the same model with and without price features. Each
+# names its model family (lightgbm or lasso). The
 # prices of market day D are published at 12:45 CET on D-1, before the issue
 # time, so the realised day-ahead prices are known when the forecast is made.
 # The load lags are built for the benchmark days above. `minute` (0, 15, 30 or
 # 45) places the quarter within its hour.
 experiments:
   lightgbm_without_prices:
+    model: lightgbm
     lightgbm_settings: default
     features: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw]
   lightgbm_with_prices:
+    model: lightgbm
     lightgbm_settings: default
+    features: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw,
+               price_eur_mwh, day_mean_price_eur_mwh]
+  lasso_without_prices:
+    model: lasso
+    penalty: aic
+    features: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw]
+  lasso_with_prices:
+    model: lasso
+    penalty: aic
     features: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw,
                price_eur_mwh, day_mean_price_eur_mwh]
 
@@ -134,6 +154,7 @@ evaluation:
   comparisons:
     - [price_rank_benchmark, lightgbm_with_prices]
     - [lightgbm_without_prices, lightgbm_with_prices]
+    - [lasso_without_prices, lasso_with_prices]
 
 # Weights of the FMI stations (fmisid) in the national weighted temperature.
 # Each station is weighted by the electricity use of electric boilers in its

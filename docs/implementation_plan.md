@@ -170,25 +170,30 @@ and the thesis says so.
 A linear model is easy to interpret and is the standard benchmark in price
 forecasting (Lago et al. 2021, LEAR).
 
-Add `models.lasso_forecast(train, forecast, columns)`:
+Add `models.lasso_forecast(train, forecast, columns, penalty, price_transform)`
+(decisions of 16 December in the decision log, A7):
 
 - Fit one model per Finnish clock quarter, which gives 96 models per refit.
   On a 92- or 100-quarter day the clock quarter is the key.
 - Use the same feature columns as the matching LightGBM experiment, with
-  weekday as dummies.
-- Fit `StandardScaler` on the training rows only.
+  weekday as six dummies (Monday left out, for LASSO and OLS alike, so that
+  the dummies and the intercept are not collinear) and holiday as a dummy.
+- Fit `StandardScaler` on the continuous inputs of the training rows only;
+  the dummies are not scaled, as in LEAR.
 - `LassoLarsIC(criterion="aic")` chooses the penalty at every refit. Lago et
   al. use AIC with LARS and then refit with coordinate descent. State the
   simplification in the thesis.
 - Make the price transform a config option, `lasso.price_transform: asinh |
-  none`, with `asinh` as the default (Lago et al. 2021).
+  none`, with `asinh` as the default. It is LEAR's transform,
+  asinh((price − median) / MAD) with the median and MAD of the training rows
+  (Lago et al. 2021; `epftoolbox`), applied before the scaler.
 - Rows with missing inputs are left out of training and give a missing
   forecast. That quarter then drops out of `comparable_quarters` for every
   model. The code prints the count, and the thesis reports it.
-- Add a config option `lasso.penalty: aic | none`. With `none`, the same code
-  fits plain OLS (`LinearRegression`) on the same inputs. Drop one weekday
-  dummy so that the dummies and the intercept are not collinear. OLS is used
-  only in the sensitivity run of C1.
+- Each linear experiment names its penalty, `penalty: aic | none`, so that
+  LASSO and OLS can run side by side. With `none`, the same code fits plain
+  OLS (`LinearRegression`) on the same inputs. OLS is used only in the
+  sensitivity run of C1.
 
 ### A8. MLP
 
@@ -311,7 +316,7 @@ The target is the load in MW. The models are refit monthly on the rolling
 | `mlp_without_prices` / `mlp_with_prices` | MLP | no / yes |
 
 Sensitivity run: `ols_without_prices` and `ols_with_prices`, the LASSO pair
-with `lasso.penalty: none`. They show how much the penalty helps and are not
+with `penalty: none`. They show how much the penalty helps and are not
 repeated in phases B and D.
 
 ### C2. Frozen-model diagnostic

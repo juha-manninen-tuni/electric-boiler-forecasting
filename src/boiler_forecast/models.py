@@ -1,9 +1,11 @@
-"""Training and forecasting of the gradient-boosted trees (LightGBM), and the
+"""Training and forecasting of the model families (LightGBM, LASSO) and of the
 price-rank benchmark, which is trained on the same quarters."""
 
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
+from sklearn.linear_model import LassoLarsIC, LinearRegression
+from sklearn.preprocessing import StandardScaler
 
 from boiler_forecast.features import market_day_quarters
 
@@ -88,3 +90,85 @@ def price_rank_benchmark(
     if np.isnan(share).any():
         raise ValueError("price_rank_benchmark: a price rank bin has no training data")
     return level * share
+
+
+def asinh_transform(train: np.ndarray, values: np.ndarray) -> np.ndarray:
+    """The variance-stabilising transform of the LEAR model (Lago et al.
+    2021, `epftoolbox`'s "Invariant" scaler), column by column:
+    asinh((x - median) / MAD), with the median and the MAD of the `train`
+    rows. The MAD is scaled by 1 / 0.6745, the third quartile of the standard
+    normal distribution, as in `statsmodels.robust.mad`, so that it estimates
+    the standard deviation of normal data.
+    """
+    median = np.median(train, axis=0)
+    mad = np.median(np.abs(train - median), axis=0) / 0.6744897501960817
+    return np.arcsinh((values - median) / mad)
+
+
+def lasso_forecast(
+    train: pd.DataFrame,
+    forecast: pd.DataFrame,
+    columns: list[str],
+    penalty: str,
+    price_transform: str,
+) -> np.ndarray:
+    """Train one linear model per Finnish clock quarter on the load (MW) of the
+    `train` quarters and forecast the load (MW) of the `forecast` quarters.
+
+    A clock quarter (hour and minute) has its own model, as in the LEAR model
+    of Lago et al. (2021), which has one per hour: 96 models, and on a 92- or
+    100-quarter day each quarter uses the model of its clock time. Within a
+    model `hour` and `minute` are constant, so they are not inputs. Of the
+    feature `columns`, `weekday` becomes six 0/1 dummies (Monday is left out,
+    so that the dummies and the intercept are not collinear) and `holiday` is
+    a 0/1 dummy. The other columns are continuous; price columns (ending in
+    `_eur_mwh`) first go through asinh_transform if `price_transform` is
+    "asinh". The continuous inputs are standardised; the dummies are not, as
+    in LEAR. The transform and the scaler use the training rows only.
+
+    `penalty` "aic" fits LASSO with the penalty chosen by AIC along the LARS
+    path (`LassoLarsIC`) at every refit; LEAR then refits with coordinate
+    descent, which is left out here. `penalty` "none" fits ordinary least
+    squares on the same inputs. Training rows with a missing input are left
+    out and forecast rows with one get a missing forecast; prints how many.
+    Both frames have the `columns` and `hour` and `minute`, and `train` also
+    `actual_mw`.
+    """
+    inputs = [c for c in columns if c not in ("hour", "minute", "weekday")]
+    prices = [inputs.index(c) for c in inputs if c.endswith("_eur_mwh")]
+    continuous = [i for i, c in enumerate(inputs) if c != "holiday"]
+
+    def design(frame: pd.DataFrame) -> np.ndarray:
+        x = frame[inputs].to_numpy(dtype=float)
+        if "weekday" in columns:
+            days = frame["weekday"].to_numpy()[:, None] == np.arange(1, 7)
+            x = np.hstack([x, days.astype(float)])
+        return x
+
+    def clock(frame: pd.DataFrame) -> np.ndarray:
+        return (frame["hour"] * 4 + frame["minute"] // 15).to_numpy()
+
+    x_train, x_forecast = design(train), design(forecast)
+    y_train = train["actual_mw"].to_numpy()
+    clock_train, clock_forecast = clock(train), clock(forecast)
+    ok_train = ~np.isnan(x_train).any(axis=1)
+    ok_forecast = ~np.isnan(x_forecast).any(axis=1)
+    result = np.full(len(forecast), np.nan)
+    for quarter in np.unique(clock_forecast[ok_forecast]):
+        rows = ok_train & (clock_train == quarter)
+        x, y = x_train[rows], y_train[rows]
+        targets = ok_forecast & (clock_forecast == quarter)
+        x_new = x_forecast[targets]
+        if price_transform == "asinh" and prices:
+            x_new[:, prices] = asinh_transform(x[:, prices], x_new[:, prices])
+            x[:, prices] = asinh_transform(x[:, prices], x[:, prices])
+        scaler = StandardScaler().fit(x[:, continuous])
+        x[:, continuous] = scaler.transform(x[:, continuous])
+        x_new[:, continuous] = scaler.transform(x_new[:, continuous])
+        model = LassoLarsIC(criterion="aic") if penalty == "aic" else LinearRegression()
+        result[targets] = model.fit(x, y).predict(x_new)
+    print(
+        f"lasso_forecast: {(~ok_train).sum()} training quarters and "
+        f"{(~ok_forecast).sum()} forecast quarters left out for missing inputs"
+    )
+    return result

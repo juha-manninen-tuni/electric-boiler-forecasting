@@ -1,11 +1,13 @@
-"""Tests of the training quarters, LightGBM and the price-rank benchmark, on
-synthetic data."""
+"""Tests of the training quarters, LightGBM, the linear models and the
+price-rank benchmark, on synthetic data."""
 
 import numpy as np
 import pandas as pd
 import pytest
 
 from boiler_forecast.models import (
+    asinh_transform,
+    lasso_forecast,
     lightgbm_forecast,
     price_rank_benchmark,
     training_quarters,
@@ -107,3 +109,78 @@ def test_lightgbm_l1_objective_forecasts_the_median_not_the_mean():
     on_or_off = np.isclose(l1, 100, atol=1) | np.isclose(l1, 0, atol=1)
     assert on_or_off.mean() > 0.9
     assert l2.mean() > l1.mean() + 50
+
+
+def linear_data(days: int, seed: int) -> pd.DataFrame:
+    """Quarters of `days` market days. The load is the clock quarter number
+    (0 to 95) times load_d2_mw, so each clock quarter has its own slope; the
+    price has no effect."""
+    rng = np.random.default_rng(seed)
+    rows = days * 96
+    data = pd.DataFrame(
+        {
+            "hour": np.tile(np.repeat(np.arange(24), 4), days),
+            "minute": np.tile([0, 15, 30, 45], days * 24),
+            "weekday": np.repeat(np.arange(days) % 7, 96),
+            "holiday": np.repeat((np.arange(days) % 30 == 0).astype(int), 96),
+            "load_d2_mw": rng.uniform(0, 100, rows),
+            "price_eur_mwh": rng.uniform(-20, 300, rows),
+        }
+    )
+    clock = data["hour"] * 4 + data["minute"] // 15
+    data["actual_mw"] = clock * data["load_d2_mw"]
+    return data
+
+
+LINEAR_COLUMNS = ["hour", "minute", "weekday", "holiday", "load_d2_mw", "price_eur_mwh"]
+
+
+def test_linear_model_fits_one_model_per_clock_quarter():
+    train = linear_data(60, seed=0)
+    # A 100-quarter day repeats the clock quarters 03:00 to 03:45, which use
+    # the same models.
+    forecast = linear_data(1, seed=1)
+    forecast = pd.concat([forecast, forecast[forecast["hour"] == 3]])
+    result = lasso_forecast(train, forecast, LINEAR_COLUMNS, "none", "asinh")
+    assert len(result) == 100
+    np.testing.assert_allclose(result, forecast["actual_mw"], atol=1e-6)
+
+
+def test_lasso_leaves_out_an_input_without_effect():
+    train = linear_data(120, seed=0)
+    train["actual_mw"] += np.random.default_rng(2).normal(0, 1, len(train))
+    forecast = linear_data(1, seed=1)
+    result = lasso_forecast(train, forecast, LINEAR_COLUMNS, "aic", "asinh")
+    assert np.abs(result - forecast["actual_mw"]).mean() < 1
+
+
+def test_asinh_transform_uses_the_median_and_mad_of_the_training_rows():
+    train = np.array([[0.0], [10.0], [20.0], [30.0], [40.0]])
+    # Median 20, median absolute deviation 10, scaled to 10 / 0.6745.
+    values = np.array([[20.0], [50.0]])
+    expected = np.arcsinh((values - 20) / (10 / 0.6744897501960817))
+    np.testing.assert_allclose(asinh_transform(train, values), expected)
+
+
+def test_linear_model_is_fitted_on_the_training_rows_only():
+    train = linear_data(60, seed=0)
+    train["actual_mw"] += np.random.default_rng(2).normal(0, 1, len(train))
+    forecast = linear_data(1, seed=1)
+    alone = lasso_forecast(train, forecast, LINEAR_COLUMNS, "aic", "asinh")
+    # An extreme extra forecast row must not change the other forecasts.
+    extreme = forecast.iloc[[0]].assign(load_d2_mw=1e6, price_eur_mwh=1e6)
+    together = lasso_forecast(
+        train, pd.concat([forecast, extreme]), LINEAR_COLUMNS, "aic", "asinh"
+    )
+    np.testing.assert_array_equal(together[:96], alone)
+
+
+def test_linear_model_leaves_out_rows_with_missing_inputs(capsys):
+    train = linear_data(60, seed=0)
+    train.loc[5, "load_d2_mw"] = np.nan
+    forecast = linear_data(1, seed=1)
+    forecast.loc[7, "price_eur_mwh"] = np.nan
+    result = lasso_forecast(train, forecast, LINEAR_COLUMNS, "none", "asinh")
+    assert np.isnan(result[7])
+    assert not np.isnan(np.delete(result, 7)).any()
+    assert "1 training quarters and 1 forecast quarters" in capsys.readouterr().out

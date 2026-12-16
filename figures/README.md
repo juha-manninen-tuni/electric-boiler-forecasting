@@ -7,5 +7,5 @@ the thesis.
 
 | File | Thesis number | Produced by | Run ID |
 | --- | --- | --- | --- |
-| `20261216T121729Z/monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261216T121729Z` (benchmarks, the price-rank benchmark included, and LightGBM on load in MW, commit `c6adca5`) |
-| `20261216T121729Z/model_tests.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261216T121729Z` (Giacomini–White tests against the price-rank benchmark, commit `c6adca5`) |
+| `20261216T122613Z/monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261216T122613Z` (benchmarks, the price-rank benchmark included, and LightGBM with the L1 objective on load in MW, commit `abc3f48`) |
+| `20261216T122613Z/model_tests.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261216T122613Z` (Giacomini–White tests against the price-rank benchmark, commit `abc3f48`) |
