@@ -34,8 +34,9 @@ uv run python scripts/fetch_fingrid.py 75 2024-11-01 2026-12-07      # measured 
 uv run python scripts/fetch_entsoe_prices.py 2024-11-01 2026-12-07   # day-ahead prices
 uv run python scripts/fetch_fmi_temperature.py 2024-11-01 2026-12-07  # temperatures
 
-# Join all sources into one hourly table, data/interim/hourly.parquet.
-uv run python scripts/build_hourly.py
+# Join all sources into one quarter-hourly table,
+# data/interim/quarter_hourly.parquet.
+uv run python scripts/build_quarter_hourly.py
 
 # Rolling-origin validation of the development period; saves the predictions
 # to results/<run_id>/.
@@ -66,13 +67,13 @@ pd.read_parquet('results/20261209T082557Z/predictions.parquet').to_csv('predicti
 ```
 config/                 experiment configs (YAML)
 data/raw/               downloaded data, never edited (not in Git)
-data/interim/           hourly table, regenerated from raw data (not in Git)
+data/interim/           quarter-hourly table, regenerated from raw data (not in Git)
 data/manifests/         record of every data download (source, query, time, SHA-256)
 notebooks/              exploration only; no thesis result depends on a notebook
 results/<run_id>/       output of each experiment run (not in Git)
 figures/                generated thesis figures and tables
 scripts/                command-line entry points
-src/boiler_forecast/    the package, one module per topic (sources, hourly table, features,
+src/boiler_forecast/    the package, one module per topic (sources, quarter-hourly table, features,
                         evaluation, plots)
 tests/                  tests on small synthetic data
 ```

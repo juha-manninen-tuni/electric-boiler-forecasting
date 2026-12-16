@@ -75,14 +75,17 @@ experiments:
     features: [hour, weekday, holiday, load_d2_mw, load_d7_mw,
                price_eur_mwh, day_mean_price_eur_mwh]
 
-# Scoring and features. The hourly load is the mean over the minutes of the
-# hour, where values that share a start minute (a second copy of the series a
-# few seconds apart in the source) are first averaged to one value. An hour
-# with fewer distinct minutes than this has its load set to missing before
-# anything is built (mask_short_hours), because its mean may not represent the
-# hour: it is not scored, not trained on and not used as a lagged feature.
+# Scoring and features. The load of a quarter-hour is the mean over the minutes
+# of the quarter, where values that share a start minute (a second copy of the
+# series a few seconds apart in the source) are first averaged to one value. A
+# quarter with fewer distinct minutes than this has its load set to missing
+# before anything is built (mask_short_quarters), because its mean may not
+# represent the quarter: it is not scored, not trained on and not used as a
+# lagged feature. 12 of 15 minutes (80 %) is the nearest whole number at least
+# as strict as the 45 of 60 of the earlier hourly setup; in the development
+# period 11 would mask 31 quarters and 12 masks 33.
 evaluation:
-  min_actual_minutes: 45
+  min_actual_minutes: 12
   # Reference model of the rMAE column: a model's MAE divided by this model's
   # MAE on the same hours (Lago et al. 2021, who recommend the naive forecast
   # of the same hour a week earlier). Fixed before the results are seen.

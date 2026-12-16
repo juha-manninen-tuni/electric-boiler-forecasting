@@ -1,9 +1,10 @@
-"""Build one hourly table of all sources in UTC from the newest downloads and save
-it to data/interim/hourly.parquet, with the names of the manifests it used in
-data/interim/hourly_manifests.json. Prints the gaps of each source and the
-Finnish days that do not have 24 hours, which should be only the DST changes.
+"""Build one quarter-hourly table of all sources in UTC from the newest downloads
+and save it to data/interim/quarter_hourly.parquet, with the names of the
+manifests it used in data/interim/quarter_hourly_manifests.json. Prints the gaps
+of each source and the Finnish days that do not have 96 quarters, which should
+be only the DST changes.
 
-Usage: uv run python scripts/build_hourly.py
+Usage: uv run python scripts/build_quarter_hourly.py
 """
 
 import json
@@ -18,12 +19,12 @@ from boiler_forecast.fmi import (
     read_hourly_temperatures,
     use_backup_stations,
 )
-from boiler_forecast.hourly import (
-    build_hourly_table,
+from boiler_forecast.manifest import latest_download, latest_manifest
+from boiler_forecast.quarter_hourly import (
+    build_quarter_hourly_table,
     gap_report,
     unusual_local_days,
 )
-from boiler_forecast.manifest import latest_download, latest_manifest
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCES = [
@@ -53,7 +54,7 @@ if __name__ == "__main__":
         config["temperature_backups"],
     )
     boiler = read_fingrid(files["fingrid_371"][0], "consumption_mw")
-    table = build_hourly_table(
+    table = build_quarter_hourly_table(
         boiler=boiler,
         prices=read_day_ahead_prices(files["entsoe_a44_fi"]),
         wind_forecast=read_fingrid(files["fingrid_246"][0], "wind_forecast_mw"),
@@ -62,28 +63,28 @@ if __name__ == "__main__":
             temperatures, config["temperature_weights"]
         ),
     )
-    path = ROOT / "data" / "interim" / "hourly.parquet"
+    path = ROOT / "data" / "interim" / "quarter_hourly.parquet"
     path.parent.mkdir(parents=True, exist_ok=True)
     table.to_parquet(path, index=False)
-    (path.parent / "hourly_manifests.json").write_text(json.dumps(manifests, indent=2))
+    (path.parent / "quarter_hourly_manifests.json").write_text(
+        json.dumps(manifests, indent=2)
+    )
     first, last = table["timestamp"].iloc[0], table["timestamp"].iloc[-1]
-    print(f"saved {len(table)} hours, {first} to {last}, to {path}")
+    print(f"saved {len(table)} quarters, {first} to {last}, to {path}")
 
-    print("\nMissing hours by column:")
+    print("\nMissing quarters by column:")
     print(gap_report(table, VALUES).to_string())
     # A second copy of the series a few seconds apart puts two values in one
-    # minute; hourly_mean averages them to one minute.
+    # minute; quarter_mean averages them to one minute.
     shared = boiler["timestamp"].dt.floor("min").duplicated(keep=False).sum()
     print(f"\nBoiler values that share a start minute with another: {shared}")
-    partial = table["consumption_mw_count"].between(1, 59).sum()
-    print(f"Hours with 1 to 59 of the 60 boiler minutes: {partial}")
-    partial = table["wind_mw_count"].between(1, 3).sum()
-    print(f"Hours with 1 to 3 of the 4 measured wind values: {partial}")
+    partial = table["consumption_mw_count"].between(1, 14).sum()
+    print(f"Quarters with 1 to 14 of the 15 boiler minutes: {partial}")
     missing_weight = table["temperature_missing_weight"]
     print(
-        f"Hours with a station missing from the temperature: "
+        f"Quarters with a station missing from the temperature: "
         f"{(missing_weight > 0).sum()}, of which {(missing_weight > 0.1).sum()} "
         f"miss over 10 % of the weight (at most {missing_weight.max():.0%})"
     )
-    print("\nFinnish days without 24 hours (should be only the DST changes):")
+    print("\nFinnish days without 96 quarters (should be only the DST changes):")
     print(unusual_local_days(table["timestamp"]).to_string())
