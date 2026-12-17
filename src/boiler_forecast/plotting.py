@@ -14,6 +14,25 @@ BLACK, BLUE, RED, YELLOW = "#000000", "#004488", "#bb5566", "#ddaa33"
 # Figure width: 15 cm, the thesis text width, so a figure is inserted at 100 %.
 WIDTH_INCHES = 15 / 2.54
 
+# Model families as they are written in the thesis.
+FAMILIES = {"lightgbm": "LightGBM", "lasso": "LASSO", "mlp": "MLP", "ols": "OLS"}
+
+
+def label(name: str) -> str:
+    """The thesis name of an experiment or benchmark, for legends and axes:
+    `lightgbm_with_prices` is "LightGBM with prices",
+    `lightgbm_with_prices_frozen` is "LightGBM with prices, frozen" and
+    `price_rank_benchmark` is "Price rank benchmark"."""
+    family, _, rest = name.partition("_")
+    if family not in FAMILIES:
+        return name.replace("_", " ").capitalize()
+    for prices in ("without_prices", "with_prices"):
+        if rest == prices or rest.startswith(prices + "_"):
+            variant = rest.removeprefix(prices).strip("_").replace("_", " ")
+            text = f"{FAMILIES[family]} {prices.replace('_', ' ')}"
+            return f"{text}, {variant}" if variant else text
+    return f"{FAMILIES[family]} {rest.replace('_', ' ')}"
+
 
 def apply_style() -> None:
     """Set the matplotlib defaults used by every plot in the project."""

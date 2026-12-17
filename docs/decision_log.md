@@ -727,3 +727,7 @@ as 16 cm).
 
 **Why:** Juha's request, so that the figures can go into the thesis as they
 are; the style module already existed for the notebooks.
+
+Legends name the experiments as in the thesis (`plotting.label`:
+"LightGBM with prices, frozen" for `lightgbm_with_prices_frozen`), not by
+their config names.

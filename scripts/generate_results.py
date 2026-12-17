@@ -45,7 +45,14 @@ from boiler_forecast.evaluation import (
     giacomini_white,
     monthly_errors,
 )
-from boiler_forecast.plotting import BLUE, RED, WIDTH_INCHES, YELLOW, apply_style
+from boiler_forecast.plotting import (
+    BLUE,
+    RED,
+    WIDTH_INCHES,
+    YELLOW,
+    apply_style,
+    label,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -62,7 +69,11 @@ def plot_frozen_vs_refitted(errors: pd.DataFrame, frozen: list[str], path: Path)
         for model, style in ((refitted, "-"), (name, "--")):
             monthly = errors.loc[model].drop(index="all")
             axes[0].plot(
-                monthly.index, monthly["mae_mw"], style, color=colour, label=model
+                monthly.index,
+                monthly["mae_mw"],
+                style,
+                color=colour,
+                label=label(model),
             )
             axes[1].plot(monthly.index, monthly["bias_mw"], style, color=colour)
     axes[0].set_ylabel("MAE (MW)")
