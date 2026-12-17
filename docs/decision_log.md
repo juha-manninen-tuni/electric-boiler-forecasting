@@ -875,3 +875,15 @@ and fixes the choice. Rule, fixed before any stage 1 forecast exists:
 - The script `scripts/compare_energy_models.py` prints the result; the
   choice and the numbers are recorded below this entry and set in
   `two_stage.energy_model`. Nothing else of D4 changes after it.
+
+**Result (commit `6422d69`, `scripts/compare_energy_models.py`):** on all
+426 complete validation days, the MAE of the daily mean load is 132.3 MW
+for LASSO and 138.1 MW for LightGBM, so `two_stage.energy_model` is
+`lasso` for both price variants. This is a choice of the stage 1 model,
+not a phase D result.
+
+**Smoke check on the January 2026 fold (no accuracy looked at):** no
+missing forecasts, and the quarters of each day average to the stage 1
+mean. With prices, stage 1 forecasts a negative mean load on 3 days of
+the fold (288 quarters); the shares are never negative. The forecasts are
+not clipped at zero, as in the phase C models.
