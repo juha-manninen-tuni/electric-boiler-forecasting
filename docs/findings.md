@@ -247,3 +247,36 @@ and weather forecasts.
 **Open questions:** whether a real temperature forecast whose availability
 at the issue time can be shown would keep part of the gain; C3 looks at
 the winter months.
+
+## 17 December 2026, C2: models never refitted after September 2025 under-forecast the high-load months
+
+**Finding:** Models with prices trained once on the market days before
+October 2025 and never refitted under-forecast increasingly as the
+validation period went on: their mean error over October 2025 to November
+2026 was −127 MW for LightGBM, −72 MW for LASSO and −73 MW for the MLP,
+against −30 to −35 MW for the same models refitted monthly. The frozen
+models under-forecast most in the months with the highest load: in March
+2026 (mean load 750 MW) by 317, 168 and 176 MW, and in November 2026
+(633 MW) by 319, 186 and 134 MW, where the refitted models erred by −13,
+−130 and +22 MW and by −116, −135 and −92 MW. Monthly refitting lowered the
+MAE of LightGBM from 173 to 146 MW and of LASSO from 156 to 152 MW, but not
+of the MLP (160 frozen, 169 refitted). In May to September 2026 the frozen
+models were nearly unbiased (−44 to +10 MW) and more accurate than the
+refitted ones in 14 of the 15 family-months (not the MLP in August), while
+the refitted models over-forecast by 29 to 64 MW. The results indicate a
+growth of the consumption level that monthly refitting only partly follows,
+and which matters most for LightGBM, the family that cannot forecast above
+the loads seen in training. The summer over-forecast of the refitted models
+may be explained by training windows that include the high loads of the
+preceding winter, but this has not been tested.
+**Evidence:** run `20261217T091758Z`, commit `f55969d`,
+`figures/20261217T091758Z/monthly_errors.csv` (experiments `<family>_with_prices` and
+`<family>_with_prices_frozen`, columns `mae_mw`, `bias_mw` and
+`mean_load_mw`) and `frozen_vs_refitted.svg`.
+**Strength:** measurement for the errors; the drift reading is an
+association, the summer explanation an interpretation.
+**Thesis section:** Results: drift (RQ3); Discussion: drift handling;
+motivation of phase D.
+**Open questions:** the commissioning dates of D1 on the plot; whether the
+capacity or level normalisation of phase D removes the under-forecast of
+the high-load months without the summer over-forecast.

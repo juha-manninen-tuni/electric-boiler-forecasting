@@ -15,3 +15,6 @@ the thesis.
 | `20261217T080256Z/model_tests.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261217T080256Z` (Giacomini–White tests of core against core and recent load, commit `991f07d`) |
 | `20261217T083328Z/monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261217T083328Z` (C1 main runs with the fixed feature set: three families without and with prices, OLS pair, perfect temperature diagnostic, benchmarks; commit `1d5d9d1`) |
 | `20261217T083328Z/model_tests.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261217T083328Z` (Giacomini–White tests of the with/without-prices pairs, the price-rank benchmark and OLS against LASSO, commit `1d5d9d1`) |
+| `20261217T091758Z/monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261217T091758Z` (phase C run: C1 experiments and the frozen with-prices models of C2, commit `f55969d`) |
+| `20261217T091758Z/model_tests.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261217T091758Z` (Giacomini–White tests of C1, commit `f55969d`) |
+| `20261217T091758Z/frozen_vs_refitted.svg` | not yet in the thesis | `scripts/generate_results.py` (`plot_frozen_vs_refitted`) | `20261217T091758Z` (monthly MAE and mean error of frozen and refitted models with prices, commit `f55969d`) |

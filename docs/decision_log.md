@@ -731,3 +731,19 @@ are; the style module already existed for the notebooks.
 Legends name the experiments as in the thesis (`plotting.label`:
 "LightGBM with prices, frozen" for `lightgbm_with_prices_frozen`), not by
 their config names.
+
+---
+
+## 17 December 2026, C2: frozen-model run
+
+**Runs:** clean run `20261217T091758Z` (commit `f55969d`, 26 minutes, no warnings;
+its `config.yaml` equals the committed config). It repeats C1 and adds the
+three frozen experiments; the C1 experiments are identical to
+`20261217T083328Z`, and every model is scored on the same 40 854 quarters
+(426 market days). Check: in October 2025 the frozen forecasts equal the
+refitted ones in all three families, as they must. This run is the phase C
+run (C4). The plot `figures/20261217T091758Z/frozen_vs_refitted.svg` was made with the
+later plot style (commits `196e8ea` and `ebffe37`); the numbers come only
+from the run. Results (MW, row `all`): MAE refitted / frozen 145.6 / 173.2
+(LightGBM), 151.8 / 156.1 (LASSO), 169.0 / 159.8 (MLP); mean error −34.7 /
+−127.0, −30.0 / −72.4, −30.4 / −72.9. Findings, 17 December 2026 (C2).

@@ -386,8 +386,11 @@ tests.
 
 Set up on 17 December 2026: `<family>_with_prices_frozen` with
 `frozen: true`, plotted by `generate_results.py` as
-`frozen_vs_refitted.png`. The commissioning dates are added to the plot when
+`frozen_vs_refitted.svg`. The commissioning dates are added to the plot when
 D1's `docs/boiler_capacity_steps.csv` exists.
+
+Done (17 December 2026): clean run `20261217T091758Z` (commit `f55969d`), the phase C
+run; decision log and findings of 17 December 2026.
 
 ### C3. Diagnose the winter errors
 
