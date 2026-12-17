@@ -1068,3 +1068,37 @@ three Giacomini-White tests:
 by itself: whether heating degrees enter the frozen setup is decided with
 the supervisor. One feature set and one run on a committed tree; the
 monthly bias is reported as a description, not tested.
+
+## 17 December 2026, heating degree experiment: run and result
+
+**Form kept:** max(17 °C - T, 0), as logged before the run. Before
+scoring, Juha confirmed it rather than FMI's full S17 rule. A switch would
+add a second version and another round of tests made after the fact. FMI's
++10/+12 °C rule is a calendar convention for degree-day statistics, not a
+measured cut-off of heat demand: cool summer days still raise district
+heating load a little, and the summer over-forecast is the signal the
+feature should carry. The rule would also add a calendar jump at the start
+of January and of July that LASSO cannot smooth. The thesis cites FMI for
+the 17 °C base and says in one sentence why the rule is left out.
+
+**Run:** `20261217T141018Z` (commit `64fba31`, no uncommitted changes, the
+saved config equals the committed one). The 32 earlier models give the same
+forecasts as run `20261217T115627Z` (largest difference 0.0 MW). The new
+models miss the same 32 quarters as `lasso_with_prices`, so all are scored
+on the same 40 854 quarters (426 market days). An earlier start of this run
+was stopped before it saved anything, because `docs/findings.md` was edited
+while it started; it was restarted after that edit was committed.
+
+**Tests** (mean daily MAE without → with heating degrees, Giacomini-White):
+
+| Pair | MAE (MW) | p-value |
+| --- | --- | --- |
+| LightGBM with prices, normalised | 138.5 → 117.4 | 4e-11 |
+| MLP with prices, normalised | 156.1 → 132.7 | 4e-8 |
+| LASSO with prices | 151.8 → 143.1 | 6e-7 |
+
+All three pass the p < 0.05 rule, and they would pass a Holm correction
+over these 3 tests or over all 17 phase D tests. By the log entry before
+the run, this decides nothing by itself: whether heating degrees enter the
+frozen setup is decided with the supervisor. Tables:
+`figures/20261217T141018Z/monthly_errors.csv` and `model_tests.csv`.

@@ -462,3 +462,39 @@ interpretation, tested in part by the post-hoc heating degree experiment
 **Thesis section:** Results: error analysis (RQ3); Discussion: capacity
 normalisation and heat demand.
 **Open questions:** whether heating degrees remove the summer bias.
+
+## 17 December 2026: heating degrees known at the issue time lower the MAE of every final setup with prices, and halve the summer over-forecast of LightGBM and the MLP
+
+**Finding:** Adding heating degrees, max(17 °C - T, 0) of the observed
+24-hour mean temperature known at the issue time, to the final with-prices
+setups lowered the MAE of LightGBM (normalised) from 138.5 to 117.4 MW, of
+the MLP (normalised) from 156.1 to 132.7 MW and of LASSO from 151.8 to
+143.1 MW (p < 1e-6 for each). For LightGBM the MAE fell in 12 of the 14
+validation months, most in October 2026 (−55 MW), February 2026 (−41) and
+June 2026 (−39). The summer over-forecast at middle prices roughly halved:
+from May to September 2026 at 10 to 60 EUR/MWh the bias went from +87 to
++89 MW to +41 to +43 MW (LightGBM) and from +69 to +85 MW to +36 MW (MLP).
+January 2026 stayed under-forecast (LightGBM −142 to −117 MW, MLP −146 to
+−98 MW): a temperature known at the issue time cannot see a cold spell that
+starts on D, so the gain is a lower bound on what temperature can add. LASSO
+gained less and its overall bias moved from −30 to −68 MW, under-forecasting
+in summer (−71 MW above 60 EUR/MWh) as well as in winter, and its negative
+forecasts rose from 1 045 to 1 770 quarters.
+These results support the heat-demand reading of the seasonal errors (C3
+and the summer over-forecast): price explains the load only together with
+whether heat is needed. LightGBM with heating degrees (117.4 MW) is also
+below the C1 perfect-temperature LightGBM (131.6 MW), but that experiment
+used the phase C setup without normalisation and plain temperature, so the
+two are not a like-for-like comparison.
+**Evidence:** run `20261217T141018Z`, commit `64fba31`;
+`figures/20261217T141018Z/model_tests.csv` and `monthly_errors.csv`; the
+price-band bias computed from its `predictions.parquet` (exploration).
+**Strength:** test for the three pairs; measurement for the monthly and
+price-band bias; the heat-demand mechanism is an interpretation. The
+experiment is post hoc, motivated by the validation errors (decision log),
+so its gain is optimistic until the test period confirms it.
+**Thesis section:** Results: value of price information and temperature
+(RQ1); Results: error analysis (RQ3); Discussion: heat demand.
+**Open questions:** whether heating degrees enter the frozen setup
+(supervisor); whether an archived temperature forecast for D (option A)
+would close the January gap, if the same archive covers the test period.
