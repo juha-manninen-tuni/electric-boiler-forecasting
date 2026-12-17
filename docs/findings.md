@@ -379,7 +379,7 @@ before the run.
 
 **Finding:** Taking the target and the load features relative to the mean
 load of market days D-8 to D-2 brought the overall bias of every family
-to between −6 and +14 MW (from −24 to −32 MW), but changed the MAE by
+to between −6 and +14 MW (from −24 to −35 MW), but changed the MAE by
 only −3.7 to +5.8 MW. Only LASSO without prices improved with some
 support (190.9 to 187.2 MW, p = 0.017; with prices 151.8 to 150.8 MW,
 p = 0.098). It raised the number of negative forecasts, for LightGBM with
