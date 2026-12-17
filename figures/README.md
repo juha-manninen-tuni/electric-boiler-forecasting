@@ -5,6 +5,21 @@ saved results, one folder per run: `figures/<run_id>/` holds the outputs made
 from `results/<run_id>/`. This table maps each output to its current number in
 the thesis.
 
+To recreate a run's tables and figures, for example after changing a plot:
+
+```bash
+uv run python scripts/generate_results.py <run_id>
+```
+
+It reads `results/<run_id>/` and never retrains, so it takes seconds. The plots
+are drawn by functions in `scripts/generate_results.py` in the style of
+`src/boiler_forecast/plotting.py` (15 cm wide, Paul Tol's colours, SVG with
+editable text); change them there and run the command again. `results/` is
+not in Git: back up the folders of the runs the thesis cites with the raw
+data, or add them with `git add -f`. Without them a run is recreated by
+`scripts/run_experiments.py` on its commit and the same raw data, which
+gives identical predictions.
+
 | File | Thesis number | Produced by | Run ID |
 | --- | --- | --- | --- |
 | `20261216T130203Z/monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261216T130203Z` (benchmarks, the price-rank benchmark included, the three model families of phase A on load in MW, commit `038dec0`) |

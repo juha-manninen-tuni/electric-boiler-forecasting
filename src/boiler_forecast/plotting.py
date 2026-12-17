@@ -45,6 +45,9 @@ def apply_style() -> None:
             "axes.titlelocation": "left",
             "figure.figsize": (WIDTH_INCHES, 3.5),
             "savefig.format": "svg",  # vector image that Word inserts sharply
+            # Keep text as text in SVG files (in Arial), so that labels can be
+            # edited in Word or Inkscape; the default draws it as shapes.
+            "svg.fonttype": "none",
             # Series differ by line style as well as colour, for greyscale print.
             "axes.prop_cycle": plt.cycler(
                 color=[BLUE, RED, YELLOW], linestyle=["-", "--", ":"]
