@@ -184,3 +184,66 @@ the under-forecast of the models with prices.
 **Open questions:** the perfect temperature diagnostic of C1 (realised
 temperature of D, with prices); this also answers the open question of the
 phase A finding on the winter under-forecast for observed temperature.
+
+## 17 December 2026, C1: day-ahead prices improve every family with the fixed feature set
+
+**Finding:** With the feature set fixed in phase B (calendar, load lags,
+recent load and, with prices, the day-ahead prices, relative prices and the
+count of cheap quarters two days earlier), the day-ahead prices of market
+day D lowered the 15-minute MAE over the validation months October 2025 to
+November 2026 in all three model families: LightGBM from 200 to 146 MW,
+LASSO from 191 to 152 MW and the MLP from 243 to 169 MW. In each family
+the improvement is significant in a one-sided Giacomini–White test on daily
+mean absolute errors (p < 10⁻¹⁵). LightGBM with prices, the most accurate
+model, is also significantly more accurate than the price-rank benchmark
+(213 MW, p ≈ 2·10⁻¹⁹). Most of the remaining error is in the daily level:
+for LightGBM with prices the mean absolute error of the daily energy is
+2 971 MWh (about 124 MW over a 24-hour day) against a shape error of 75 MW.
+**Evidence:** run `20261217T083328Z`, commit `1d5d9d1`,
+`figures/20261217T083328Z/monthly_errors.csv` (row `all`) and `model_tests.csv`.
+**Strength:** measurement (predictive value of realised prices, not a price
+elasticity).
+**Thesis section:** Results: value of price information (RQ1).
+**Open questions:** whether drift handling (phase D) changes the gap;
+realised prices stand in for a perfect price forecast until RQ2 (E1).
+
+## 17 December 2026, C1: the LASSO penalty does not improve on least squares
+
+**Finding:** With the fixed feature set, ordinary least squares per Finnish
+clock quarter was as accurate as LASSO with the penalty chosen by AIC: MAE
+190 against 191 MW without prices and 151 against 152 MW with prices; the
+one-sided Giacomini–White test finds no evidence that LASSO is more
+accurate (p = 1.0 in both pairs). The results indicate that with 9 or 16
+inputs and a year of training data the penalty selects little.
+**Evidence:** run `20261217T083328Z`, commit `1d5d9d1`,
+`figures/20261217T083328Z/monthly_errors.csv` and `model_tests.csv` (pairs
+`ols_*`/`lasso_*`).
+**Strength:** measurement; the reason is an interpretation.
+**Thesis section:** Results: model families; Method: linear model.
+**Open questions:** none for the model choice; LASSO stays the linear
+family as planned.
+
+## 17 December 2026, C1: a perfect temperature forecast lowers the MAE but shifts the bias down
+
+**Finding:** Adding the realised mean temperature of market day D, as a
+perfect temperature forecast, to the models with prices lowered the MAE
+over the validation months from 146 to 132 MW for LightGBM, from 152 to
+141 MW for LASSO and from 169 to 142 MW for the MLP. It also made the mean
+error more negative, from about −30 to between −58 and −74 MW, mostly
+because the summer months turned from over- to under-forecasts (LightGBM in
+May to September 2026: from +31 to +56 MW to between −5 and −41 MW). In
+January 2026 it reduced the under-forecast of LASSO (−83 to −45 MW) and the
+MLP (−220 to −89 MW), but hardly that of LightGBM (−184 to −168 MW). Since
+the realised temperature is not known at the issue time, these gains are an
+upper bound on what a temperature forecast could add; observed temperature
+up to the issue time did not help (phase B).
+**Evidence:** run `20261217T083328Z`, commit `1d5d9d1`,
+`figures/20261217T083328Z/monthly_errors.csv`, experiments
+`<family>_with_prices_perfect_temperature` against `<family>_with_prices`.
+**Strength:** measurement for the errors; the upper-bound reading follows
+from the design.
+**Thesis section:** Results: error analysis (RQ3); Discussion: heat demand
+and weather forecasts.
+**Open questions:** whether a real temperature forecast whose availability
+at the issue time can be shown would keep part of the gain; C3 looks at
+the winter months.

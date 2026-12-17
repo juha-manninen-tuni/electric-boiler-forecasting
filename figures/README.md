@@ -13,3 +13,5 @@ the thesis.
 | `20261216T161639Z/model_tests.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261216T161639Z` (Giacomini–White tests of the phase A pairs, commit `dfabde2`) |
 | `20261217T080256Z/monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261217T080256Z` (recent-load ablation of plan B2 with the load publication delay, commit `991f07d`) |
 | `20261217T080256Z/model_tests.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261217T080256Z` (Giacomini–White tests of core against core and recent load, commit `991f07d`) |
+| `20261217T083328Z/monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261217T083328Z` (C1 main runs with the fixed feature set: three families without and with prices, OLS pair, perfect temperature diagnostic, benchmarks; commit `1d5d9d1`) |
+| `20261217T083328Z/model_tests.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261217T083328Z` (Giacomini–White tests of the with/without-prices pairs, the price-rank benchmark and OLS against LASSO, commit `1d5d9d1`) |

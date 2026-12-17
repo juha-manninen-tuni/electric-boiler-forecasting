@@ -659,3 +659,31 @@ experiments of C1. Also for C1, before any C1 result is seen:
 temperature result is reported as a finding (findings, 17 December 2026);
 whether a forecast of D's temperature would help is left to the perfect
 temperature diagnostic.
+
+---
+
+## 17 December 2026, C1: main runs with the fixed feature set
+
+**Change:** none to the code; the C1 experiments of commit `1d5d9d1` were
+run once.
+
+**Runs:** clean run `20261217T083328Z` (commit `1d5d9d1`, 21 minutes, no
+warnings; its `config.yaml` equals the committed config). Every model is
+scored on the same 40 854 quarters (426 market days). The experiments
+without prices are identical to the recent-load experiments of
+`20261217T080256Z`. Results (MW, validation months October 2025 to
+November 2026, `figures/20261217T083328Z/monthly_errors.csv` row `all` and
+`model_tests.csv`):
+
+| Experiment | MAE | Mean error | Giacomini–White p |
+| --- | --- | --- | --- |
+| price-rank benchmark | 213.3 | −2.5 | |
+| LightGBM without / with prices | 200.3 / 145.6 | −32.1 / −34.7 | 5·10⁻²¹ |
+| LASSO without / with prices | 191.0 / 151.8 | −30.4 / −30.0 | 1·10⁻²² |
+| MLP without / with prices | 243.1 / 169.0 | −24.2 / −30.4 | 1·10⁻¹⁶ |
+| OLS without / with prices | 189.7 / 150.8 | −29.0 / −27.0 | 1.0 and 1.0 (LASSO not more accurate) |
+| perfect temperature, LightGBM / LASSO / MLP | 131.6 / 141.0 / 142.2 | −73.7 / −68.0 / −58.3 | no test (diagnostic) |
+
+LightGBM with prices is also more accurate than the price-rank benchmark
+(p = 2·10⁻¹⁹). The findings are in `docs/findings.md` (17 December 2026,
+C1). C2 (frozen models) and C3 (winter errors) follow.

@@ -372,6 +372,9 @@ is the family's with-prices experiment plus `realised_temperature_d_mean_c`
 of day D would add at most. It is a diagnostic outside the model choice: it
 is not compared in phase D and does not change the final setups.
 
+Done (17 December 2026): clean run `20261217T083328Z` (commit `1d5d9d1`);
+decision log and findings of 17 December 2026.
+
 ### C2. Frozen-model diagnostic
 
 Train each family once on the market days complete before 1 October 2025.
