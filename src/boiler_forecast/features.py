@@ -376,6 +376,11 @@ def model_features(
       `settings["cheap_price_eur_mwh"]`.
     - The day-level features of recent_values: recent load, temperature and
       the storage proxy `cheap_quarters_d2`.
+    - `heating_degrees_last_24h_c`: max(base - T, 0), with T the
+      `temperature_last_24h_mean_c` of recent_values and base
+      `settings["heating_degree_base_c"]` (17 °C, the base of FMI's heating
+      degree days, without FMI's seasonal rule; decision log, 17 December
+      2026). Missing where T is missing.
 
     Every price-derived feature is a price feature: the prices, the relative
     prices and `cheap_quarters_d2`. Every value read from `table` goes through
@@ -413,7 +418,11 @@ def model_features(
     features["cheap_quarters_d"] = is_cheap.groupby(quarters["market_day"]).transform(
         "sum"
     )
-    return pd.concat([features, recent_values(table, quarters, settings)], axis=1)
+    features = pd.concat([features, recent_values(table, quarters, settings)], axis=1)
+    features["heating_degrees_last_24h_c"] = (
+        settings["heating_degree_base_c"] - features["temperature_last_24h_mean_c"]
+    ).clip(lower=0)
+    return features
 
 
 def read_capacity_steps(path: Path) -> pd.DataFrame:

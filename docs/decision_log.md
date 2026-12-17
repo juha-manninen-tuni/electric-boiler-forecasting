@@ -1012,3 +1012,59 @@ shows whether it holds.
 **180-day window:** not run. Phases B to D already made enough tests after
 seeing validation results; if it is run later, it is reported only as a
 robustness check and chooses nothing.
+
+## 17 December 2026, post-hoc experiment: heating degrees in the final with-prices setups (before the run)
+
+**Post hoc, and why:** motivated by the seasonal pattern of the errors seen
+in the validation months: the models with prices under-forecast in cold
+weather (C3, January 2026) and over-forecast in summer 2026 at middle
+prices (10 to 60 EUR/MWh), in every family and in phase C as well
+(findings, 17 December 2026). Both fit a missing heat-demand signal: the
+models map price to load without knowing whether heat is needed. B2 dropped
+temperature only for the models without prices. This experiment is
+therefore chosen after seeing validation results, and is reported as such.
+
+**Input (option B):** the observed national weighted temperature known at
+the issue time, the mean of the 24 hours that end
+`temperature_delay_hours` before 12:00 UTC on D-1
+(`temperature_last_24h_mean_c`, read through `known_values`). It is truly
+available at the issue time, so it is a valid input and not a perfect
+forecast. It cannot see a cold spell that starts on D, so the result is a
+lower bound on what temperature can add; the C1 perfect-temperature
+experiments (realised temperature of D) are the upper bound. Option A, an
+archived day-ahead temperature forecast (Open-Meteo Previous Runs), stays
+for the supervisor meeting; before choosing it, check that the same
+archive covers the test period in the same form, because mixing sources
+between validation and test would be worse than B.
+
+**Form: heating degrees,** `heating_degrees_last_24h_c` = max(17 °C - T, 0)
+with T the 24-hour mean above, base `heating_degree_base_c: 17` in the
+config. For LightGBM the form matters little; LASSO is linear and cannot
+learn from plain temperature the kink near 17 °C, above which heat demand no
+longer falls. The base 17 °C is the indoor temperature of FMI's heating
+degree days (S17, Ilmatieteen laitos, "Heating degree days",
+https://en.ilmatieteenlaitos.fi/heating-degree-days). FMI's S17 also counts
+zero for days whose mean is at least +10 °C (1 January to 30 June) or
++12 °C (1 July to 31 December); that seasonal rule is not used here, so
+the feature is not FMI's heating degree day but uses its base: the input is
+a 24-hour mean ending at the issue time, not a calendar day, and the rule
+would add a jump at 10 or 12 °C and a dependence on the calendar half-year
+that the simple kink does not need.
+
+**Experiments:** the final with-prices setup of each family (D5) plus the
+group `heating_degrees`, nothing else changed:
+`lightgbm_with_prices_normalised_heating_degrees`,
+`mlp_with_prices_normalised_heating_degrees`,
+`lasso_with_prices_heating_degrees`.
+
+**Comparison pairs, fixed now:** each against the same setup without it,
+three Giacomini-White tests:
+
+- [`lightgbm_with_prices_normalised`, `lightgbm_with_prices_normalised_heating_degrees`]
+- [`mlp_with_prices_normalised`, `mlp_with_prices_normalised_heating_degrees`]
+- [`lasso_with_prices`, `lasso_with_prices_heating_degrees`]
+
+**Rule:** the same as D5, p < 0.05 on the pair. The result decides nothing
+by itself: whether heating degrees enter the frozen setup is decided with
+the supervisor. One feature set and one run on a committed tree; the
+monthly bias is reported as a description, not tested.

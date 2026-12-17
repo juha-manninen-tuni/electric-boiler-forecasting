@@ -35,6 +35,7 @@ FEATURES = {
     "cheapest_n": 40,
     "cheap_price_eur_mwh": 20,
     "temperature_delay_hours": 3,
+    "heating_degree_base_c": 17,
     "max_missing_quarters_d2": 4,
     "load_delay_minutes": 15,
     "max_last_known_lag_quarters": 4,
@@ -466,6 +467,15 @@ def test_temperature_is_the_mean_of_the_24_hours_published_by_the_issue_time():
     ] = np.nan
     features = features_of(table, "2025-01-15")
     assert (features["temperature_last_24h_mean_c"] == -5.0).all()
+
+
+def test_heating_degrees_are_17_minus_the_known_temperature_and_never_negative():
+    table = quarter_table("2025-01-01 00:00", "2025-01-20 00:00")
+    window = in_range(table, "2025-01-13 09:00", "2025-01-14 09:00")
+    table["national_weighted_temperature_c"] = np.where(window, -5.0, 100.0)
+    assert (features_of(table, "2025-01-15")["heating_degrees_last_24h_c"] == 22).all()
+    table["national_weighted_temperature_c"] = 20.0
+    assert (features_of(table, "2025-01-15")["heating_degrees_last_24h_c"] == 0).all()
 
 
 def test_hourly_temperature_is_published_the_delay_after_its_hour_ends():

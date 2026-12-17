@@ -70,6 +70,12 @@ mean_benchmarks:
 #   validation months (about 10 before them); at 10 the median count during
 #   the validation months would be 2 quarters a day, at 20 it is 20 (56
 #   before them), so the count varies in both periods.
+# - heating_degree_base_c: heating_degrees_last_24h_c is max(this - T, 0),
+#   T the observed 24-hour mean temperature known at the issue time. 17 °C is
+#   the base of FMI's heating degree days (S17); FMI's seasonal rule (zero
+#   above +10 °C in January-June, +12 °C in July-December) is not used.
+#   Added on 17 December 2026 for the post-hoc heating degree experiment
+#   (decision log), before any run with it.
 # - temperature_delay_hours: an hourly mean temperature from FMI is taken as
 #   public this long after its hour ends. FMI does not document the delay; 3
 #   hours is conservative and costs little in a 24-hour mean.
@@ -94,6 +100,7 @@ mean_benchmarks:
 #   masked quarter must not remove a forecast day from the comparison of
 #   every model. Added on 17 December 2026, with the load delay.
 features:
+  heating_degree_base_c: 17
   cheapest_n: 40
   cheap_price_eur_mwh: 20
   temperature_delay_hours: 3
@@ -214,6 +221,7 @@ feature_groups:
                     cheapest_n]
   recent_load: [load_d1_known_mean_mw, load_last_known_mw, energy_d2_mwh]
   temperature: [temperature_last_24h_mean_c]
+  heating_degrees: [heating_degrees_last_24h_c]
   storage_proxy: [cheap_quarters_d2]
   realised_temperature: [realised_temperature_d_mean_c]
   # Plan D4, two-stage model: the calendar alone, and the day-level price
@@ -374,6 +382,25 @@ experiments:
     model: mlp
     normalised: true
     feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
+  # Post hoc (decision log, 17 December 2026): the final with-prices setup of
+  # each family (D5) plus heating degrees, observed temperature known at the
+  # issue time; a lower bound on what temperature can add.
+  lightgbm_with_prices_normalised_heating_degrees:
+    model: lightgbm
+    lightgbm_settings: default
+    normalised: true
+    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy,
+                     heating_degrees]
+  mlp_with_prices_normalised_heating_degrees:
+    model: mlp
+    normalised: true
+    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy,
+                     heating_degrees]
+  lasso_with_prices_heating_degrees:
+    model: lasso
+    penalty: aic
+    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy,
+                     heating_degrees]
   # Plan D4, two-stage model (two_stage above): energy_feature_groups are the
   # day-level features of stage 1, feature_groups those of the shape stage.
   # Without prices, the shape stage is a calendar profile.
@@ -433,6 +460,11 @@ evaluation:
     # shares.
     - [lightgbm_without_prices, two_stage_without_prices]
     - [lightgbm_with_prices, two_stage_with_prices]
+    # Post hoc, fixed in the decision log before the run (17 December 2026):
+    # heating degrees in the final with-prices setup of each family (D5).
+    - [lightgbm_with_prices_normalised, lightgbm_with_prices_normalised_heating_degrees]
+    - [mlp_with_prices_normalised, mlp_with_prices_normalised_heating_degrees]
+    - [lasso_with_prices, lasso_with_prices_heating_degrees]
 
 # Weights of the FMI stations (fmisid) in the national weighted temperature.
 # Each station is weighted by the electricity use of electric boilers in its
