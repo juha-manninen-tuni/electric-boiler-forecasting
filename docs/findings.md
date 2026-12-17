@@ -426,3 +426,39 @@ its 14 phase D p-values (decision log, D5 final setup).
 **Thesis section:** Methods: model selection; Results: drift handling
 (RQ1); Discussion: limitations.
 **Open questions:** none.
+
+## 17 December 2026, D: every model with prices over-forecasts in summer at middle prices, and normalisation adds a level shift
+
+**Finding:** From May to September 2026 every model with prices
+over-forecast, phase C included. The bias was largest at middle prices: at
+10 to 30 EUR/MWh +57 to +70 MW, at 30 to 60 EUR/MWh +65 to +86 MW (actual
+mean load 377 and 253 MW), against +14 to +30 MW at 0 to 10 EUR/MWh. This
+mirrors the January under-forecast (C3): the models map price to load
+without knowing whether heat is needed, and in summer moderate prices did
+not mean high load. Capacity normalisation added a shift in every price band,
+for LightGBM +17 to +46 MW. Scaling by the fleet's capacity assumes the
+load grows with the fleet. That holds when capacity is the limit, but in
+summer the heat demand is the limit, while the proxy has risen from about
+650 to about 1 150 MW.
+
+| Price band (EUR/MWh) | Share of quarters | Actual load (MW) | LightGBM, phase C | LightGBM, normalised | MLP, phase C | MLP, normalised | LASSO |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| < 0 | 2 % | 472 | +20 | +66 | −11 | +24 | +41 |
+| 0 to 10 | 26 % | 469 | +14 | +61 | +26 | +59 | +30 |
+| 10 to 30 | 27 % | 377 | +70 | +87 | +70 | +69 | +57 |
+| 30 to 60 | 20 % | 253 | +65 | +89 | +76 | +85 | +86 |
+| > 60 | 25 % | 133 | +24 | +46 | +38 | +50 | +41 |
+
+Mean error (forecast − actual, MW) over May to September 2026, by the
+price of the quarter.
+
+**Evidence:** run `20261217T115627Z`, commit `c16be42`; computed from its
+`predictions.parquet` and the prices of
+`data/interim/quarter_hourly.parquet`. Exploration: before the thesis uses
+these numbers they must come from a saved table.
+**Strength:** measurement for the bias; the heat-demand mechanism is an
+interpretation, tested in part by the post-hoc heating degree experiment
+(decision log, 17 December 2026).
+**Thesis section:** Results: error analysis (RQ3); Discussion: capacity
+normalisation and heat demand.
+**Open questions:** whether heating degrees remove the summer bias.
