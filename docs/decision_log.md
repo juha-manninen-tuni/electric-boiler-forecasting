@@ -804,3 +804,30 @@ Their "kaukolämmön tuotantoon liittyvä sähkökapasiteetti" (5 200 MW in
 figure is an industry estimate quoted by Vantaan Energia on 28 October
 2025: about 1 000 MW at the turn of 2024/25, 1 500 MW then and 3 000 MW
 expected by the end of 2026. It is cited as an estimate, not as statistics.
+
+## 17 December 2026, D5: comparison pairs of phase D (before any phase D run)
+
+Fixed before any phase D experiment exists or any phase D result is seen.
+Each pair [A, B] is tested with the Giacomini-White test on daily MAE; a
+small p-value means B is more accurate than A. A pair goes into
+`evaluation.comparisons` of the config with its experiment, unchanged.
+
+Capacity normalisation (D2), per family `lightgbm`, `lasso`, `mlp`:
+
+- [`<family>_without_prices`, `<family>_without_prices_normalised`]
+- [`<family>_with_prices`, `<family>_with_prices_normalised`]
+
+Level-relative target (D3), per family:
+
+- [`<family>_without_prices`, `<family>_without_prices_level_relative`]
+- [`<family>_with_prices`, `<family>_with_prices_level_relative`]
+
+Two-stage model (D4), against phase C LightGBM, whose shape stage it shares:
+
+- [`lightgbm_without_prices`, `two_stage_without_prices`]
+- [`lightgbm_with_prices`, `two_stage_with_prices`]
+
+14 tests in all, so a single p-value near 0.05 is read with caution. The
+measured value of prices under each method comes from comparing the
+with/without pair's MAEs, as in C1; no further tests are added after the
+results are seen.
