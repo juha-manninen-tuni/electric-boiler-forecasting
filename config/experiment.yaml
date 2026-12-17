@@ -173,7 +173,11 @@ mlp:
 # has the core. The prices of market day D are published at 12:45 CET on D-1,
 # before the issue time, so the realised day-ahead prices are known when the
 # forecast is made. `minute` (0, 15, 30 or 45) places the quarter within its
-# hour; the load lags are built for the benchmark days above.
+# hour; the load lags are built for the benchmark days above. The group
+# ablation of plan B2 (runs 20261216T161639Z and, for recent load with the
+# load delay, 20261217T080256Z) kept recent load, relative prices and the
+# storage proxy and dropped temperature (decision log, 17 December 2026);
+# `temperature` stays defined but no experiment uses it.
 # `realised_temperature` is the realised mean temperature of market day D,
 # not known at the issue time: only an experiment with
 # perfect_temperature: true may use it.
@@ -191,35 +195,60 @@ feature_groups:
 # ..._without_prices) may use none of them; the run stops if one does.
 price_groups: [basic_prices, relative_prices, storage_proxy]
 
-# Named experiments. Each names its model family (lightgbm, lasso or mlp) and
-# its feature groups. This run repeats the recent-load ablation of plan B2
-# with the load publication delay (features.load_delay_minutes): recent load
-# added to the core without prices, judged with the B2 rule (decision log,
-# 16 and 17 December 2026). The other B2 groups read no recent load and are
-# not repeated.
+# Named experiments of plan C1. Each names its model family (lightgbm, lasso
+# or mlp) and its feature groups, the set fixed in B3: the pair without and
+# with prices per family; the sensitivity pair ols_without_prices and
+# ols_with_prices (the LASSO pair without a penalty); and per family the
+# perfect temperature diagnostic, the with-prices set plus the realised
+# temperature of market day D, outside the model choice.
 experiments:
   lightgbm_without_prices:
     model: lightgbm
     lightgbm_settings: default
-    feature_groups: [core]
-  lightgbm_without_prices_recent_load:
+    feature_groups: [core, recent_load]
+  lightgbm_with_prices:
     model: lightgbm
     lightgbm_settings: default
-    feature_groups: [core, recent_load]
+    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
   lasso_without_prices:
     model: lasso
     penalty: aic
-    feature_groups: [core]
-  lasso_without_prices_recent_load:
+    feature_groups: [core, recent_load]
+  lasso_with_prices:
     model: lasso
     penalty: aic
-    feature_groups: [core, recent_load]
+    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
   mlp_without_prices:
     model: mlp
-    feature_groups: [core]
-  mlp_without_prices_recent_load:
-    model: mlp
     feature_groups: [core, recent_load]
+  mlp_with_prices:
+    model: mlp
+    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
+  ols_without_prices:
+    model: lasso
+    penalty: none
+    feature_groups: [core, recent_load]
+  ols_with_prices:
+    model: lasso
+    penalty: none
+    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
+  lightgbm_with_prices_perfect_temperature:
+    model: lightgbm
+    lightgbm_settings: default
+    perfect_temperature: true
+    feature_groups: [core, basic_prices, recent_load, relative_prices,
+                     storage_proxy, realised_temperature]
+  lasso_with_prices_perfect_temperature:
+    model: lasso
+    penalty: aic
+    perfect_temperature: true
+    feature_groups: [core, basic_prices, recent_load, relative_prices,
+                     storage_proxy, realised_temperature]
+  mlp_with_prices_perfect_temperature:
+    model: mlp
+    perfect_temperature: true
+    feature_groups: [core, basic_prices, recent_load, relative_prices,
+                     storage_proxy, realised_temperature]
 
 # Scoring and features. The load of a quarter-hour is the mean over the minutes
 # of the quarter, where values that share a start minute (a second copy of the
@@ -242,9 +271,13 @@ evaluation:
   # before the results are seen. The pairs of the other model families are
   # added with the models.
   comparisons:
-    - [lightgbm_without_prices, lightgbm_without_prices_recent_load]
-    - [lasso_without_prices, lasso_without_prices_recent_load]
-    - [mlp_without_prices, mlp_without_prices_recent_load]
+    - [price_rank_benchmark, lightgbm_with_prices]
+    - [lightgbm_without_prices, lightgbm_with_prices]
+    - [lasso_without_prices, lasso_with_prices]
+    - [mlp_without_prices, mlp_with_prices]
+    # Plan C1 sensitivity: does the LASSO penalty beat plain least squares?
+    - [ols_without_prices, lasso_without_prices]
+    - [ols_with_prices, lasso_with_prices]
 
 # Weights of the FMI stations (fmisid) in the national weighted temperature.
 # Each station is weighted by the electricity use of electric boilers in its

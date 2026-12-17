@@ -8,14 +8,16 @@ clean run `20261216T110310Z`.
 
 ## Rules for every task
 
-- Claude Code edits the working tree only. Juha commits and tags.
+- Claude Code commits its finished work after the tests and ruff pass
+  (`CLAUDE.md`); Juha reviews the commits, pushes and tags.
 - Methodological values go in `config/experiment.yaml`, not in code.
 - Every new input goes through `known_values`, has a docstring stating when it
   is published, and is added to the availability test in
   `tests/test_features.py`.
-- Do one task per session. Run `uv run python -m pytest` and ruff, and let
-  Juha commit before the next task. Any run that feeds the thesis is made on
-  a clean working tree.
+- Do one task per session. Run `uv run python -m pytest` and ruff, and
+  commit before the next task. Any run that feeds the thesis is made on a
+  clean working tree, and the working tree is not changed while it runs (the
+  run reads the config at its start).
 - Log every change in `docs/decision_log.md`. Fix each decision rule before
   the results are seen.
 - Write what a clean run shows in `docs/findings.md`, in its entry format.
@@ -336,10 +338,10 @@ phase D.
 Record the chosen set in the config and the decision log. It does not change
 in phases C and D.
 
-Temperature, relative prices and the storage proxy are decided on run
-`20261216T161639Z` (temperature dropped, the other two kept). Recent load is
-decided on the repeated ablation with the load delay (decision log,
-17 December 2026).
+Done (17 December 2026): recent load, relative prices and the storage proxy
+kept, temperature dropped (runs `20261216T161639Z` and, for recent load with
+the load delay, `20261217T080256Z`). Without prices: core and recent load; with prices:
+core, basic prices, recent load, relative prices and storage proxy.
 
 ---
 

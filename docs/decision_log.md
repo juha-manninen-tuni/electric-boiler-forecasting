@@ -591,5 +591,71 @@ the thesis): an earlier quarter was used on 1 of 727 market days, and 5
 have no load in the last hour (missing, none in the validation months);
 the comparison covers 426 days and 40 854 quarters again, as in
 `20261216T161639Z`. Recent load lowers the MAE for all three families
-(231.4 → 200.3, 214.6 → 191.0 and 267.5 → 243.1 MW). The decision is taken
-on the clean run.
+(231.4 → 200.3, 214.6 → 191.0 and 267.5 → 243.1 MW).
+
+Clean run `20261217T080256Z` (commit `991f07d`): predictions identical to the
+preview `20261217T072635Z`; 426 days and 40 854 quarters compared. Recent
+load lowers the MAE for all three families, so the B2 rule keeps it:
+
+| Family | Core | Core and recent load | Mean error | Giacomini–White p |
+| --- | --- | --- | --- | --- |
+| LightGBM | 231.4 | 200.3 | −64.4 → −32.1 | 2·10⁻⁷ |
+| LASSO | 214.6 | 191.0 | −47.9 → −30.4 | 2·10⁻⁹ |
+| MLP | 267.5 | 243.1 | −50.9 → −24.2 | 0.008 |
+
+(MAE and mean error in MW, `figures/20261217T080256Z/monthly_errors.csv` row
+`all` and `model_tests.csv`.) An earlier clean run of the same commit,
+`20261217T074713Z`, has the same predictions but is not used: the config
+file was changed while it ran, and the run copied the file when it saved,
+so its `config.yaml` is not the config it ran with. The run script now
+saves the config text it read at the start.
+
+---
+
+## 17 December 2026, B3: the feature set is fixed; C1 experiments
+
+**Decision:** the B2 rule keeps recent load, relative prices and the
+storage proxy and drops temperature. Temperature, relative prices and the
+storage proxy are decided on the clean run `20261216T161639Z` (commit
+`dfabde2`, `figures/20261216T161639Z/monthly_errors.csv`, row `all`).
+Recent load is decided on the clean run `20261217T080256Z` (commit `991f07d`), which
+repeats its ablation with the load publication delay and the last-known
+fallback (entry above). The MAE (MW) of the group added to its reference:
+
+| Group | LightGBM | LASSO | MLP | Lower for | Decision |
+| --- | --- | --- | --- | --- | --- |
+| Recent load (to core; run `20261217T080256Z`) | 231.4 → 200.3 | 214.6 → 191.0 | 267.5 → 243.1 | 3 of 3 | keep |
+| Temperature (to core) | 231.4 → 222.5 | 214.6 → 215.6 | 267.5 → 273.7 | 1 of 3 | drop |
+| Relative prices (to core and basic prices) | 165.2 → 162.5 | 178.0 → 175.7 | 187.7 → 186.6 | 3 of 3 | keep |
+| Storage proxy (to core and basic prices) | 165.2 → 159.0 | 178.0 → 168.0 | 187.7 → 188.1 | 2 of 3 | keep |
+
+Both clean runs are identical to their previews, and each scores every
+model on the same 40 854 quarters (426 market days). The relative-prices
+group is kept by the rule, but its gain of 1–3 MW is of the size of the
+run-to-run changes seen with the load delay (findings, limitations).
+
+**The set, fixed for phases C and D** (combined without further testing, as
+the rule says):
+
+- without prices: core and recent load (9 inputs);
+- with prices: core, basic prices, recent load, relative prices and storage
+  proxy (16 inputs).
+
+**Change:** the six main experiments use this set, and the 12 ablation
+experiments are removed from the config. The `temperature` group stays
+defined but unused. A group `realised_temperature`
+(`realised_temperature_d_mean_c`) is added for the perfect temperature
+experiments of C1. Also for C1, before any C1 result is seen:
+
+- the sensitivity pair `ols_without_prices` and `ols_with_prices` (the LASSO
+  pair with `penalty: none`), with two Giacomini–White comparisons, OLS
+  against LASSO without and with prices, to test whether the penalty helps;
+- `<family>_with_prices_perfect_temperature` for the three families: the
+  with-prices set plus the realised mean temperature of market day D, with
+  `perfect_temperature: true`. No significance test: it is a diagnostic
+  outside the model choice.
+
+**Why:** plan B2 and B3. The rule was fixed before the ablation ran. The
+temperature result is reported as a finding (findings, 17 December 2026);
+whether a forecast of D's temperature would help is left to the perfect
+temperature diagnostic.

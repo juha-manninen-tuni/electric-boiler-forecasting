@@ -11,3 +11,5 @@ the thesis.
 | `20261216T130203Z/model_tests.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261216T130203Z` (Giacomini–White tests against the price-rank benchmark, commit `038dec0`) |
 | `20261216T161639Z/monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261216T161639Z` (group ablation of plan B2: the phase A experiments and four ablation experiments per family, commit `dfabde2`) |
 | `20261216T161639Z/model_tests.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261216T161639Z` (Giacomini–White tests of the phase A pairs, commit `dfabde2`) |
+| `20261217T080256Z/monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261217T080256Z` (recent-load ablation of plan B2 with the load publication delay, commit `991f07d`) |
+| `20261217T080256Z/model_tests.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261217T080256Z` (Giacomini–White tests of core against core and recent load, commit `991f07d`) |

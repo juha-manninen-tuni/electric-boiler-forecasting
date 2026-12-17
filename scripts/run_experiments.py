@@ -20,7 +20,6 @@ Usage: uv run python scripts/run_experiments.py
 """
 
 import json
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -71,7 +70,10 @@ def git_state() -> dict:
 if __name__ == "__main__":
     run_id = pd.Timestamp.now("UTC").strftime("%Y%m%dT%H%M%SZ")
     config_path = ROOT / "config" / "experiment.yaml"
-    config = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+    # The config as read now: the run saves this text, so a later change to the
+    # file cannot alter the run's record.
+    config_text = config_path.read_text(encoding="utf-8")
+    config = yaml.safe_load(config_text)
     forecast = config["forecast"]
     # Read the run record first, so that a failure here leaves no run behind.
     manifests = ROOT / "data" / "interim" / "quarter_hourly_manifests.json"
@@ -200,6 +202,6 @@ if __name__ == "__main__":
     run_dir = ROOT / "results" / run_id
     run_dir.mkdir(parents=True)
     predictions.to_parquet(run_dir / "predictions.parquet", index=False)
-    shutil.copy(config_path, run_dir / "config.yaml")
+    (run_dir / "config.yaml").write_text(config_text, encoding="utf-8")
     (run_dir / "run.json").write_text(json.dumps(run, indent=2))
     print(f"saved {len(predictions)} predictions to {run_dir}")
