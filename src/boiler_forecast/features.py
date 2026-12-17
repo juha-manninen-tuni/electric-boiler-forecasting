@@ -187,9 +187,9 @@ def load_level(
     the market days from D-`first_day_before` to D-`last_day_before`, where D
     is the quarter's market day.
 
-    Used as a flat benchmark forecast (mean_benchmarks in the config). A later
-    model version divides the target and the lags by this level, because the
-    capacity of the boiler fleet is not published and the level grows. The
+    Used as a flat benchmark forecast (mean_benchmarks in the config) and as
+    the level of the level-relative experiments (to_level_relative), because
+    the capacity of the boiler fleet is not published and the level grows. The
     mean is over the quarters that have a load; prints how many levels had
     quarters without one.
     Missing only if no quarter of the window has a load. `quarters` has columns
@@ -402,6 +402,42 @@ def model_features(
         int
     )
     return pd.concat([features, recent_values(table, quarters, settings)], axis=1)
+
+
+# The load features in MW of model_features, which the level-relative
+# experiments (plan D3) express relative to the recent level; energy_d2_mwh
+# is handled apart because it is in MWh.
+LOAD_MW_FEATURES = [
+    "load_d2_mw",
+    "load_d7_mw",
+    "load_d1_known_mean_mw",
+    "load_last_known_mw",
+]
+
+
+def to_level_relative(frame: pd.DataFrame, level: np.ndarray) -> pd.DataFrame:
+    """A copy of `frame` (quarters with their model_features and `actual_mw`)
+    with the target and every load feature relative to the recent `level`
+    (MW, one value per row, from load_level), in the difference form of plan
+    D3: `actual_mw` and the LOAD_MW_FEATURES minus the level, and
+    `energy_d2_mwh` minus the energy the level gives over market day D-2
+    (level × 0.25 h × the quarters of D-2). A larger fleet then moves the
+    level, not the relationships the model learns. from_level_relative is the
+    inverse for the forecast.
+    """
+    relative = frame.copy()
+    relative["actual_mw"] = frame["actual_mw"] - level
+    for column in LOAD_MW_FEATURES:
+        relative[column] = frame[column] - level
+    hours_d2 = 0.25 * market_day_quarters(frame["market_day"] - pd.Timedelta(days=2))
+    relative["energy_d2_mwh"] = frame["energy_d2_mwh"] - level * hours_d2
+    return relative
+
+
+def from_level_relative(forecast: np.ndarray, level: np.ndarray) -> np.ndarray:
+    """The load forecast (MW) from a forecast relative to `level`: the
+    inverse of to_level_relative."""
+    return forecast + level
 
 
 # The realised temperature of market day D, as a perfect temperature forecast.

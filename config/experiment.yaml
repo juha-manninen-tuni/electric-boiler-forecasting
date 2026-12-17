@@ -101,6 +101,19 @@ features:
   load_delay_minutes: 15
   max_last_known_lag_quarters: 4
 
+# Plan D3, level-relative target: an experiment with level_relative: true
+# learns the load relative to the recent level, the mean load over market
+# days D-8 to D-2 (the window of mean_last_7_complete_days, the 7 latest
+# complete days), so that a larger fleet moves the level, not the
+# relationships the model learns. Difference form: the target and every load
+# feature minus the level, the forecast plus the level
+# (features.to_level_relative). Only the plan's default difference form is
+# implemented, because no experiment uses the ratio form. Fixed before any
+# run with it.
+level_relative:
+  first_day_before: 8
+  last_day_before: 2
+
 # Benchmark: the price rank of each quarter within market day D decides its
 # share of the recent load level (the mean load over market days D-8 to D-2).
 # The shares are the mean ratio of load to the day's mean load in each price
@@ -267,6 +280,37 @@ experiments:
     model: mlp
     frozen: true
     feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
+  # Plan D3, level-relative target (level_relative above): the C1 pair of
+  # each family, with the target and the load features relative to the
+  # recent level.
+  lightgbm_without_prices_level_relative:
+    model: lightgbm
+    lightgbm_settings: default
+    level_relative: true
+    feature_groups: [core, recent_load]
+  lightgbm_with_prices_level_relative:
+    model: lightgbm
+    lightgbm_settings: default
+    level_relative: true
+    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
+  lasso_without_prices_level_relative:
+    model: lasso
+    penalty: aic
+    level_relative: true
+    feature_groups: [core, recent_load]
+  lasso_with_prices_level_relative:
+    model: lasso
+    penalty: aic
+    level_relative: true
+    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
+  mlp_without_prices_level_relative:
+    model: mlp
+    level_relative: true
+    feature_groups: [core, recent_load]
+  mlp_with_prices_level_relative:
+    model: mlp
+    level_relative: true
+    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
 
 # Scoring and features. The load of a quarter-hour is the mean over the minutes
 # of the quarter, where values that share a start minute (a second copy of the
@@ -296,6 +340,14 @@ evaluation:
     # Plan C1 sensitivity: does the LASSO penalty beat plain least squares?
     - [ols_without_prices, lasso_without_prices]
     - [ols_with_prices, lasso_with_prices]
+    # Plan D5, fixed in the decision log before any phase D run (17 December
+    # 2026): the level-relative target (D3) against the phase C experiment.
+    - [lightgbm_without_prices, lightgbm_without_prices_level_relative]
+    - [lightgbm_with_prices, lightgbm_with_prices_level_relative]
+    - [lasso_without_prices, lasso_without_prices_level_relative]
+    - [lasso_with_prices, lasso_with_prices_level_relative]
+    - [mlp_without_prices, mlp_without_prices_level_relative]
+    - [mlp_with_prices, mlp_with_prices_level_relative]
 
 # Weights of the FMI stations (fmisid) in the national weighted temperature.
 # Each station is weighted by the electricity use of electric boilers in its

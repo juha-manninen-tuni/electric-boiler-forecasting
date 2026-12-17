@@ -831,3 +831,29 @@ Two-stage model (D4), against phase C LightGBM, whose shape stage it shares:
 measured value of prices under each method comes from comparing the
 with/without pair's MAEs, as in C1; no further tests are added after the
 results are seen.
+
+## 17 December 2026, D3: level-relative target (set up before any run with it)
+
+**Setup:** six experiments `<family>_{without,with}_prices_level_relative`,
+the C1 pair of each family with `level_relative: true`. The level is the
+mean load over market days D-8 to D-2 (`level_relative` in the config, the
+window of the mean benchmark), read through `known_values`, so it respects
+the load delay. Difference form, the plan's default: the target and every
+load feature minus the level, `energy_d2_mwh` minus the level times
+0.25 h times the quarters of D-2, and the forecast plus the level
+(`features.to_level_relative`, `from_level_relative`).
+
+**Ratio form not implemented:** no experiment uses it, and choosing it
+after seeing the difference results would be a choice made on the
+validation months.
+
+**Check on the real data, no model trained:** only 4 December 2024, the
+first development day, has no level (a training day only; its quarters are
+left out of the level-relative training and the count printed). No
+validation quarter lacks a level, so the comparison loses no quarters. The
+transform adds no missing values. The level ranges from 108 to 871 MW
+(median 332).
+
+**Comparison pairs:** the six D3 pairs of the D5 entry, now in the config.
+The run waits for the other phase D methods, so that phase D is one clean
+run.

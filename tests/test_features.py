@@ -5,10 +5,12 @@ import pandas as pd
 import pytest
 
 from boiler_forecast.features import (
+    LOAD_MW_FEATURES,
     REALISED_TEMPERATURE,
     experiment_columns,
     experiment_inputs,
     forecast_quarters,
+    from_level_relative,
     known_values,
     lagged_consumption,
     load_level,
@@ -18,6 +20,7 @@ from boiler_forecast.features import (
     price_rank,
     published_at,
     same_clock_time_before,
+    to_level_relative,
 )
 
 ISSUE_DAYS_BEFORE, ISSUE_HOUR_UTC = 1, 12
@@ -252,6 +255,52 @@ def test_load_level_is_the_mean_of_the_quarters_with_load():
     level = load_level(table, quarters, *LEVEL_DAYS, FEATURES)
     # Six days with load, one of them at 40 MW.
     assert np.allclose(level, (5 * 10 + 40) / 6)
+
+
+def level_relative_setup(
+    table: pd.DataFrame, days: list[str]
+) -> tuple[pd.DataFrame, np.ndarray]:
+    """The quarters of `days` with their model_features and actual load, and
+    their recent level over market days D-8 to D-2."""
+    quarters = forecast_quarters([pd.Timestamp(day) for day in days], 1, 12)
+    features = model_features(table, quarters, BENCHMARK_DAYS, FEATURES)
+    load = table.set_index("timestamp")["consumption_mw"]
+    frame = pd.concat([quarters, features], axis=1).assign(
+        actual_mw=load.reindex(quarters["timestamp"]).to_numpy()
+    )
+    return frame, load_level(table, quarters, *LEVEL_DAYS, FEATURES)
+
+
+def test_level_relative_target_keeps_the_daily_pattern_when_the_level_doubles():
+    # The load of each quarter is its position in the market day (0 to 95)
+    # plus a base that doubles from 100 to 200 MW on 15 January 2025. The
+    # windows of 12 January (4 to 10 January) and of 2 February (25 to 31
+    # January) lie wholly before and after the change.
+    table = quarter_table("2025-01-01 00:00", "2025-02-05 00:00")
+    day = market_day(table["timestamp"])
+    base = np.where(day < pd.Timestamp("2025-01-15"), 100.0, 200.0)
+    table["consumption_mw"] = table.groupby(day).cumcount() + base
+    frame, level = level_relative_setup(table, ["2025-01-12", "2025-02-02"])
+    relative = to_level_relative(frame, level)
+    before = relative[frame["market_day"] == pd.Timestamp("2025-01-12")]
+    after = relative[frame["market_day"] == pd.Timestamp("2025-02-02")]
+    assert np.array_equal(before["actual_mw"], np.arange(96) - 47.5)
+    for column in ["actual_mw", "load_d2_mw", "load_d7_mw"]:
+        assert np.array_equal(before[column], after[column]), column
+    restored = from_level_relative(relative["actual_mw"].to_numpy(), level)
+    assert np.array_equal(restored, frame["actual_mw"])
+
+
+def test_level_relative_energy_d2_uses_the_quarters_of_d2():
+    # A constant load of 10 MW: on 28 October 2025, D-2 (26 October) has 100
+    # quarters, so energy_d2 is 25 h × 10 MW and every relative input is 0.
+    table = quarter_table("2025-10-15 00:00", "2025-10-30 00:00")
+    table["consumption_mw"] = 10.0
+    frame, level = level_relative_setup(table, ["2025-10-28"])
+    assert np.array_equal(frame["energy_d2_mwh"], np.full(len(frame), 250.0))
+    relative = to_level_relative(frame, level)
+    for column in ["actual_mw", *LOAD_MW_FEATURES, "energy_d2_mwh"]:
+        assert (relative[column] == 0).all(), column
 
 
 def test_load_level_window_ending_at_the_day_before_is_refused():

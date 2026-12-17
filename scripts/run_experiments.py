@@ -8,7 +8,8 @@ recent days or from the price rank of each quarter (trained on the same
 quarters as the models), and each named experiment of the config trains its
 model family (LightGBM with the tree settings it names, a linear model with
 the penalty it names, or the MLP) on the quarters complete at the month's first issue
-time. Saves:
+time; a level-relative experiment (plan D3) trains on the load relative to the
+recent level and adds the level back to its forecast. Saves:
 
 - predictions.parquet: one row per model and forecast quarter, with the actual
   load and the number of minutes it is the mean of,
@@ -31,9 +32,11 @@ from boiler_forecast.features import (
     experiment_columns,
     experiment_inputs,
     forecast_quarters,
+    from_level_relative,
     lagged_consumption,
     load_level,
     model_features,
+    to_level_relative,
 )
 from boiler_forecast.models import (
     lasso_forecast,
@@ -121,6 +124,22 @@ if __name__ == "__main__":
         model: experiment_inputs(data, table, quarters, experiment, columns[model])
         for model, experiment in config["experiments"].items()
     }
+    # Experiments with level_relative: true (plan D3) learn the load relative
+    # to the recent level of each market day and add the level back to the
+    # forecast. Their training quarters without a level (the first days of
+    # the development period, whose window has no load) are left out.
+    window = config["level_relative"]
+    recent_level = load_level(
+        table,
+        quarters,
+        window["first_day_before"],
+        window["last_day_before"],
+        config["features"],
+    )
+    has_level = pd.Series(recent_level, index=quarters.index).notna()
+    for model, experiment in config["experiments"].items():
+        if experiment.get("level_relative") is True:
+            inputs[model] = to_level_relative(inputs[model], recent_level)
 
     # Experiments with frozen: true (plan C2) are trained in every fold on the
     # training quarters of the first fold, the market days complete before the
@@ -178,6 +197,13 @@ if __name__ == "__main__":
         )
         for model, experiment in config["experiments"].items():
             train = is_frozen_train if experiment.get("frozen") is True else is_train
+            level_relative = experiment.get("level_relative") is True
+            if level_relative:
+                print(
+                    f"{model}: {(train & ~has_level).sum()} training quarters "
+                    f"without a recent level left out"
+                )
+                train = train & has_level
             if experiment["model"] == "lightgbm":
                 settings = config["lightgbm_settings"][experiment["lightgbm_settings"]]
                 forecast_mw = lightgbm_forecast(
@@ -203,6 +229,10 @@ if __name__ == "__main__":
                 )
             else:
                 raise ValueError(f"unknown model {experiment['model']} of {model}")
+            if level_relative:
+                forecast_mw = from_level_relative(
+                    forecast_mw, recent_level[is_forecast.to_numpy()]
+                )
             predictions.append(
                 fold_quarters.assign(model=model, forecast_mw=forecast_mw)
             )
