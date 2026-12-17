@@ -348,3 +348,64 @@ project list (decision log, D1).
 **Thesis section:** Data: boiler fleet and coverage; Discussion: capacity
 normalisation.
 **Open questions:** which boilers dataset 371 covers (Fingrid, D1).
+
+## 17 December 2026, D2: normalising by the running maximum helps LightGBM and the MLP with prices in winter, and over-forecasts in summer
+
+**Finding:** Dividing the load by the running maximum of the daily 99th
+percentile lowered the MAE of LightGBM with prices from 145.5 to 138.5 MW
+(p = 0.008) and of the MLP with prices from 168.9 to 156.1 MW
+(p = 0.003), and removed their overall bias (−35 to −2 MW, −30 to 0 MW).
+It did not help LASSO (151.8 to 153.3 MW) or any model without prices.
+The gain is in the winter months (December 2025 −53 and −97 MW, November
+2026 −20 and −43 MW), while from May to September 2026 the MAE rose by up
+to 21 MW and the bias swung to +55 to +111 MW. The proxy stays at the
+winter peak (about 1 150 MW from March 2026), while the summer load is
+limited by the heat demand, not by the fleet, so scaling by it
+over-forecasts in summer. January 2026 is still under-forecast (bias
+−142 MW), consistent with the proxy lagging until a cold, cheap spell
+lets the fleet run at full power.
+**Evidence:** run `20261217T115627Z`, commit `c16be42`;
+`figures/20261217T115627Z/model_tests.csv` and `monthly_errors.csv`.
+**Strength:** measurement for the MAE and bias, test for the two pairs
+with prices; the summer mechanism is an interpretation. With 14 tests in
+phase D, a single p-value near 0.05 is read with caution.
+**Thesis section:** Results: drift handling (RQ1); Discussion: fleet
+growth and capacity normalisation.
+**Open questions:** whether a proxy that follows the heating season would
+avoid the summer over-forecast; not tested, because the proxy was chosen
+before the run.
+
+## 17 December 2026, D3: the level-relative target removes the bias but hardly changes the MAE
+
+**Finding:** Taking the target and the load features relative to the mean
+load of market days D-8 to D-2 brought the overall bias of every family
+to between −6 and +14 MW (from −24 to −32 MW), but changed the MAE by
+only −3.7 to +5.8 MW. Only LASSO without prices improved with some
+support (190.9 to 187.2 MW, p = 0.017; with prices 151.8 to 150.8 MW,
+p = 0.098). It raised the number of negative forecasts, for LightGBM with
+prices from 66 to 1 074 quarters.
+**Evidence:** run `20261217T115627Z`, commit `c16be42`;
+`figures/20261217T115627Z/model_tests.csv` and `monthly_errors.csv`.
+**Strength:** measurement; the p-values near 0.05 are read with caution
+(14 tests).
+**Thesis section:** Results: drift handling (RQ1).
+**Open questions:** none.
+
+## 17 December 2026, D4: the two-stage model beats LightGBM without prices but not with prices
+
+**Finding:** Forecasting each market day's mean load (LASSO) and each
+quarter's share of it (LightGBM) gave a MAE of 192.8 MW without prices,
+against 200.3 MW for LightGBM (p = 0.027), and 154.6 MW with prices,
+against 145.5 MW (p = 1.0). With prices its daily energy error (mean
+3 174 MWh) and shape error (80.3 MW) are both larger than LightGBM's
+(2 971 MWh, 74.5 MW), so neither stage gains from the split. The value of
+prices stays large in every phase D method: the MAE with prices is 36 to
+85 MW lower than without (39 to 74 MW in phase C), largest for the
+normalised MLP (240.6 to 156.1 MW) and LightGBM (201.5 to 138.5 MW).
+**Evidence:** run `20261217T115627Z`, commit `c16be42`;
+`figures/20261217T115627Z/model_tests.csv` and `monthly_errors.csv`.
+**Strength:** measurement for the MAE and the error split; test for the
+two-stage pairs, read with caution (14 tests).
+**Thesis section:** Results: drift handling and value of price
+information (RQ1); Results: error analysis (RQ3).
+**Open questions:** none.

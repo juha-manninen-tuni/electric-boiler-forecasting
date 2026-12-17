@@ -949,3 +949,31 @@ the D5 entry. Check on the real data, no model trained: the proxy read
 through `known_values` matches the notebook's monthly means, only
 4 December 2024 (a training day only) has none, no validation quarter lacks
 one, and its minimum is 239 MW.
+
+## 17 December 2026, phase D run
+
+**Run:** `20261217T115627Z` (commit `c16be42`, no uncommitted changes; the
+saved config equals the committed one). All 28 experiments and the
+benchmarks, scored on the same 40 854 quarters (426 market days) as
+phase C. The 18 phase C models and benchmarks are identical to run
+`20261217T091758Z` (largest difference 0.0 MW, the same missing values).
+The level-relative and normalised experiments left out only the 96
+quarters of 4 December 2024, in the first folds. Tables:
+`figures/20261217T115627Z/monthly_errors.csv` and `model_tests.csv`.
+
+**D5 tests** (mean daily MAE, phase C → phase D, p-value of the
+Giacomini-White test; 14 tests, so a single p-value near 0.05 is read with
+caution):
+
+| Pair | Without prices | With prices |
+| --- | --- | --- |
+| LightGBM normalised | 200.3 → 201.5, p = 1.0 | 145.5 → 138.5, p = 0.008 |
+| LASSO normalised | 190.9 → 194.4, p = 1.0 | 151.8 → 153.3, p = 1.0 |
+| MLP normalised | 243.1 → 240.6, p = 0.92 | 168.9 → 156.1, p = 0.003 |
+| LightGBM level-relative | 200.3 → 201.4, p = 1.0 | 145.5 → 147.2, p = 1.0 |
+| LASSO level-relative | 190.9 → 187.2, p = 0.017 | 151.8 → 150.8, p = 0.098 |
+| MLP level-relative | 243.1 → 248.8, p = 1.0 | 168.9 → 171.6, p = 1.0 |
+| Two-stage vs LightGBM | 200.3 → 192.8, p = 0.027 | 145.5 → 154.6, p = 1.0 |
+
+No phase D choice is made here: which setups are frozen for the test
+period is decided in E1/E2.
