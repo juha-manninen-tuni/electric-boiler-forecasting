@@ -713,3 +713,17 @@ date is guessed.
 **Check:** in October 2025 the frozen and the refitted models train on the
 same days, so their forecasts must be identical; any difference would mean
 the frozen choice is wrong.
+
+---
+
+## 17 December 2026, C2: plot in the project style
+
+**Change:** `frozen_vs_refitted` uses `boiler_forecast.plotting.apply_style()`
+and Paul Tol's high-contrast colours (blue, red, yellow; one per family,
+solid refitted, dashed frozen), is 15 cm wide and is saved as SVG
+(`frozen_vs_refitted.svg`, was PNG). `plotting.WIDTH_INCHES` states the
+width as exactly 15 cm (the earlier 5.9 inches, also 15 cm, was commented
+as 16 cm).
+
+**Why:** Juha's request, so that the figures can go into the thesis as they
+are; the style module already existed for the notebooks.

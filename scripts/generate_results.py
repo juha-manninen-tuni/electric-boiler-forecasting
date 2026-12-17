@@ -16,9 +16,10 @@ quarters, the number of days and the p-value of the Giacomini-White test (a
 small p-value means B is more accurate than A). Runs made before the
 comparisons were added to the config (plan A4) get no model tests.
 
-figures/<run_id>/frozen_vs_refitted.png: for runs with experiments that set
+figures/<run_id>/frozen_vs_refitted.svg: for runs with experiments that set
 `frozen: true` (plan C2), the monthly MAE and mean error of each frozen
-experiment `<name>_frozen` and its refitted experiment `<name>`.
+experiment `<name>_frozen` and its refitted experiment `<name>`, in the
+project's plot style (boiler_forecast.plotting), 15 cm wide.
 
 Hourly runs, made before the forecasts moved to quarter-hours on 16 December
 2026, cannot be reported.
@@ -34,7 +35,7 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 import pandas as pd
 import yaml
 
@@ -44,6 +45,7 @@ from boiler_forecast.evaluation import (
     giacomini_white,
     monthly_errors,
 )
+from boiler_forecast.plotting import BLUE, RED, WIDTH_INCHES, YELLOW, apply_style
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -51,10 +53,11 @@ ROOT = Path(__file__).resolve().parents[1]
 def plot_frozen_vs_refitted(errors: pd.DataFrame, frozen: list[str], path: Path):
     """Plot the monthly MAE and mean error (MW) of each frozen experiment, dashed,
     and of its refitted experiment, the same name without `_frozen`, solid, in
-    the same colour. `errors` is the table of monthly_errors."""
-    figure, axes = plt.subplots(2, 1, figsize=(10, 7), sharex=True)
-    for number, name in enumerate(frozen):
-        colour = f"C{number}"
+    the same colour (Paul Tol's blue, red and yellow, which also differ in
+    greyscale). `errors` is the table of monthly_errors."""
+    apply_style()
+    figure, axes = plt.subplots(2, 1, figsize=(WIDTH_INCHES, 12 / 2.54), sharex=True)
+    for colour, name in zip([BLUE, RED, YELLOW], frozen, strict=True):
         refitted = name.removesuffix("_frozen")
         for model, style in ((refitted, "-"), (name, "--")):
             monthly = errors.loc[model].drop(index="all")
@@ -66,10 +69,10 @@ def plot_frozen_vs_refitted(errors: pd.DataFrame, frozen: list[str], path: Path)
     axes[1].set_ylabel("Mean error (MW)")
     axes[1].axhline(0, color="grey", linewidth=0.8)
     axes[1].tick_params(axis="x", rotation=45)
-    axes[0].legend(fontsize=8)
+    figure.legend(loc="lower center", ncols=3, fontsize=8, frameon=False)
     axes[0].set_title("Frozen (trained once before October 2025) and refitted models")
-    figure.tight_layout()
-    figure.savefig(path, dpi=150)
+    figure.tight_layout(rect=(0, 0.1, 1, 1))
+    figure.savefig(path)
     plt.close(figure)
     print(f"saved {path}")
 
@@ -105,7 +108,7 @@ if __name__ == "__main__":
         print(errors.round(3).to_string())
     frozen = [m for m, e in config["experiments"].items() if e.get("frozen") is True]
     if frozen:
-        plot_frozen_vs_refitted(errors, frozen, figures_dir / "frozen_vs_refitted.png")
+        plot_frozen_vs_refitted(errors, frozen, figures_dir / "frozen_vs_refitted.svg")
 
     if "comparisons" not in evaluation:
         print("this run's config has no comparisons, so no model tests")
