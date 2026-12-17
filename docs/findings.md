@@ -38,6 +38,14 @@ Collect them here as they come up, so that the Discussion chapter does not
 depend on memory.
 
 - Heat capacity is used as a proxy for electrical capacity (D1).
+- A capacity step takes effect on the day a public source confirms the
+  boiler is operating, never before the source was published. Where the
+  source gives only a season or a year, or was published late, the step
+  lags the real start by up to months (D1).
+- The capacity of the boiler fleet before the listed projects is an
+  industry estimate by Energiateollisuus (about 1 000 MW at the turn of
+  2024/25), not statistics, and the split of Fortum's 200 MW between
+  Hepokorpi and Kolabacken (100 + 100 MW) is assumed (D1).
 - Coverage of Fingrid dataset 371 is not documented. Fingrid was asked on
   <date> (D1).
 - Fingrid does not document the publication delay of dataset 371, and later

@@ -775,3 +775,32 @@ in the models without prices, by the rule fixed before the run; adding it
 now would be a choice made after seeing the results. It is raised with the
 supervisor instead, together with the January 2026 finding. Phase D starts
 from the B3 feature set.
+
+## 17 December 2026, D1: capacity step table and its step-date rule
+
+**File:** `docs/boiler_capacity_steps.csv`, in `docs/` as the plan says
+(D1), because it is collected by hand. Juha listed 31 projects with
+commissioning year 2025–2027 from public sources; Claude added the start
+window, a quote, the source URL and the source's publication date for each,
+and one row for the existing fleet. Exact days are almost never public: the
+windows are a month, a quarter, a season or a year, or only "operating by"
+the date of an announcement.
+
+**Step date:** `Operation by`, but never earlier than the source's
+publication date. A forecast issued on D−1 can only use capacity
+information that was public then; otherwise the capacity feature leaks
+future knowledge, the same issue as the load delay. Where a source has no
+publication date, the date is its first capture in the Internet Archive or,
+failing that, the day it was accessed (17 December 2026: Kotka, Nuijala).
+Planned projects have no step date. The lag to the real start goes to the
+limitations and is left there.
+
+**Hepokorpi and Kolabacken:** 200 MW together, from Fortum's release of
+6 May 2026, the only source; split 100 + 100 MW, and the split is assumed.
+
+**Existing fleet:** the Energiateollisuus statistics give no boiler capacity.
+Their "kaukolämmön tuotantoon liittyvä sähkökapasiteetti" (5 200 MW in
+2024) is the generation capacity of the 107 CHP plants. The only open
+figure is an industry estimate quoted by Vantaan Energia on 28 October
+2025: about 1 000 MW at the turn of 2024/25, 1 500 MW then and 3 000 MW
+expected by the end of 2026. It is cited as an estimate, not as statistics.

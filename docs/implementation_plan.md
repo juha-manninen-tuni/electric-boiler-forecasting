@@ -445,23 +445,25 @@ which is too few to model, so mention it as future work.
 ### D1. Capacity step series (data collection can start now)
 
 Wind power forecasts are normalised by installed capacity. No public time
-series of electric boiler capacity exists. The Energiateollisuus statistics
-give only the commissioning year, and six boilers were commissioned in 2025,
-inside the data period (Salmisaari, Hepokorpi, Kolabacken, Lielahti 4–5,
-Martinlaakso and Toppila).
+series of electric boiler capacity exists, and several boilers were
+commissioned inside the data period.
 
-Juha creates `docs/boiler_capacity_steps.csv` by hand:
+Done (17 December 2026, decision log): `docs/boiler_capacity_steps.csv`,
+collected by hand from public sources. One row per project with commissioning
+year 2025–2027, including those planned, with the columns `Capacity MW`,
+`Operation from` and `Operation by` (the start window the source states),
+`Date precision`, `Source URL`, `Source date` (with its basis) and
+`Step date`. Exact days are almost never public.
 
-```
-plant;company;heat_capacity_mw;in_operation_from;date_precision;source_url;accessed
-```
-
-- One row per boiler that started operating on or after 1 December 2024,
-  including those under construction.
-- `in_operation_from` is the first day of commercial operation, taken from the
-  utility's announcement or annual report. If only the month is known, use
-  its first day and set `date_precision: month`. Never guess a date.
-- One row `plant: existing fleet` holds the sum of the older boilers.
+- `Step date` is `Operation by`, but never earlier than the source's
+  publication date, because a forecast issued on D−1 can only use capacity
+  information that was public then. Planned projects have no step date.
+  Never guess a date.
+- One row `Existing fleet` holds the Energiateollisuus industry estimate of
+  about 1 000 MW at the turn of 2024/25 (an estimate, not statistics). The
+  Energiateollisuus statistics give no boiler capacity: their "kaukolämmön
+  tuotantoon liittyvä sähkökapasiteetti" is the generation capacity of CHP
+  plants.
 - Copy the project file `boiler-weights/city_weights.md` to
   `docs/boiler_capacity_2025.md`, because it records the sources.
 - The file belongs in `docs/`, not `data/raw/`, because it is collected by
@@ -469,15 +471,16 @@ plant;company;heat_capacity_mw;in_operation_from;date_precision;source_url;acces
 
 Caveats for the thesis:
 
-- The statistics give heat output capacity, not electrical input. The two are
+- The sources give heat output capacity, not electrical input. The two are
   close for electric boilers. State this as an assumption.
 - Dataset 371 may not cover every boiler on the list. Ask Fingrid which
   boilers are included and whether the set has changed since 3 December 2024.
-- A commissioning date is public by the day it happens, so the capacity on
-  day D is known at the issue time.
+- A step takes effect on its `Step date`, so the capacity on day D was
+  public at the issue time. Where the source gives only a season or a year,
+  or was published late, the step lags the real start by up to months.
 
 Code: `features.capacity_from_steps(days, steps)` returns the cumulative
-`heat_capacity_mw` of the rows with `in_operation_from` on or before each
+`Capacity MW` of the rows with a `Step date` on or before each
 market day. Test: with one new boiler, the capacity is the old sum the day
 before and the new sum from that date.
 
