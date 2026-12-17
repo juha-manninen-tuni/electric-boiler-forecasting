@@ -122,6 +122,14 @@ if __name__ == "__main__":
         for model, experiment in config["experiments"].items()
     }
 
+    # Experiments with frozen: true (plan C2) are trained in every fold on the
+    # training quarters of the first fold, the market days complete before the
+    # first validation month, so they are never refitted on newer data. The
+    # model of each fold is the same, as training is deterministic.
+    is_frozen_train = training_quarters(
+        quarters, folds[0]["train_days"], config["evaluation"]["min_actual_minutes"]
+    )
+
     predictions = []
     for fold in folds:
         print(f"fold {fold['month']}")
@@ -169,17 +177,18 @@ if __name__ == "__main__":
             )
         )
         for model, experiment in config["experiments"].items():
+            train = is_frozen_train if experiment.get("frozen") is True else is_train
             if experiment["model"] == "lightgbm":
                 settings = config["lightgbm_settings"][experiment["lightgbm_settings"]]
                 forecast_mw = lightgbm_forecast(
-                    inputs[model][is_train],
+                    inputs[model][train],
                     inputs[model][is_forecast],
                     columns[model],
                     {**config["lightgbm"], **settings},
                 )
             elif experiment["model"] == "lasso":
                 forecast_mw = lasso_forecast(
-                    inputs[model][is_train],
+                    inputs[model][train],
                     inputs[model][is_forecast],
                     columns[model],
                     experiment["penalty"],
@@ -187,7 +196,7 @@ if __name__ == "__main__":
                 )
             elif experiment["model"] == "mlp":
                 forecast_mw = mlp_forecast(
-                    inputs[model][is_train],
+                    inputs[model][train],
                     inputs[model][is_forecast],
                     columns[model],
                     config["mlp"],

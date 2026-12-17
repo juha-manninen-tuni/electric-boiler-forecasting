@@ -384,6 +384,11 @@ dates. The gap shows how large the drift is and how much monthly refitting
 alone removes. Report it in the thesis as a diagnostic, without statistical
 tests.
 
+Set up on 17 December 2026: `<family>_with_prices_frozen` with
+`frozen: true`, plotted by `generate_results.py` as
+`frozen_vs_refitted.png`. The commissioning dates are added to the plot when
+D1's `docs/boiler_capacity_steps.csv` exists.
+
 ### C3. Diagnose the winter errors
 
 In the hourly runs of December 2026, LightGBM with prices forecast too low in

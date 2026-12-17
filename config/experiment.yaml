@@ -249,6 +249,24 @@ experiments:
     perfect_temperature: true
     feature_groups: [core, basic_prices, recent_load, relative_prices,
                      storage_proxy, realised_temperature]
+  # Plan C2, frozen-model diagnostic: the with-prices experiment of each
+  # family, trained once on the market days complete before October 2025
+  # (the first fold's training days) and never refitted. Compared with the
+  # refitted experiment by month, without statistical tests.
+  lightgbm_with_prices_frozen:
+    model: lightgbm
+    lightgbm_settings: default
+    frozen: true
+    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
+  lasso_with_prices_frozen:
+    model: lasso
+    penalty: aic
+    frozen: true
+    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
+  mlp_with_prices_frozen:
+    model: mlp
+    frozen: true
+    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
 
 # Scoring and features. The load of a quarter-hour is the mean over the minutes
 # of the quarter, where values that share a start minute (a second copy of the

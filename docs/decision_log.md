@@ -687,3 +687,29 @@ November 2026, `figures/20261217T083328Z/monthly_errors.csv` row `all` and
 LightGBM with prices is also more accurate than the price-rank benchmark
 (p = 2·10⁻¹⁹). The findings are in `docs/findings.md` (17 December 2026,
 C1). C2 (frozen models) and C3 (winter errors) follow.
+
+---
+
+## 17 December 2026, C2: frozen-model diagnostic (set up before the run)
+
+**Change:** three experiments `<family>_with_prices_frozen` with
+`frozen: true`: the with-prices experiment of each family, trained in every
+fold on the training quarters of the first fold (the market days complete
+before 1 October 2025, from 4 December 2024) and so never refitted on newer
+data. Training is deterministic, so the model is the same in every fold.
+`generate_results.py` plots the monthly MAE and mean error of each frozen
+experiment and its refitted experiment
+(`figures/<run_id>/frozen_vs_refitted.png`). The run repeats the C1
+experiments, so that frozen and refitted models are scored on the same
+quarters in one run, which becomes the phase C run.
+
+**Choices:** only the models with prices are frozen: they are the main
+setups, and the diagnostic asks how much monthly refitting removes of the
+drift, not how prices interact with it. No statistical tests (plan C2).
+The commissioning dates are not on the plot yet: they come from
+`docs/boiler_capacity_steps.csv` (D1), which does not exist yet, and no
+date is guessed.
+
+**Check:** in October 2025 the frozen and the refitted models train on the
+same days, so their forecasts must be identical; any difference would mean
+the frozen choice is wrong.
