@@ -367,6 +367,11 @@ def model_features(
       price above the cheapest quarter of the day; `negative_price` (0 or 1);
       `cheapest_n`, 1 for the `settings["cheapest_n"]` cheapest quarters (a
       price rank at most N; tied quarters share their average rank).
+    - Day-level price summaries of market day D, the same for every quarter
+      of the day (for the daily energy stage of the two-stage model, plan D4):
+      `day_min_price_eur_mwh`, the cheapest price of the day, and
+      `cheap_quarters_d`, the number of its quarters below
+      `settings["cheap_price_eur_mwh"]`.
     - The day-level features of recent_values: recent load, temperature and
       the storage proxy `cheap_quarters_d2`.
 
@@ -400,6 +405,11 @@ def model_features(
     features["negative_price"] = (features["price_eur_mwh"] < 0).astype(int)
     features["cheapest_n"] = (features["price_rank"] <= settings["cheapest_n"]).astype(
         int
+    )
+    features["day_min_price_eur_mwh"] = day_min
+    is_cheap = features["price_eur_mwh"] < settings["cheap_price_eur_mwh"]
+    features["cheap_quarters_d"] = is_cheap.groupby(quarters["market_day"]).transform(
+        "sum"
     )
     return pd.concat([features, recent_values(table, quarters, settings)], axis=1)
 

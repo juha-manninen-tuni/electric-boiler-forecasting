@@ -5,13 +5,17 @@ import numpy as np
 import pandas as pd
 import pytest
 
+from boiler_forecast.features import forecast_quarters
 from boiler_forecast.models import (
     asinh_transform,
+    combine_stages,
+    complete_days,
     lasso_forecast,
     lightgbm_forecast,
     mlp_forecast,
     price_rank_benchmark,
     training_quarters,
+    two_stage_forecast,
 )
 
 LIGHTGBM = {"seed": 0, "deterministic": True, "num_threads": 1, "objective": "l1"}
@@ -228,3 +232,57 @@ def test_mlp_leaves_out_rows_with_missing_inputs(capsys):
     assert np.isnan(result[7])
     assert not np.isnan(np.delete(result, 7)).any()
     assert "1 training quarters and 1 forecast quarters" in capsys.readouterr().out
+
+
+def test_combine_stages_rescales_the_shares_and_keeps_the_energy_of_a_100_quarter_day():
+    # 26 October 2025 has 100 quarters. Shares twice too large still give the
+    # day's mean load of 30 MW, so its energy is 0.25 h × 100 × 30 MW.
+    market_days = pd.Series(pd.Timestamp("2025-10-26"), index=range(100))
+    shape = np.where(np.arange(100) < 50, 1.5, 0.5)
+    day_mean = pd.Series([30.0], index=[pd.Timestamp("2025-10-26")])
+    load = combine_stages(day_mean, 2 * shape, market_days)
+    assert np.allclose(load, 30 * shape)
+    assert np.isclose(0.25 * load.sum(), 750.0)
+
+
+def test_complete_days_allow_a_few_missing_quarters_of_92_96_or_100():
+    days = {"2025-01-10": 92, "2025-01-11": 91, "2025-10-26": 96, "2025-10-27": 95}
+    train = pd.DataFrame(
+        {"market_day": [pd.Timestamp(d) for d, n in days.items() for _ in range(n)]}
+    )
+    # Missing: 4 of 96, 5 of 96, 4 of 100 and 1 of 96 quarters.
+    assert (
+        list(complete_days(train, 4))
+        == pd.to_datetime(["2025-01-10", "2025-10-26", "2025-10-27"]).tolist()
+    )
+
+
+def two_stage_days(start: str, days: int) -> pd.DataFrame:
+    """Quarters of `days` market days with calendar columns, and a load of
+    75 MW from 01:00 to 13:00 Finnish time and 25 MW after it: a daily mean
+    of 50 MW with a fixed shape."""
+    quarters = forecast_quarters(list(pd.date_range(start, periods=days)), 1, 12)
+    local = quarters["timestamp"].dt.tz_convert("Europe/Helsinki")
+    frame = quarters.assign(
+        hour=local.dt.hour,
+        minute=local.dt.minute,
+        weekday=local.dt.day_of_week,
+        holiday=0,
+    )
+    return frame.assign(actual_mw=np.where(frame["hour"].between(1, 12), 75.0, 25.0))
+
+
+def test_two_stage_forecast_reproduces_a_known_daily_mean_and_shape():
+    train = two_stage_days("2025-01-01", 40)
+    forecast = two_stage_days("2025-02-15", 2)
+    columns = ["hour", "minute", "weekday", "holiday"]
+    settings = {
+        "energy_model": "lightgbm",
+        "max_missing_quarters": 4,
+        "min_day_mean_mw": 10,
+    }
+    load = two_stage_forecast(
+        train, forecast, columns, columns, settings, LIGHTGBM, "asinh"
+    )
+    assert np.allclose(load, forecast["actual_mw"], atol=0.5)
+    assert np.allclose(pd.Series(load).groupby(forecast["market_day"]).mean(), 50.0)

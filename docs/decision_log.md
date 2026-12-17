@@ -857,3 +857,21 @@ transform adds no missing values. The level ranges from 108 to 871 MW
 **Comparison pairs:** the six D3 pairs of the D5 entry, now in the config.
 The run waits for the other phase D methods, so that phase D is one clean
 run.
+
+## 17 December 2026, D4: rule for the daily energy model (before any stage 1 forecast)
+
+The plan (D4) compares LASSO and LightGBM for the daily energy stage once
+and fixes the choice. Rule, fixed before any stage 1 forecast exists:
+
+- In each validation fold, both models train stage 1 with the features of
+  `two_stage_with_prices` on the fold's training days and forecast the mean
+  load of each forecast day.
+- Score: the MAE of the daily mean load (MW) over the validation days that
+  are complete (at most `two_stage.max_missing_quarters` missing quarters)
+  and that both models forecast.
+- The model with the lower MAE is chosen for both price variants. LASSO is
+  chosen if LightGBM is not more than 1 % better, because it is the simpler
+  model.
+- The script `scripts/compare_energy_models.py` prints the result; the
+  choice and the numbers are recorded below this entry and set in
+  `two_stage.energy_model`. Nothing else of D4 changes after it.

@@ -180,6 +180,113 @@ def lasso_forecast(
     return result
 
 
+def complete_days(train: pd.DataFrame, max_missing_quarters: int) -> pd.Index:
+    """The market days of `train` (training quarters, with `market_day`) that
+    miss at most `max_missing_quarters` of their quarters, so that the mean of
+    their quarters stands for the whole day. Prints how many are left out."""
+    counts = train.groupby("market_day").size()
+    missing = market_day_quarters(counts.index.to_series()) - counts.to_numpy()
+    keep = counts.index[missing <= max_missing_quarters]
+    print(
+        f"complete_days: {len(counts) - len(keep)} of {len(counts)} training days "
+        f"miss more than {max_missing_quarters} quarters and are left out"
+    )
+    return keep
+
+
+def energy_forecast(
+    train: pd.DataFrame,
+    forecast: pd.DataFrame,
+    columns: list[str],
+    energy_model: str,
+    max_missing_quarters: int,
+    lightgbm_params: dict,
+    price_transform: str,
+) -> pd.Series:
+    """Stage 1 of the two-stage model (plan D4): the mean load (MW) of each
+    market day of `forecast`, indexed by market day. The day's energy is the
+    mean load times 0.25 h times its quarters; forecasting the mean keeps the
+    92- and 100-quarter days on the same scale.
+
+    One row per market day: its first quarter (01:00 Finnish time), which
+    holds the day-level feature `columns`. The target is the mean load of the
+    day's `train` quarters, on the complete_days only. `energy_model` "lasso"
+    fits lasso_forecast with the AIC penalty (every row has the same clock
+    time, so it fits one model) and "lightgbm" fits lightgbm_forecast with
+    `lightgbm_params`.
+    """
+    days = complete_days(train, max_missing_quarters)
+    day_mean = train.groupby("market_day")["actual_mw"].mean()
+    rows = train.groupby("market_day").head(1).set_index("market_day").loc[days]
+    rows = rows.assign(actual_mw=day_mean.loc[days])
+    new = forecast.groupby("market_day").head(1)
+    if energy_model == "lasso":
+        mean = lasso_forecast(rows, new, columns, "aic", price_transform)
+    elif energy_model == "lightgbm":
+        mean = lightgbm_forecast(rows, new, columns, lightgbm_params)
+    else:
+        raise ValueError(f"unknown energy model {energy_model}")
+    return pd.Series(mean, index=new["market_day"].to_numpy())
+
+
+def combine_stages(
+    day_mean: pd.Series, share: np.ndarray, market_days: pd.Series
+) -> np.ndarray:
+    """The load forecast (MW) of each quarter: the forecast mean load of its
+    market day (`day_mean`, indexed by market day) times its forecast share
+    of that mean, after the shares of each day are rescaled to average
+    exactly 1, so that the day keeps the energy of stage 1."""
+    share = pd.Series(share, index=market_days.index)
+    share = share / share.groupby(market_days).transform("mean")
+    return day_mean.reindex(market_days).to_numpy() * share.to_numpy()
+
+
+def two_stage_forecast(
+    train: pd.DataFrame,
+    forecast: pd.DataFrame,
+    energy_columns: list[str],
+    shape_columns: list[str],
+    settings: dict,
+    lightgbm_params: dict,
+    price_transform: str,
+) -> np.ndarray:
+    """The two-stage forecast (MW) of plan D4: the mean load of each market
+    day (energy_forecast, with the `energy_columns`) times the share of each
+    quarter.
+
+    Stage 2 trains LightGBM (`lightgbm_params`) on the `shape_columns` of the
+    quarters of the complete_days, with the load of each quarter divided by
+    the mean load of its day as the target. Days with a mean load below
+    `settings["min_day_mean_mw"]` are left out of stage 2, because their
+    shares are dominated by noise; prints how many. `settings` is the
+    config's `two_stage`.
+    """
+    day_mean = energy_forecast(
+        train,
+        forecast,
+        energy_columns,
+        settings["energy_model"],
+        settings["max_missing_quarters"],
+        lightgbm_params,
+        price_transform,
+    )
+    days = complete_days(train, settings["max_missing_quarters"])
+    mean = train.groupby("market_day")["actual_mw"].transform("mean")
+    in_complete = train["market_day"].isin(days)
+    high_enough = mean >= settings["min_day_mean_mw"]
+    low_days = train.loc[in_complete & ~high_enough, "market_day"].nunique()
+    print(
+        f"two_stage_forecast: {low_days} complete training days with a mean "
+        f"load below {settings['min_day_mean_mw']} MW left out of the shape stage"
+    )
+    shape_train = train[in_complete & high_enough]
+    shape_train = shape_train.assign(
+        actual_mw=shape_train["actual_mw"] / mean[in_complete & high_enough]
+    )
+    share = lightgbm_forecast(shape_train, forecast, shape_columns, lightgbm_params)
+    return combine_stages(day_mean, share, forecast["market_day"])
+
+
 # The values of the calendar columns that the MLP gets as 0/1 dummies.
 DUMMY_VALUES = {"hour": range(24), "minute": (0, 15, 30, 45), "weekday": range(7)}
 

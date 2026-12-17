@@ -9,7 +9,8 @@ quarters as the models), and each named experiment of the config trains its
 model family (LightGBM with the tree settings it names, a linear model with
 the penalty it names, or the MLP) on the quarters complete at the month's first issue
 time; a level-relative experiment (plan D3) trains on the load relative to the
-recent level and adds the level back to its forecast. Saves:
+recent level and adds the level back to its forecast, and the two-stage model
+(plan D4) forecasts each day's mean load and each quarter's share of it. Saves:
 
 - predictions.parquet: one row per model and forecast quarter, with the actual
   load and the number of minutes it is the mean of,
@@ -44,6 +45,7 @@ from boiler_forecast.models import (
     mlp_forecast,
     price_rank_benchmark,
     training_quarters,
+    two_stage_forecast,
 )
 from boiler_forecast.quarter_hourly import mask_short_quarters
 
@@ -119,6 +121,18 @@ if __name__ == "__main__":
             model, experiment, config["feature_groups"], config["price_groups"]
         )
         for model, experiment in config["experiments"].items()
+    }
+    # The two-stage experiments (plan D4) also have the feature columns of
+    # their daily energy stage, checked the same way.
+    energy_columns = {
+        model: experiment_columns(
+            model,
+            {"feature_groups": experiment["energy_feature_groups"]},
+            config["feature_groups"],
+            config["price_groups"],
+        )
+        for model, experiment in config["experiments"].items()
+        if experiment["model"] == "two_stage"
     }
     inputs = {
         model: experiment_inputs(data, table, quarters, experiment, columns[model])
@@ -226,6 +240,16 @@ if __name__ == "__main__":
                     inputs[model][is_forecast],
                     columns[model],
                     config["mlp"],
+                )
+            elif experiment["model"] == "two_stage":
+                forecast_mw = two_stage_forecast(
+                    inputs[model][train],
+                    inputs[model][is_forecast],
+                    energy_columns[model],
+                    columns[model],
+                    config["two_stage"],
+                    config["lightgbm"],
+                    config["lasso"]["price_transform"],
                 )
             else:
                 raise ValueError(f"unknown model {experiment['model']} of {model}")

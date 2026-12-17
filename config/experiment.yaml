@@ -203,10 +203,29 @@ feature_groups:
   temperature: [temperature_last_24h_mean_c]
   storage_proxy: [cheap_quarters_d2]
   realised_temperature: [realised_temperature_d_mean_c]
+  # Plan D4, two-stage model: the calendar alone, and the day-level price
+  # summaries of market day D (the same for every quarter of the day).
+  calendar: [hour, minute, weekday, holiday]
+  day_prices: [day_mean_price_eur_mwh, day_min_price_eur_mwh, cheap_quarters_d]
 
 # Groups derived from prices. The models without prices (experiments named
 # ..._without_prices) may use none of them; the run stops if one does.
-price_groups: [basic_prices, relative_prices, storage_proxy]
+price_groups: [basic_prices, relative_prices, storage_proxy, day_prices]
+
+# Plan D4, two-stage model: stage 1 forecasts the mean load of market day D
+# (its energy divided by 0.25 h times its quarters) from day-level features,
+# one row per day; stage 2 (LightGBM) forecasts each quarter's share of that
+# mean from the calendar and, with prices, the relative prices; the shares
+# of a day are rescaled to average 1. energy_model (lasso | lightgbm) is
+# chosen once by the rule of the decision log (17 December 2026).
+# max_missing_quarters: a training day with more quarters without load is
+# left out of both stages, the tolerance of max_missing_quarters_d2.
+# min_day_mean_mw: days with a lower mean load are left out of stage 2,
+# because their shares are dominated by noise.
+two_stage:
+  energy_model: lasso
+  max_missing_quarters: 4
+  min_day_mean_mw: 10
 
 # Named experiments of plan C1. Each names its model family (lightgbm, lasso
 # or mlp) and its feature groups, the set fixed in B3: the pair without and
@@ -311,6 +330,17 @@ experiments:
     model: mlp
     level_relative: true
     feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
+  # Plan D4, two-stage model (two_stage above): energy_feature_groups are the
+  # day-level features of stage 1, feature_groups those of the shape stage.
+  # Without prices, the shape stage is a calendar profile.
+  two_stage_without_prices:
+    model: two_stage
+    energy_feature_groups: [calendar, recent_load]
+    feature_groups: [calendar]
+  two_stage_with_prices:
+    model: two_stage
+    energy_feature_groups: [calendar, recent_load, day_prices, storage_proxy]
+    feature_groups: [calendar, relative_prices]
 
 # Scoring and features. The load of a quarter-hour is the mean over the minutes
 # of the quarter, where values that share a start minute (a second copy of the
@@ -348,6 +378,10 @@ evaluation:
     - [lasso_with_prices, lasso_with_prices_level_relative]
     - [mlp_without_prices, mlp_without_prices_level_relative]
     - [mlp_with_prices, mlp_with_prices_level_relative]
+    # The two-stage model (D4) against phase C LightGBM, whose shape stage it
+    # shares.
+    - [lightgbm_without_prices, two_stage_without_prices]
+    - [lightgbm_with_prices, two_stage_with_prices]
 
 # Weights of the FMI stations (fmisid) in the national weighted temperature.
 # Each station is weighted by the electricity use of electric boilers in its
