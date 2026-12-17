@@ -313,3 +313,38 @@ price information (RQ1) and heat demand.
 **Open questions:** whether temperature belongs in the models with prices
 (B2 tested it only without prices); to be discussed with the supervisor
 before phase D, together with the perfect temperature diagnostic of C1.
+
+## 17 December 2026, D2: a load maximum over 56 or 112 days measures the season, not the fleet
+
+**Finding:** The 95th and 99th percentiles and the maximum of the quarter
+load over the 56 or 112 market days before the forecast fall in summer 2026
+from about 1 100 MW to about 600 MW, although no boiler left the fleet. In
+summer the heat demand, not the fleet, limits how much the boilers run, so
+such a window statistic measures the season and the price regime rather
+than the fleet size. Only a running maximum, which never falls, behaves
+like capacity.
+**Evidence:** `notebooks/06_capacity_proxies.ipynb` (sections 1 and 2),
+commit `2b69265`. Exploration: before the thesis uses these numbers they
+must come from a saved table.
+**Strength:** measurement for the proxies; the heat-demand explanation is
+an interpretation.
+**Thesis section:** Methods: capacity normalisation; Discussion: growth of
+the fleet.
+**Open questions:** none.
+
+## 17 December 2026, D2: observed peaks reach only 0.6 to 0.8 of the listed capacity
+
+**Finding:** Once the existing-fleet estimate is public (from November
+2025), the running maximum of the daily 99th percentile of the load is 0.6
+to 0.8 of the capacity listed in `docs/boiler_capacity_steps.csv` and known
+at the issue time. This fits two explanations: Fingrid dataset 371 does not
+cover every listed boiler, or the boilers rarely all run at once. The
+difference between the heat MW of the sources and the electrical MW of the
+load may also play a part.
+**Evidence:** `notebooks/06_capacity_proxies.ipynb` (section 4), commit
+`2b69265`; the listed capacity is an industry estimate plus a hand-collected
+project list (decision log, D1).
+**Strength:** measurement for the ratio; the explanations are untested.
+**Thesis section:** Data: boiler fleet and coverage; Discussion: capacity
+normalisation.
+**Open questions:** which boilers dataset 371 covers (Fingrid, D1).

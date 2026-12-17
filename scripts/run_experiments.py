@@ -9,7 +9,9 @@ quarters as the models), and each named experiment of the config trains its
 model family (LightGBM with the tree settings it names, a linear model with
 the penalty it names, or the MLP) on the quarters complete at the month's first issue
 time; a level-relative experiment (plan D3) trains on the load relative to the
-recent level and adds the level back to its forecast, and the two-stage model
+recent level and adds the level back to its forecast, a normalised experiment
+(plan D2) divides the load by a capacity proxy and multiplies it back, and the
+two-stage model
 (plan D4) forecasts each day's mean load and each quarter's share of it. Saves:
 
 - predictions.parquet: one row per model and forecast quarter, with the actual
@@ -34,10 +36,13 @@ from boiler_forecast.features import (
     experiment_inputs,
     forecast_quarters,
     from_level_relative,
+    from_normalised,
     lagged_consumption,
     load_level,
     model_features,
+    running_max_proxy,
     to_level_relative,
+    to_normalised,
 )
 from boiler_forecast.models import (
     lasso_forecast,
@@ -154,6 +159,20 @@ if __name__ == "__main__":
     for model, experiment in config["experiments"].items():
         if experiment.get("level_relative") is True:
             inputs[model] = to_level_relative(inputs[model], recent_level)
+    # Experiments with normalised: true (plan D2) divide the target and the
+    # load features by the capacity proxy and multiply the forecast back.
+    # Their training quarters without a proxy (the first days of the
+    # development period) are left out.
+    normalisation = config["normalisation"]
+    proxy = running_max_proxy(
+        table, quarters, normalisation["daily_quantile"], config["features"]
+    )
+    has_proxy = pd.Series(proxy, index=quarters.index).notna()
+    for model, experiment in config["experiments"].items():
+        if experiment.get("normalised") is True:
+            inputs[model] = to_normalised(
+                inputs[model], proxy, normalisation["min_proxy_mw"]
+            )
 
     # Experiments with frozen: true (plan C2) are trained in every fold on the
     # training quarters of the first fold, the market days complete before the
@@ -218,6 +237,13 @@ if __name__ == "__main__":
                     f"without a recent level left out"
                 )
                 train = train & has_level
+            normalised = experiment.get("normalised") is True
+            if normalised:
+                print(
+                    f"{model}: {(train & ~has_proxy).sum()} training quarters "
+                    f"without a capacity proxy left out"
+                )
+                train = train & has_proxy
             if experiment["model"] == "lightgbm":
                 settings = config["lightgbm_settings"][experiment["lightgbm_settings"]]
                 forecast_mw = lightgbm_forecast(
@@ -256,6 +282,10 @@ if __name__ == "__main__":
             if level_relative:
                 forecast_mw = from_level_relative(
                     forecast_mw, recent_level[is_forecast.to_numpy()]
+                )
+            if normalised:
+                forecast_mw = from_normalised(
+                    forecast_mw, proxy[is_forecast.to_numpy()]
                 )
             predictions.append(
                 fold_quarters.assign(model=model, forecast_mw=forecast_mw)

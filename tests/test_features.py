@@ -12,6 +12,7 @@ from boiler_forecast.features import (
     experiment_inputs,
     forecast_quarters,
     from_level_relative,
+    from_normalised,
     known_values,
     lagged_consumption,
     load_level,
@@ -21,8 +22,10 @@ from boiler_forecast.features import (
     price_rank,
     published_at,
     read_capacity_steps,
+    running_max_proxy,
     same_clock_time_before,
     to_level_relative,
+    to_normalised,
 )
 
 ISSUE_DAYS_BEFORE, ISSUE_HOUR_UTC = 1, 12
@@ -580,3 +583,46 @@ def test_read_capacity_steps_keeps_only_the_dated_rows(tmp_path, capsys):
     assert list(steps["capacity_mw"]) == [60.0]
     assert steps["step_date"].iloc[0] == pd.Timestamp("2025-08-19")
     assert "1 of 2 rows have a step date" in capsys.readouterr().out
+
+
+def test_running_max_proxy_uses_days_up_to_d2_and_never_falls():
+    # 10 MW every day except 50 MW on market day 12 January 2025.
+    table = quarter_table("2025-01-01 00:00", "2025-01-25 00:00")
+    day = market_day(table["timestamp"])
+    table["consumption_mw"] = np.where(day == pd.Timestamp("2025-01-12"), 50.0, 10.0)
+    quarters = forecast_quarters(list(pd.date_range("2025-01-10", "2025-01-16")), 1, 12)
+    proxy = pd.Series(running_max_proxy(table, quarters, 0.99, FEATURES))
+    by_day = proxy.groupby(quarters["market_day"]).first()
+    # 13 January: D-1 is the 50 MW day, not yet complete, so 10 MW; from
+    # 14 January, D-2 is that day, and the maximum stays.
+    assert list(by_day) == [10.0, 10.0, 10.0, 10.0, 50.0, 50.0, 50.0]
+
+
+def test_running_max_proxy_needs_consecutive_days():
+    table = quarter_table("2025-01-01 00:00", "2025-01-25 00:00")
+    quarters = forecast_quarters(
+        [pd.Timestamp("2025-01-10"), pd.Timestamp("2025-01-12")], 1, 12
+    )
+    with pytest.raises(ValueError, match="consecutive"):
+        running_max_proxy(table, quarters, 0.99, FEATURES)
+
+
+def test_normalised_inputs_are_divided_by_the_proxy_and_the_inverse_is_exact():
+    table = quarter_table("2025-10-15 00:00", "2025-10-30 00:00")
+    table["consumption_mw"] = 10.0
+    frame, _ = level_relative_setup(table, ["2025-10-28"])
+    proxy = np.full(len(frame), 4.0)
+    normalised = to_normalised(frame, proxy, 1.0)
+    for column in ["actual_mw", *LOAD_MW_FEATURES]:
+        assert (normalised[column] == 2.5).all(), column
+    assert (normalised["energy_d2_mwh"] == 62.5).all()
+    restored = from_normalised(normalised["actual_mw"].to_numpy(), proxy)
+    assert np.array_equal(restored, frame["actual_mw"])
+
+
+def test_normalisation_stops_on_a_proxy_below_the_minimum():
+    frame = pd.DataFrame(
+        {c: [1.0, 1.0] for c in ["actual_mw", *LOAD_MW_FEATURES, "energy_d2_mwh"]}
+    )
+    with pytest.raises(ValueError, match="1 rows have a capacity proxy below 10"):
+        to_normalised(frame, np.array([50.0, 5.0]), 10.0)

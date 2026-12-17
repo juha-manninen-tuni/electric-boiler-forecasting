@@ -905,3 +905,47 @@ more.
 
 **D2 proxy in stage 1 of D4:** decided together with the D2 method and
 logged before the phase D run.
+
+## 17 December 2026, D2: capacity normalisation by the running maximum (before any run with it)
+
+**Exploration:** `notebooks/06_capacity_proxies.ipynb` (commit `2b69265`), no
+forecast used.
+
+**Choice:** `running_max`, the running maximum of the daily 99th
+percentile of the load over the complete market days up to D-2, known at
+the issue time. The normalised experiments divide the target and every
+load feature by it and multiply the forecast back.
+
+**Why:**
+
+- The load percentiles and maxima over 56 or 112 days follow the season,
+  not the fleet (about 1 100 MW falling to about 600 MW in summer 2026),
+  so they would remove part of the signal the models need.
+- The capacity steps of D1 fail on data availability before October 2025:
+  the existing-fleet estimate was not public, so the known capacity is 0 to
+  290 MW and every training window up to autumn 2026 contains those days.
+  They also fail on scale: observed peaks are only 0.6 to 0.8 of the listed
+  capacity.
+- The running maximum is the only candidate that behaves like capacity: it
+  never falls, and each of its large jumps is a sustained plateau (11 to 69
+  quarters within a few MW of the day's top), not an outlier.
+
+**Caveat (for the thesis):** the running maximum is a lower bound on the
+capacity of the measured fleet. It rises only when a cold, cheap spell lets
+the boilers run at full power, so it lags fleet growth until such a spell
+comes; that is why its steps line up with the weather rather than with the
+commissioning dates. Normalisation may therefore help least in the first
+cold spell after new boilers are added.
+
+**Two-stage model (D4), design choice:** stage 1 does not get the proxy.
+Keeping the LASSO-versus-LightGBM decision of D4, made without the proxy,
+unchanged matters more than a possible small gain; the normalised
+experiments already measure what the proxy is worth.
+
+**Setup:** six experiments `<family>_{without,with}_prices_normalised`, the
+C1 pair of each family with `normalised: true`; `normalisation` in the
+config (`daily_quantile: 0.99`, `min_proxy_mw: 10`); the six D2 pairs of
+the D5 entry. Check on the real data, no model trained: the proxy read
+through `known_values` matches the notebook's monthly means, only
+4 December 2024 (a training day only) has none, no validation quarter lacks
+one, and its minimum is 239 MW.

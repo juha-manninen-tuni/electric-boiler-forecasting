@@ -450,9 +450,65 @@ def capacity_from_steps(
     return np.array([mw[dates < day].sum() for day in issue_day.to_numpy()])
 
 
+def running_max_proxy(
+    table: pd.DataFrame, quarters: pd.DataFrame, quantile: float, settings: dict
+) -> np.ndarray:
+    """The capacity proxy of plan D2 for each forecast quarter: the running
+    maximum, over the market days up to D-2, of each day's `quantile` of the
+    quarter load, every load read through known_values with the issue time
+    of D. It never falls, and it rises only when the boilers run near full
+    power, so it is a lower bound on the capacity of the measured fleet.
+
+    `quarters` (as from forecast_quarters) must cover consecutive market
+    days, because the maximum of D carries over from D-1; raises otherwise.
+    Missing until the first day with load. `settings` is the config's
+    `features`.
+    """
+    issue_times = quarters.groupby("market_day")["issue_time"].first()
+    if (issue_times.index.to_series().diff().dropna() != pd.Timedelta(days=1)).any():
+        raise ValueError("running_max_proxy needs consecutive market days")
+    running = np.nan
+    proxy = {}
+    for day, issue_time in issue_times.items():
+        day_2 = market_day_starts(day - pd.Timedelta(days=2))
+        load = known_values(
+            table, "consumption_mw", pd.Series(day_2), issue_time, settings
+        )
+        if not np.isnan(load).all():
+            running = np.fmax(running, np.nanquantile(load, quantile))
+        proxy[day] = running
+    return quarters["market_day"].map(proxy).to_numpy()
+
+
+def to_normalised(
+    frame: pd.DataFrame, proxy: np.ndarray, min_proxy_mw: float
+) -> pd.DataFrame:
+    """A copy of `frame` (quarters with their model_features and `actual_mw`)
+    with the target and every load feature divided by the capacity `proxy`
+    (MW, one value per row, from running_max_proxy): `actual_mw`, the
+    LOAD_MW_FEATURES and `energy_d2_mwh`. from_normalised is the inverse for
+    the forecast. Raises if any proxy is below `min_proxy_mw`, rather than
+    divide by a value near zero.
+    """
+    low = int((proxy < min_proxy_mw).sum())
+    if low:
+        raise ValueError(f"{low} rows have a capacity proxy below {min_proxy_mw} MW")
+    normalised = frame.copy()
+    for column in ["actual_mw", *LOAD_MW_FEATURES, "energy_d2_mwh"]:
+        normalised[column] = frame[column] / proxy
+    return normalised
+
+
+def from_normalised(forecast: np.ndarray, proxy: np.ndarray) -> np.ndarray:
+    """The load forecast (MW) from a forecast divided by `proxy`: the inverse
+    of to_normalised."""
+    return forecast * proxy
+
+
 # The load features in MW of model_features, which the level-relative
-# experiments (plan D3) express relative to the recent level; energy_d2_mwh
-# is handled apart because it is in MWh.
+# experiments (plan D3) express relative to the recent level and the
+# normalised experiments (plan D2) divide by the capacity proxy;
+# energy_d2_mwh is handled with them.
 LOAD_MW_FEATURES = [
     "load_d2_mw",
     "load_d7_mw",
