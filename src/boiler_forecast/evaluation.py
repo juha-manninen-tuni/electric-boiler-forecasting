@@ -143,7 +143,10 @@ def monthly_errors(predictions: pd.DataFrame, rmae_reference: str) -> pd.DataFra
     whether errors grow faster than the load level), `rmae` (MAE divided by
     the MAE of the model `rmae_reference` in the same month: the rMAE of Lago
     et al. 2021), `bias_mw` (mean error; negative when the model forecasts too
-    low), `p90_abs_error_mw`, `max_abs_error_mw`, and from daily_errors the
+    low), `p90_abs_error_mw`, `max_abs_error_mw`,
+    `negative_forecast_quarters` (quarters forecast below 0 MW: forecasts are
+    not clipped, so this shows how often a model leaves the physical range),
+    and from daily_errors the
     monthly means `mean_abs_energy_error_mwh` and `mean_shape_mae_mw`. Run
     comparable_quarters first so that every model is scored on the same
     quarters, which also makes rMAE compare the same quarters.
@@ -168,6 +171,7 @@ def monthly_errors(predictions: pd.DataFrame, rmae_reference: str) -> pd.DataFra
             bias_mw=("error", "mean"),
             p90_abs_error_mw=("abs_error", lambda e: e.quantile(0.9)),
             max_abs_error_mw=("abs_error", "max"),
+            negative_forecast_quarters=("forecast_mw", lambda f: int((f < 0).sum())),
         )
         table.insert(3, "mae_over_mean_load", table["mae_mw"] / table["mean_load_mw"])
         reference_mae = table.loc[rmae_reference, "mae_mw"]

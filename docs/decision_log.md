@@ -887,3 +887,21 @@ missing forecasts, and the quarters of each day average to the stage 1
 mean. With prices, stage 1 forecasts a negative mean load on 3 days of
 the fold (288 quarters); the shares are never negative. The forecasts are
 not clipped at zero, as in the phase C models.
+
+## 17 December 2026, D4: negative forecasts are counted, clipping is decided before the freeze
+
+**Development:** forecasts stay unclipped, as in phase C. The monthly error
+table gets `negative_forecast_quarters`, the number of comparable quarters
+each model forecasts below 0 MW, so the thesis can report how often it
+happens and for which models. In the two-stage model a negative daily mean
+from the linear stage 1 (likely in an expensive period) makes every quarter
+of that day negative.
+
+**Before the freeze (E2):** decide whether the frozen protocol clips every
+forecast at 0 MW. The load cannot be negative, so clipping can only lower
+each model's MAE; it is a physical bound, not imputation. It applies to
+every model or to none, and is decided without comparing which model gains
+more.
+
+**D2 proxy in stage 1 of D4:** decided together with the D2 method and
+logged before the phase D run.

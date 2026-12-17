@@ -171,6 +171,19 @@ def test_monthly_errors_by_market_day_month():
     assert total["mae_mw"] == 30.0
 
 
+def test_monthly_errors_count_the_negative_forecasts():
+    data = predictions(
+        [
+            ("a", "2025-01-15 12:00", -5.0, 10.0, 15),
+            ("a", "2025-01-15 12:15", 0.0, 10.0, 15),
+            ("a", "2025-01-15 12:30", -1.0, 10.0, 15),
+        ]
+    )
+    errors = monthly_errors(data, rmae_reference="a").loc["a"]
+    assert errors.loc["2025-01", "negative_forecast_quarters"] == 2
+    assert errors.loc["all", "negative_forecast_quarters"] == 2
+
+
 def test_daily_errors_separate_the_daily_level_from_the_shape_of_the_day():
     quarters = forecast_quarters([pd.Timestamp("2025-01-15")], 1, 12)["timestamp"]
     actual = np.arange(96) * 10.0

@@ -8,7 +8,8 @@ figures/<run_id>/monthly_errors.csv: the errors of each model by month and over
 all months, on the quarter-hours where every model has a forecast and the load
 was measured from enough minutes (from the run's copy of the config). Besides
 MAE, bias and the largest errors, it has rMAE against the config's reference
-model and monthly means of the daily energy and shape errors.
+model, the number of quarters forecast below 0 MW, and monthly means of the
+daily energy and shape errors.
 
 figures/<run_id>/model_tests.csv: one row per model pair [A, B] of the config's
 `evaluation.comparisons`, with the mean daily MAE of each model on the same

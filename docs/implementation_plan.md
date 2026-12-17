@@ -501,7 +501,9 @@ period and plot them against the commissioning dates:
 - the capacity step series of D1.
 
 Check whether the growth looks like steps or a trend. Choose one method
-before running any forecast with it.
+before running any forecast with it. Decide at the same time whether stage 1
+of the two-stage model (D4) gets the chosen proxy as a feature, and log both
+before the phase D run.
 
 ```yaml
 normalisation:
@@ -655,7 +657,13 @@ which is 11:00 UTC in winter and 10:00 UTC in summer). Once agreed:
 ### E2. Freeze and test
 
 1. Freeze the config and record the frozen protocol in the decision log.
-   Juha tags the commit.
+   Juha tags the commit. Before the freeze, decide whether the frozen
+   protocol clips every forecast at 0 MW. The load cannot be negative, so
+   clipping can only lower each model's MAE; it is a physical bound, not
+   imputation. Apply it to every model or to none, and decide it without
+   comparing which model gains more. During development the forecasts are
+   not clipped, as in phase C, and the error table counts the negative
+   ones (`negative_forecast_quarters`).
 2. Add `scripts/run_test.py`, which runs the test period with monthly refits
    for the frozen setups, TK2 included. It runs once, on a clean working
    tree.
