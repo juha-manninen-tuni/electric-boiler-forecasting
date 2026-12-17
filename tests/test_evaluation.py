@@ -25,14 +25,29 @@ CONFIG = {
         "last_month": "2026-11",
         "training_window_days": 365,
     },
+    "features": {"load_delay_minutes": 15, "temperature_delay_hours": 3},
 }
+LOAD_DELAY = pd.Timedelta(minutes=15)
 
 
 @pytest.mark.parametrize("issue", ["2025-01-14 12:00", "2025-07-14 12:00"])
 def test_latest_complete_day_at_noon_utc_is_two_days_ahead_of_the_forecast(issue):
     issue_time = pd.Timestamp(issue, tz="UTC")
     forecast_day = issue_time.tz_localize(None).normalize() + pd.Timedelta(days=1)
-    assert latest_complete_day(issue_time) == forecast_day - pd.Timedelta(days=2)
+    assert latest_complete_day(issue_time, LOAD_DELAY) == forecast_day - pd.Timedelta(
+        days=2
+    )
+
+
+def test_latest_complete_day_waits_for_the_load_delay():
+    # Market day 13 January 2025 ends at 23:00 UTC; with a delay of 13 hours
+    # its last quarter is published exactly at the issue time, one minute more
+    # and it is not.
+    issue_time = pd.Timestamp("2025-01-14 12:00", tz="UTC")
+    delay = pd.Timedelta(hours=13)
+    assert latest_complete_day(issue_time, delay) == pd.Timestamp("2025-01-13")
+    later = delay + pd.Timedelta(minutes=1)
+    assert latest_complete_day(issue_time, later) == pd.Timestamp("2025-01-12")
 
 
 def test_folds_cover_each_validation_month_once_and_in_order():
@@ -71,11 +86,15 @@ def test_training_data_is_published_before_the_first_forecast_of_the_month():
         train = forecast_quarters(fold["train_days"][-1:], 1, 12)
         first = forecast_quarters(fold["forecast_days"][:1], 1, 12)
         issue_time = first["issue_time"].iloc[0]
-        assert (published_at(train)["consumption_mw"] <= issue_time).all()
+        assert (
+            published_at(train, CONFIG["features"])["consumption_mw"] <= issue_time
+        ).all()
         # The day after the last training day is not complete yet.
         next_day = fold["train_days"][-1] + pd.Timedelta(days=1)
         later = forecast_quarters([next_day], 1, 12)
-        assert (published_at(later)["consumption_mw"] > issue_time).any()
+        assert (
+            published_at(later, CONFIG["features"])["consumption_mw"] > issue_time
+        ).any()
 
 
 def test_no_fold_forecasts_the_test_period():

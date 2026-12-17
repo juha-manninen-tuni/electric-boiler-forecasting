@@ -129,7 +129,9 @@ if __name__ == "__main__":
             predictions.append(
                 fold_quarters.assign(
                     model=model,
-                    forecast_mw=lagged_consumption(table, fold_quarters, lag),
+                    forecast_mw=lagged_consumption(
+                        table, fold_quarters, lag, config["features"]
+                    ),
                 )
             )
         for model, window in config["mean_benchmarks"].items():
@@ -141,6 +143,7 @@ if __name__ == "__main__":
                         fold_quarters,
                         window["first_day_before"],
                         window["last_day_before"],
+                        config["features"],
                     ),
                 )
             )
@@ -153,6 +156,7 @@ if __name__ == "__main__":
             fold_quarters,
             price_rank["first_day_before"],
             price_rank["last_day_before"],
+            config["features"],
         )
         predictions.append(
             fold_quarters.assign(

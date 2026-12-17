@@ -530,3 +530,66 @@ would keep recent load (lower for 3 of 3 families), relative prices (3 of 3)
 and the storage proxy (2 of 3), and drop temperature (lower only for
 LightGBM). The decision is taken on a clean run once this change is
 committed (B3).
+
+---
+
+## 17 December 2026, B2: load publication delay and last-known fallback; recent-load ablation repeated
+
+**Change:** `features.load_delay_minutes: 15`. A quarter of boiler load
+(Fingrid 371) is taken as public 15 minutes after it ends (was: at its end).
+`published_at` applies it, and `known_values` reads every load through it,
+so it holds for recent load (`load_d1_known_mean_mw` now covers the quarters
+of D−1 up to 11:30 UTC, 51 in winter and 55 in summer, and
+`load_last_known_mw` is the quarter 11:30–11:45 UTC), the load lags, the
+load-level and price-rank benchmarks, and `latest_complete_day`, which sets
+the last training day. `published_at`, `known_values`, `lagged_consumption`
+and `load_level` now take the config's `features` with the delays, with no
+default, so no call can leave the delay out; the temperature delay is
+always applied. The availability test now checks that the quarter ending at
+the issue time is unpublished and the one before it published, and a test
+moves the last known quarter with a longer delay.
+
+With the delay, `load_last_known_mw` falls back: if the latest published
+quarter has no load, the latest one with a load among the last
+`features.max_last_known_lag_quarters: 4` published quarters (the last hour)
+is used, and the value is missing if none has one. The number of market days
+that used an earlier quarter is printed. The masked quarter itself stays
+masked; only the feature falls back.
+
+**Why:** Fingrid documents no publication delay for dataset 371, and a
+quarter known at the very moment it ends assumes none at all. 15 minutes is
+conservative for data updated every minute and is reported as an assumed
+value (findings, limitations). Only recent load reads quarters this close
+to the issue time: the lags of D−2 and D−7 and the complete days of the
+benchmarks and the training windows end at least 13 hours before it.
+
+The fallback follows the reasoning of `energy_d2_mwh` (decision log,
+16 December 2026): a single masked quarter must not remove a forecast day
+from the comparison of every model. With the strict rule, the preview below
+lost market day 2 October 2025, because the quarter 11:30–11:45 UTC on
+1 October 2025 was measured from 3 minutes and is masked. The cap of one
+hour keeps a long outage from passing off an old value as the latest.
+
+**Effect on B2 and B3:** the recent-load group changes, so its ablation is
+repeated in one clean run with the same rule (decision log, 16 December
+2026): `<family>_without_prices` (core) and
+`<family>_without_prices_recent_load` for the three families, with their
+Giacomini–White comparisons, fixed before the run. The other B2 results
+(temperature, relative prices, storage proxy) read no recent load and stand
+as decided on run `20261216T161639Z`. The fixed set of B3 is recorded after
+this run.
+
+**Runs:** preview `20261217T062136Z` (uncommitted changes, not for the
+thesis; strict rule, before the fallback): the core models and all
+benchmarks are identical to `20261216T161639Z`, so the delay changes only
+recent load; market day 2 October 2025 was lost from the comparison (425
+days). Under the B2 rule recent load was kept for all three families.
+LightGBM with recent load was more accurate with the delay than without it
+on the same quarters (207.6 → 200.7 MW): unexplained; not interpreted.
+Preview `20261217T072635Z` (with the fallback, uncommitted changes, not for
+the thesis): an earlier quarter was used on 1 of 727 market days, and 5
+have no load in the last hour (missing, none in the validation months);
+the comparison covers 426 days and 40 854 quarters again, as in
+`20261216T161639Z`. Recent load lowers the MAE for all three families
+(231.4 → 200.3, 214.6 → 191.0 and 267.5 → 243.1 MW). The decision is taken
+on the clean run.

@@ -28,8 +28,9 @@ FEATURES = {
     "cheap_price_eur_mwh": 20,
     "temperature_delay_hours": 3,
     "max_missing_quarters_d2": 4,
+    "load_delay_minutes": 15,
+    "max_last_known_lag_quarters": 4,
 }
-TEMPERATURE_DELAY = pd.Timedelta(hours=3)
 
 
 def utc(time: str) -> pd.Timestamp:
@@ -84,7 +85,7 @@ def test_consecutive_market_days_cover_every_quarter_once():
 def test_prices_of_the_market_day_are_published_before_the_issue_time():
     days = [pd.Timestamp("2025-01-15"), pd.Timestamp("2025-07-15")]
     quarters = forecast_quarters(days, ISSUE_DAYS_BEFORE, ISSUE_HOUR_UTC)
-    published = published_at(quarters)
+    published = published_at(quarters, FEATURES)
     assert (published["price_eur_mwh"] <= quarters["issue_time"]).all()
     # 12:45 CET is 11:45 UTC in winter and 10:45 UTC in summer.
     assert set(published["price_eur_mwh"]) == {
@@ -98,14 +99,14 @@ def test_wind_forecast_of_the_last_market_hour_is_published_after_the_issue_time
     # on D+1 in Finnish time, whose wind forecast is published at 10:00 UTC on
     # D.
     quarters = forecast_quarters([pd.Timestamp("2025-01-15")], 1, 12)
-    published = published_at(quarters)["wind_forecast_mw"]
+    published = published_at(quarters, FEATURES)["wind_forecast_mw"]
     assert (published.iloc[:-4] == utc("2025-01-14 10:00")).all()
     assert (published.iloc[-4:] == utc("2025-01-15 10:00")).all()
 
 
-def test_load_of_a_quarter_is_published_at_its_end():
-    timestamps = pd.Series([utc("2025-01-14 11:45"), utc("2025-01-14 12:00")])
-    published = published_at(pd.DataFrame({"timestamp": timestamps}))
+def test_load_of_a_quarter_is_published_the_load_delay_after_its_end():
+    timestamps = pd.Series([utc("2025-01-14 11:30"), utc("2025-01-14 11:45")])
+    published = published_at(pd.DataFrame({"timestamp": timestamps}), FEATURES)
     assert list(published["consumption_mw"]) == [
         utc("2025-01-14 12:00"),
         utc("2025-01-14 12:15"),
@@ -161,7 +162,7 @@ def test_lagged_consumption_is_missing_where_the_load_is_missing():
     quarters = forecast_quarters([pd.Timestamp("2025-01-03")], 1, 12)
     lagged_quarters = [utc("2025-01-03 05:00"), utc("2025-01-03 05:15")]
     quarters = quarters[quarters["timestamp"].isin(lagged_quarters)]
-    lagged = lagged_consumption(table, quarters, 2)
+    lagged = lagged_consumption(table, quarters, 2, FEATURES)
     assert np.isnan(lagged[0])
     assert (
         lagged[1]
@@ -173,14 +174,14 @@ def test_lag_of_one_day_is_refused_because_day_before_is_not_complete():
     table = quarter_table("2025-01-01 00:00", "2025-01-03 23:45")
     quarters = forecast_quarters([pd.Timestamp("2025-01-03")], 1, 12)
     with pytest.raises(ValueError, match="not known at the issue time"):
-        lagged_consumption(table, quarters, 1)
+        lagged_consumption(table, quarters, 1, FEATURES)
 
 
 def change_unpublished(table: pd.DataFrame, issue_time: pd.Timestamp) -> pd.DataFrame:
     """Change every value not yet published at `issue_time`. Columns without a
     publication time are changed everywhere."""
     changed = table.copy()
-    published = published_at(table, TEMPERATURE_DELAY)
+    published = published_at(table, FEATURES)
     for column in table.columns.drop("timestamp"):
         if column in published:
             late = published[column] > issue_time
@@ -199,11 +200,20 @@ def test_features_use_only_data_published_by_the_issue_time(day):
     issue_time = quarters["issue_time"].iloc[0]
     changed = change_unpublished(table, issue_time)
     # The change must reach the load of the day before, or the test would
-    # pass without checking anything.
-    day_before = table["timestamp"] == issue_time
+    # pass without checking anything: the quarter starting at the issue time,
+    # and the quarter ending at it, which is not published until the load
+    # delay has passed.
+    for start in (issue_time, issue_time - pd.Timedelta(minutes=15)):
+        unpublished = table["timestamp"] == start
+        assert (
+            changed.loc[unpublished, "consumption_mw"]
+            != table.loc[unpublished, "consumption_mw"]
+        ).all()
+    # The quarter before it is published exactly at the issue time.
+    published = table["timestamp"] == issue_time - pd.Timedelta(minutes=30)
     assert (
-        changed.loc[day_before, "consumption_mw"]
-        != table.loc[day_before, "consumption_mw"]
+        changed.loc[published, "consumption_mw"]
+        == table.loc[published, "consumption_mw"]
     ).all()
 
     before = model_features(table, quarters, BENCHMARK_DAYS, FEATURES)
@@ -213,8 +223,8 @@ def test_features_use_only_data_published_by_the_issue_time(day):
     pd.testing.assert_frame_equal(before, after)
     for days in BENCHMARK_DAYS:
         np.testing.assert_array_equal(
-            lagged_consumption(table, quarters, days),
-            lagged_consumption(changed, quarters, days),
+            lagged_consumption(table, quarters, days, FEATURES),
+            lagged_consumption(changed, quarters, days, FEATURES),
         )
 
 
@@ -225,7 +235,7 @@ def test_load_level_is_the_mean_over_market_days_d8_to_d2_across_a_dst_change():
     table = quarter_table("2025-10-15 00:00", "2025-11-02 00:00")
     table["consumption_mw"] = market_day(table["timestamp"]).dt.day.astype(float)
     quarters = forecast_quarters([pd.Timestamp("2025-11-01")], 1, 12)
-    level = load_level(table, quarters, *LEVEL_DAYS)
+    level = load_level(table, quarters, *LEVEL_DAYS, FEATURES)
     days = np.arange(24, 31)
     day_quarters = np.where(days == 26, 100, 96)
     assert np.allclose(level, (days * day_quarters).sum() / day_quarters.sum())
@@ -239,7 +249,7 @@ def test_load_level_is_the_mean_of_the_quarters_with_load():
     table.loc[day == pd.Timestamp("2025-01-10"), "consumption_mw"] = np.nan
     table.loc[day == pd.Timestamp("2025-01-11"), "consumption_mw"] = 40.0
     quarters = forecast_quarters([pd.Timestamp("2025-01-15")], 1, 12)
-    level = load_level(table, quarters, *LEVEL_DAYS)
+    level = load_level(table, quarters, *LEVEL_DAYS, FEATURES)
     # Six days with load, one of them at 40 MW.
     assert np.allclose(level, (5 * 10 + 40) / 6)
 
@@ -248,7 +258,7 @@ def test_load_level_window_ending_at_the_day_before_is_refused():
     table = quarter_table("2025-01-01 00:00", "2025-01-20 00:00")
     quarters = forecast_quarters([pd.Timestamp("2025-01-15")], 1, 12)
     with pytest.raises(ValueError, match="not known at the issue time"):
-        load_level(table, quarters, 8, 1)
+        load_level(table, quarters, 8, 1, FEATURES)
 
 
 def test_day_mean_price_is_the_mean_over_the_100_quarters_of_the_market_day():
@@ -325,24 +335,48 @@ def test_relative_prices_of_the_market_day():
     "day, d1_start",
     [("2025-01-15", "2025-01-13 23:00"), ("2025-07-15", "2025-07-13 22:00")],
 )
-def test_load_d1_known_mean_uses_the_quarters_of_d1_ended_by_the_issue_time(
+def test_load_d1_known_mean_uses_the_quarters_of_d1_published_by_the_issue_time(
     day, d1_start
 ):
     # Market day D-1 starts at 01:00 Finnish time; the issue time is 12:00 UTC
-    # on D-1, so 52 quarters are known in winter and 56 in summer.
+    # on D-1, and a quarter is published 15 minutes after it ends, so the
+    # quarters up to 11:30 UTC are known: 51 in winter and 55 in summer.
     table = quarter_table("2025-01-01 00:00", "2025-07-20 00:00")
     issue = pd.Timestamp(day) - pd.Timedelta(days=1) + pd.Timedelta(hours=12)
-    known = in_range(table, d1_start, str(issue))
-    assert known.sum() == (52 if day.startswith("2025-01") else 56)
+    known = in_range(table, d1_start, str(issue - pd.Timedelta(minutes=15)))
+    assert known.sum() == (51 if day.startswith("2025-01") else 55)
     table["consumption_mw"] = np.where(known, 1.0, 1000.0)
     features = features_of(table, day)
     assert (features["load_d1_known_mean_mw"] == 1.0).all()
 
 
-def test_load_last_known_is_the_quarter_that_ends_at_the_issue_time():
+def test_load_last_known_is_the_latest_quarter_published_by_the_issue_time():
     table = quarter_table("2025-01-01 00:00", "2025-01-20 00:00")
-    table.loc[table["timestamp"] == utc("2025-01-14 11:45"), "consumption_mw"] = 42.0
+    # 11:30 to 11:45 UTC is published at 12:00, the issue time.
+    table.loc[table["timestamp"] == utc("2025-01-14 11:30"), "consumption_mw"] = 42.0
     assert (features_of(table, "2025-01-15")["load_last_known_mw"] == 42.0).all()
+    # With a delay of an hour, the latest published quarter is 10:45 to 11:00.
+    table.loc[table["timestamp"] == utc("2025-01-14 10:45"), "consumption_mw"] = 7.0
+    quarters = forecast_quarters([pd.Timestamp("2025-01-15")], 1, 12)
+    hour = {**FEATURES, "load_delay_minutes": 60}
+    features = model_features(table, quarters, BENCHMARK_DAYS, hour)
+    assert (features["load_last_known_mw"] == 7.0).all()
+
+
+def test_load_last_known_falls_back_at_most_an_hour(capsys):
+    table = quarter_table("2025-01-01 00:00", "2025-01-20 00:00")
+    table.loc[table["timestamp"] == utc("2025-01-14 11:15"), "consumption_mw"] = 42.0
+    # The latest published quarter, 11:30 UTC, has no load: 11:15 is used.
+    table.loc[table["timestamp"] == utc("2025-01-14 11:30"), "consumption_mw"] = np.nan
+    assert (features_of(table, "2025-01-15")["load_last_known_mw"] == 42.0).all()
+    assert "1 no load in the latest known quarter" in capsys.readouterr().out
+    # The last hour, 10:45 to 11:45 UTC, without load: missing, although 10:30
+    # has one.
+    table.loc[
+        in_range(table, "2025-01-14 10:45", "2025-01-14 11:30"), "consumption_mw"
+    ] = np.nan
+    assert features_of(table, "2025-01-15")["load_last_known_mw"].isna().all()
+    assert "1 no load in any of them (missing)" in capsys.readouterr().out
 
 
 def test_energy_d2_covers_the_100_quarters_and_allows_a_few_missing(capsys):
@@ -382,9 +416,8 @@ def test_temperature_is_the_mean_of_the_24_hours_published_by_the_issue_time():
 
 def test_hourly_temperature_is_published_the_delay_after_its_hour_ends():
     table = pd.DataFrame({"timestamp": [utc("2025-01-14 11:30")]})
-    published = published_at(table, TEMPERATURE_DELAY)
+    published = published_at(table, FEATURES)
     assert published["national_weighted_temperature_c"][0] == utc("2025-01-14 15:00")
-    assert "national_weighted_temperature_c" not in published_at(table)
 
 
 def test_cheap_quarters_d2_counts_the_quarters_of_d2_below_the_threshold():
@@ -406,7 +439,7 @@ def test_temperature_of_the_forecast_day_is_refused_as_a_known_value():
             "national_weighted_temperature_c",
             quarters["timestamp"],
             quarters["issue_time"],
-            TEMPERATURE_DELAY,
+            FEATURES,
         )
 
 

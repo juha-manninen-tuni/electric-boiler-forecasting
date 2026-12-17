@@ -41,10 +41,18 @@ depend on memory.
 - Coverage of Fingrid dataset 371 is not documented. Fingrid was asked on
   <date> (D1).
 - Fingrid does not document the publication delay of dataset 371, and later
-  corrections cannot be seen in a historical download (B1).
+  corrections cannot be seen in a historical download (B1). The delay of
+  15 minutes after the end of a quarter (`features.load_delay_minutes`) is
+  assumed, not measured; it affects only the recent-load features.
+- The thresholds of two candidate features were set from data that include
+  the validation months: `cheapest_n` (40 quarters, the fleet's median daily
+  energy in full-load quarters) and `cheap_price_eur_mwh` (20 EUR/MWh, where
+  the load stays high), so the validation results of the price groups that
+  use them are slightly optimistic (B1).
 - Before 1 October 2025 the four quarters of an hour share one price.
 - The MLP is not tuned: architecture, epochs and batch size are fixed in
-  advance (A8).
+  advance, with no search, so its results may understate what a tuned MLP
+  would reach (A8).
 - LASSO uses a single `LassoLarsIC` fit instead of the two-step procedure of
   Lago et al. (2021), and LEAR's asinh transform is applied to the price
   inputs only (A7).
@@ -58,6 +66,11 @@ depend on memory.
   1 October 2025 have one price per hour (A5).
 - Phases B, C and D choose on the same validation months, so the development
   results are optimistic (E2).
+- Shifting the recent-load inputs by 15 minutes (the load delay) changed the
+  MAE of LightGBM with recent load by 7 MW on the same quarters (207.6 →
+  200.7 MW, decision log, 17 December 2026). Differences of a few MW between
+  experiments, such as the 1–3 MW gain of the relative-prices group in B2,
+  are of the same size and are not read as real effects on their own.
 
 ---
 
@@ -98,3 +111,76 @@ by the growth of the boiler fleet.
 **Thesis section:** Results: error analysis (RQ3); Discussion: drift.
 **Open questions:** whether temperature reduces the bias (B2), the winter
 diagnosis of C3, and whether drift handling removes it (phase D).
+
+## 17 December 2026, phase B: most of the error is in the daily level, not in the shape
+
+**Finding:** Most of the forecast error lies in how much the boilers consume
+over the day rather than in when. For LightGBM with prices, the mean
+absolute error of the daily energy over the validation months was 3 369 MWh,
+about 140 MW when spread over a 24-hour day, while the mean absolute error
+of the shape within the day (the error after the day's mean error is
+removed) was 85 MW. The other families with prices show the same pattern:
+3 738 MWh (about 156 MW) against 82 MW for LASSO, and 3 689 MWh (about
+154 MW) against 107 MW for the MLP. The results indicate that the level of
+consumption is the harder part of the forecast, which motivates the drift
+handling and the two-stage model of phase D.
+**Evidence:** run `20261216T161639Z`, commit `dfabde2`,
+`figures/20261216T161639Z/monthly_errors.csv`, row `all`, columns
+`mean_abs_energy_error_mwh` and `mean_shape_mae_mw`. The models are those of
+phase A (core features, with prices also the price of the quarter and the
+day's mean price).
+**Strength:** measurement; the link to phase D is an interpretation.
+**Thesis section:** Results: error analysis (RQ3); Method: motivation of the
+two-stage model.
+**Open questions:** the split must be measured again with the feature set
+of B3 (C1) and the monthly split of C3; the 140 MW is a conversion of an
+energy error and does not add to the shape error to give the MAE.
+
+## 17 December 2026, phase B: in January 2026 the prices push the forecast too low
+
+**Finding:** January 2026 differs from the other validation months. The
+models without prices were almost unbiased (mean error +8 MW for LASSO,
++28 MW for LightGBM and +43 MW for the MLP, at a mean load of 363 MW), while
+the same models with prices forecast too low by 159, 222 and 226 MW.
+LightGBM with prices was slightly less accurate than without (MAE 229 against
+226 MW), although prices lowered its MAE over all validation months from
+231 to 165 MW. The results indicate that in January 2026 the prices
+suggested a lower load than was realised. This may be explained by a
+relation between price and load that changes in cold or high-price periods,
+but this has not been tested.
+**Evidence:** run `20261216T161639Z`, commit `dfabde2`,
+`figures/20261216T161639Z/monthly_errors.csv`, month `2026-01`, columns
+`bias_mw`, `mae_mw` and `mean_load_mw`; phase A models as in the previous
+entry.
+**Strength:** measurement for the errors; the explanation is an
+interpretation.
+**Thesis section:** Results: error analysis (RQ3); Discussion: value of
+price information (RQ1, RQ2).
+**Open questions:** C3 compares the January 2026 distributions of price,
+temperature and load with the fold's training window; the perfect
+temperature diagnostic of C1 (with prices) shows whether the temperature of
+D explains it. To be discussed with the supervisor.
+
+## 17 December 2026, phase B: observed temperature does not improve the forecast
+
+**Finding:** Adding the national weighted temperature of the 24 hours
+published by the issue time to the models without prices lowered the MAE
+over the validation months only for LightGBM (from 231.4 to 222.5 MW); for
+LASSO it rose from 214.6 to 215.6 MW and for the MLP from 267.5 to 273.7 MW,
+so the group was dropped under the rule fixed before the run. For the MLP
+the mean error grew from −51 to −92 MW. In January 2026 the temperature
+raised the mean error of LightGBM from +28 to +99 MW and of LASSO from +8 to
++71 MW, and lowered that of the MLP from +43 to −6 MW. The temperature was
+tested only in the models without prices, which were almost unbiased in
+January 2026, so the result does not show whether temperature would explain
+the under-forecast of the models with prices.
+**Evidence:** run `20261216T161639Z`, commit `dfabde2`,
+`figures/20261216T161639Z/monthly_errors.csv` (experiments
+`<family>_without_prices` and `<family>_without_prices_temperature`, rows
+`all` and `2026-01`); decision log, 17 December 2026 (B3).
+**Strength:** measurement.
+**Thesis section:** Results: feature selection; Discussion: heat demand
+(RQ3).
+**Open questions:** the perfect temperature diagnostic of C1 (realised
+temperature of D, with prices); this also answers the open question of the
+phase A finding on the winter under-forecast for observed temperature.

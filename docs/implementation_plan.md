@@ -267,10 +267,14 @@ Details:
 - **Recent load.** `load_d1_known_mean_mw` is the mean of the quarters of
   market day D−1 known at the issue time, and `load_last_known_mw` is the
   latest known quarter. Fingrid's page for dataset 371 describes real-time
-  measurements updated every minute but gives no publication delay. Keep the
-  rule that a quarter is known at its end, and state in the thesis that the
-  delay is not documented and that later corrections cannot be seen in a
-  historical download. `energy_d2_mwh` is 0.25 h × the number of quarters of
+  measurements updated every minute but gives no publication delay. A
+  quarter is taken as public `features.load_delay_minutes` (15) after it
+  ends, for every load-derived input; if the latest published quarter has no
+  load, `load_last_known_mw` uses the latest one with a load in the last hour
+  (`features.max_last_known_lag_quarters`: 4), else it is missing (decision
+  log, 17 December 2026); state
+  in the thesis that the delay is assumed, not documented, and that later
+  corrections cannot be seen in a historical download. `energy_d2_mwh` is 0.25 h × the number of quarters of
   market day D−2 × the mean load of its quarters with a load. It is missing
   if more than `features.max_missing_quarters_d2` (4) quarters have no load.
   Print both counts. The strict rule (missing if any quarter is missing) was
@@ -332,6 +336,11 @@ phase D.
 Record the chosen set in the config and the decision log. It does not change
 in phases C and D.
 
+Temperature, relative prices and the storage proxy are decided on run
+`20261216T161639Z` (temperature dropped, the other two kept). Recent load is
+decided on the repeated ablation with the load delay (decision log,
+17 December 2026).
+
 ---
 
 ## Phase C. Baseline without explicit drift handling
@@ -349,8 +358,9 @@ The target is the load in MW. The models are refit monthly on the rolling
 | `mlp_without_prices` / `mlp_with_prices` | MLP | no / yes |
 
 Sensitivity run: `ols_without_prices` and `ols_with_prices`, the LASSO pair
-with `penalty: none`. They show how much the penalty helps and are not
-repeated in phases B and D.
+with `penalty: none`. They show how much the penalty helps (Giacomini–White
+tests of OLS against LASSO, without and with prices) and are not repeated in
+phase D.
 
 Perfect temperature diagnostic: `<family>_with_prices_perfect_temperature`
 for all three families, whether or not B2 keeps the temperature group. Each

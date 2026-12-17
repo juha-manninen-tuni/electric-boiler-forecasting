@@ -80,11 +80,26 @@ mean_benchmarks:
 #   Fingrid data), so with a strict rule 10 validation days would drop out of
 #   the comparison of every model in the runs with this feature. Changed from
 #   the strict rule on 16 December 2026, before any forecast used it.
+# - load_delay_minutes: a quarter of boiler load (Fingrid 371) is taken as
+#   public this long after it ends. Fingrid documents no publication delay;
+#   15 minutes is conservative for data updated every minute. Every
+#   load-derived input follows it: recent load, the load lags, the benchmarks
+#   and the last training day. Added on 17 December 2026; before it a quarter
+#   was taken as public at its end.
+# - max_last_known_lag_quarters: if the latest published quarter has no load
+#   (masked or missing), load_last_known_mw is the latest one with a load
+#   among this many latest published quarters (4: the last hour), and missing
+#   if none has one, so that a long outage cannot pass off an old value as
+#   the latest. The same reasoning as max_missing_quarters_d2: a single
+#   masked quarter must not remove a forecast day from the comparison of
+#   every model. Added on 17 December 2026, with the load delay.
 features:
   cheapest_n: 40
   cheap_price_eur_mwh: 20
   temperature_delay_hours: 3
   max_missing_quarters_d2: 4
+  load_delay_minutes: 15
+  max_last_known_lag_quarters: 4
 
 # Benchmark: the price rank of each quarter within market day D decides its
 # share of the recent load level (the mean load over market days D-8 to D-2).
@@ -159,6 +174,9 @@ mlp:
 # before the issue time, so the realised day-ahead prices are known when the
 # forecast is made. `minute` (0, 15, 30 or 45) places the quarter within its
 # hour; the load lags are built for the benchmark days above.
+# `realised_temperature` is the realised mean temperature of market day D,
+# not known at the issue time: only an experiment with
+# perfect_temperature: true may use it.
 feature_groups:
   core: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw]
   basic_prices: [price_eur_mwh, day_mean_price_eur_mwh]
@@ -167,84 +185,41 @@ feature_groups:
   recent_load: [load_d1_known_mean_mw, load_last_known_mw, energy_d2_mwh]
   temperature: [temperature_last_24h_mean_c]
   storage_proxy: [cheap_quarters_d2]
+  realised_temperature: [realised_temperature_d_mean_c]
 
 # Groups derived from prices. The models without prices (experiments named
 # ..._without_prices) may use none of them; the run stops if one does.
 price_groups: [basic_prices, relative_prices, storage_proxy]
 
 # Named experiments. Each names its model family (lightgbm, lasso or mlp) and
-# its feature groups. Per family: the pair without and with prices, and the
-# four group-ablation experiments of plan B2 (decision rule in the decision
-# log, 16 December 2026): recent load and temperature added to the core
-# without prices, relative prices and the storage proxy added to the core and
-# basic prices.
+# its feature groups. This run repeats the recent-load ablation of plan B2
+# with the load publication delay (features.load_delay_minutes): recent load
+# added to the core without prices, judged with the B2 rule (decision log,
+# 16 and 17 December 2026). The other B2 groups read no recent load and are
+# not repeated.
 experiments:
   lightgbm_without_prices:
     model: lightgbm
     lightgbm_settings: default
     feature_groups: [core]
-  lightgbm_with_prices:
-    model: lightgbm
-    lightgbm_settings: default
-    feature_groups: [core, basic_prices]
   lightgbm_without_prices_recent_load:
     model: lightgbm
     lightgbm_settings: default
     feature_groups: [core, recent_load]
-  lightgbm_without_prices_temperature:
-    model: lightgbm
-    lightgbm_settings: default
-    feature_groups: [core, temperature]
-  lightgbm_with_prices_relative_prices:
-    model: lightgbm
-    lightgbm_settings: default
-    feature_groups: [core, basic_prices, relative_prices]
-  lightgbm_with_prices_storage_proxy:
-    model: lightgbm
-    lightgbm_settings: default
-    feature_groups: [core, basic_prices, storage_proxy]
   lasso_without_prices:
     model: lasso
     penalty: aic
     feature_groups: [core]
-  lasso_with_prices:
-    model: lasso
-    penalty: aic
-    feature_groups: [core, basic_prices]
   lasso_without_prices_recent_load:
     model: lasso
     penalty: aic
     feature_groups: [core, recent_load]
-  lasso_without_prices_temperature:
-    model: lasso
-    penalty: aic
-    feature_groups: [core, temperature]
-  lasso_with_prices_relative_prices:
-    model: lasso
-    penalty: aic
-    feature_groups: [core, basic_prices, relative_prices]
-  lasso_with_prices_storage_proxy:
-    model: lasso
-    penalty: aic
-    feature_groups: [core, basic_prices, storage_proxy]
   mlp_without_prices:
     model: mlp
     feature_groups: [core]
-  mlp_with_prices:
-    model: mlp
-    feature_groups: [core, basic_prices]
   mlp_without_prices_recent_load:
     model: mlp
     feature_groups: [core, recent_load]
-  mlp_without_prices_temperature:
-    model: mlp
-    feature_groups: [core, temperature]
-  mlp_with_prices_relative_prices:
-    model: mlp
-    feature_groups: [core, basic_prices, relative_prices]
-  mlp_with_prices_storage_proxy:
-    model: mlp
-    feature_groups: [core, basic_prices, storage_proxy]
 
 # Scoring and features. The load of a quarter-hour is the mean over the minutes
 # of the quarter, where values that share a start minute (a second copy of the
@@ -267,10 +242,9 @@ evaluation:
   # before the results are seen. The pairs of the other model families are
   # added with the models.
   comparisons:
-    - [price_rank_benchmark, lightgbm_with_prices]
-    - [lightgbm_without_prices, lightgbm_with_prices]
-    - [lasso_without_prices, lasso_with_prices]
-    - [mlp_without_prices, mlp_with_prices]
+    - [lightgbm_without_prices, lightgbm_without_prices_recent_load]
+    - [lasso_without_prices, lasso_without_prices_recent_load]
+    - [mlp_without_prices, mlp_without_prices_recent_load]
 
 # Weights of the FMI stations (fmisid) in the national weighted temperature.
 # Each station is weighted by the electricity use of electric boilers in its

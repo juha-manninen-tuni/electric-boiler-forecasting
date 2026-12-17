@@ -7,16 +7,19 @@ import pandas as pd
 from boiler_forecast.features import market_day, market_day_quarters
 
 
-def latest_complete_day(issue_time: pd.Timestamp) -> pd.Timestamp:
-    """The latest market day whose every quarter has ended by `issue_time`
-    (UTC).
+def latest_complete_day(
+    issue_time: pd.Timestamp, load_delay: pd.Timedelta
+) -> pd.Timestamp:
+    """The latest market day whose every quarter has ended and been published
+    by `issue_time` (UTC): its last quarter is published `load_delay` after
+    the day ends (see features.published_at).
 
     Market day D ends at 01:00 Finnish time on D+1.
     """
     day = issue_time.tz_convert("Europe/Helsinki").tz_localize(None).normalize()
     while (day + pd.Timedelta(days=1, hours=1)).tz_localize(
         "Europe/Helsinki"
-    ) > issue_time:
+    ) + load_delay > issue_time:
         day -= pd.Timedelta(days=1)
     return day
 
@@ -25,8 +28,8 @@ def validation_folds(config: dict) -> list[dict]:
     """The refits of the rolling-origin validation, one per month.
 
     Each fold has `month` (YYYY-MM), `forecast_days`, the market days of the
-    month, and `train_days`, the market days up to the latest day complete at
-    the issue time of the month's first forecast: at most
+    month, and `train_days`, the market days up to the latest day complete
+    and published at the issue time of the month's first forecast: at most
     `training_window_days` of them, and none before the start of the
     development period. The window grows from fold to fold until it reaches
     the cap, then rolls; the Giacomini-White test needs a bounded window.
@@ -50,7 +53,9 @@ def validation_folds(config: dict) -> list[dict]:
             - pd.Timedelta(days=forecast["issue_days_before"])
             + pd.Timedelta(hours=forecast["issue_hour_utc"])
         ).tz_localize("UTC")
-        last_train_day = latest_complete_day(first_issue)
+        last_train_day = latest_complete_day(
+            first_issue, pd.Timedelta(minutes=config["features"]["load_delay_minutes"])
+        )
         window = pd.Timedelta(days=validation["training_window_days"] - 1)
         first_train_day = max(first_day, last_train_day - window)
         folds.append(

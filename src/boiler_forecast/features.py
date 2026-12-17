@@ -66,24 +66,25 @@ def market_day_quarters(days: pd.Series) -> np.ndarray:
     return ((end - start) / pd.Timedelta(minutes=15)).to_numpy()
 
 
-def published_at(
-    table: pd.DataFrame, temperature_delay: pd.Timedelta | None = None
-) -> pd.DataFrame:
+def published_at(table: pd.DataFrame, settings: dict) -> pd.DataFrame:
     """When each value of the quarter-hourly table became public (UTC), for
     the columns that are used as features. A feature built at an issue time may
     use a value only if its publication time is at or before the issue time.
+    `settings` is the config's `features`, which holds the publication delays.
 
     - `consumption_mw` (Fingrid 371): updated every minute, so a quarter is
-      taken as known at its end. Fingrid gives no publication delay.
+      complete at its end and taken as public `settings["load_delay_minutes"]`
+      later. Fingrid documents no publication delay, so the config sets a
+      conservative one. Every load-derived feature, benchmark and training
+      target follows it.
     - `price_eur_mwh` (ENTSO-E): the prices of market day D at 12:45 CET on
       D-1, which is 13:45 Finnish time.
     - `wind_forecast_mw` (Fingrid 246): the forecast for Finnish calendar day
       F at 10:00 UTC on F-1 (see the fingrid module).
-    - `national_weighted_temperature_c` (FMI, only if `temperature_delay` is
-      given): an hourly mean, repeated in the quarters of its hour, is
-      complete at the end of the hour and taken as public `temperature_delay`
-      later. FMI does not document the delay, so the config sets a
-      conservative one.
+    - `national_weighted_temperature_c` (FMI): an hourly mean, repeated in the
+      quarters of its hour, is complete at the end of the hour and taken as
+      public `settings["temperature_delay_hours"]` later. FMI does not
+      document the delay, so the config sets a conservative one.
 
     Measured wind is left out until it is used. Returns one column of UTC
     timestamps for each of the columns above.
@@ -93,24 +94,20 @@ def published_at(
     finnish_day = finnish_day.dt.normalize()
     price_day_before = market_day(timestamps) - pd.Timedelta(days=1)
     wind_day_before = finnish_day - pd.Timedelta(days=1)
+    load_delay = pd.Timedelta(minutes=settings["load_delay_minutes"])
+    temperature_delay = pd.Timedelta(hours=settings["temperature_delay_hours"])
     return pd.DataFrame(
         {
-            "consumption_mw": timestamps + pd.Timedelta(minutes=15),
+            "consumption_mw": timestamps + pd.Timedelta(minutes=15) + load_delay,
             "price_eur_mwh": (price_day_before + pd.Timedelta(hours=13, minutes=45))
             .dt.tz_localize(HELSINKI)
             .dt.tz_convert("UTC"),
             "wind_forecast_mw": (
                 wind_day_before + pd.Timedelta(hours=10)
             ).dt.tz_localize("UTC"),
-            **(
-                {}
-                if temperature_delay is None
-                else {
-                    "national_weighted_temperature_c": timestamps.dt.floor("h")
-                    + pd.Timedelta(hours=1)
-                    + temperature_delay
-                }
-            ),
+            "national_weighted_temperature_c": timestamps.dt.floor("h")
+            + pd.Timedelta(hours=1)
+            + temperature_delay,
         }
     )
 
@@ -142,12 +139,12 @@ def known_values(
     column: str,
     timestamps: pd.Series,
     issue_times: pd.Series | pd.Timestamp,
-    temperature_delay: pd.Timedelta | None = None,
+    settings: dict,
 ) -> np.ndarray:
     """Values of `column` at the quarters `timestamps` (UTC starts), read for
     forecasts issued at `issue_times` (one per timestamp, or one for all).
-    Missing where the table has no value for a quarter. The temperature can
-    be read only with its `temperature_delay` (see published_at).
+    Missing where the table has no value for a quarter. `settings` is the
+    config's `features`, with the publication delays (see published_at).
 
     Every feature reads the quarter-hourly table through this function, so
     that this is the one place where availability is checked: it raises if a
@@ -156,9 +153,7 @@ def known_values(
     config stops the run.
     """
     timestamps = pd.Series(timestamps).reset_index(drop=True)
-    published = published_at(
-        pd.DataFrame({"timestamp": timestamps}), temperature_delay
-    )[column]
+    published = published_at(pd.DataFrame({"timestamp": timestamps}), settings)[column]
     if (published.to_numpy() > np.asarray(issue_times)).any():
         raise ValueError(f"{column} is used where it is not known at the issue time")
     values = table.set_index("timestamp")[column]
@@ -166,17 +161,19 @@ def known_values(
 
 
 def lagged_consumption(
-    table: pd.DataFrame, quarters: pd.DataFrame, days: int
+    table: pd.DataFrame, quarters: pd.DataFrame, days: int, settings: dict
 ) -> np.ndarray:
     """Boiler load (MW) at the same Finnish clock time `days` days before each
     forecast quarter. Missing where the table has no load for that quarter.
 
     `quarters` has columns `timestamp` and `issue_time`, as from
-    forecast_quarters. Raises if a lagged quarter is published after the issue
-    time of its forecast.
+    forecast_quarters; `settings` is the config's `features`. Raises if a
+    lagged quarter is published after the issue time of its forecast.
     """
     lagged = same_clock_time_before(quarters["timestamp"], days)
-    return known_values(table, "consumption_mw", lagged, quarters["issue_time"])
+    return known_values(
+        table, "consumption_mw", lagged, quarters["issue_time"], settings
+    )
 
 
 def load_level(
@@ -184,6 +181,7 @@ def load_level(
     quarters: pd.DataFrame,
     first_day_before: int,
     last_day_before: int,
+    settings: dict,
 ) -> np.ndarray:
     """The recent load level (MW) of each forecast quarter: the mean load over
     the market days from D-`first_day_before` to D-`last_day_before`, where D
@@ -195,7 +193,8 @@ def load_level(
     mean is over the quarters that have a load; prints how many levels had
     quarters without one.
     Missing only if no quarter of the window has a load. `quarters` has columns
-    `market_day`, `timestamp` and `issue_time`, as from forecast_quarters.
+    `market_day`, `timestamp` and `issue_time`, as from forecast_quarters;
+    `settings` is the config's `features`.
     """
     levels = {}
     with_gaps = 0
@@ -210,7 +209,9 @@ def load_level(
             freq="15min",
             inclusive="left",
         ).tz_convert("UTC")
-        load = known_values(table, "consumption_mw", pd.Series(window), issue_time)
+        load = known_values(
+            table, "consumption_mw", pd.Series(window), issue_time, settings
+        )
         with_gaps += bool(np.isnan(load).any())
         levels[day] = np.nan if np.isnan(load).all() else np.nanmean(load)
     print(
@@ -239,11 +240,16 @@ def recent_values(
     forecast_quarters), with the same index:
 
     - `load_d1_known_mean_mw`: the mean load of the quarters of market day D-1
-      that have ended by the issue time (in winter 01:00 to 14:00 Finnish
-      time, 52 quarters), over the quarters with a load. Missing if none has.
-    - `load_last_known_mw`: the load of the latest quarter ended by the issue
-      time. Missing if that quarter has no load; no earlier quarter is used
-      in its place.
+      published by the issue time (see published_at; with a load delay of 15
+      minutes, in winter 01:00 to 13:45 Finnish time, 51 quarters), over the
+      quarters with a load. Missing if none has.
+    - `load_last_known_mw`: the load of the latest quarter published by the
+      issue time. If that quarter has no load (a masked or missing quarter),
+      the latest one with a load among the last
+      `settings["max_last_known_lag_quarters"]` published quarters is used;
+      missing if none of them has a load, so that a long outage cannot pass
+      off an old value as the latest. The masked quarter itself stays
+      masked.
     - `energy_d2_mwh`: the energy of market day D-2: 0.25 h times its number
       of quarters (92, 96 or 100) times the mean load of the quarters with a
       load. Missing if more than `settings["max_missing_quarters_d2"]`
@@ -263,12 +269,20 @@ def recent_values(
     """
     delay = pd.Timedelta(hours=settings["temperature_delay_hours"])
     quarter = pd.Timedelta(minutes=15)
+    load_delay = pd.Timedelta(minutes=settings["load_delay_minutes"])
     rows = {}
-    gaps = {"load_d1": 0, "last": 0, "energy_d2": 0, "no_energy": 0, "temperature": 0}
+    gaps = {
+        "load_d1": 0,
+        "last_earlier": 0,
+        "last": 0,
+        "energy_d2": 0,
+        "no_energy": 0,
+        "temperature": 0,
+    }
     issue_times = quarters.groupby("market_day")["issue_time"].first()
     for day, issue in issue_times.items():
         d1 = market_day_starts(day - pd.Timedelta(days=1))
-        d1 = pd.Series(d1[d1 + quarter <= issue])
+        d1 = pd.Series(d1[d1 + quarter + load_delay <= issue])
         d2 = pd.Series(market_day_starts(day - pd.Timedelta(days=2)))
         hours = pd.Series(
             pd.date_range(
@@ -278,17 +292,18 @@ def recent_values(
                 inclusive="left",
             )
         )
-        load_d1 = known_values(table, "consumption_mw", d1, issue)
-        last = known_values(
-            table, "consumption_mw", pd.Series([issue - quarter]), issue
-        )
-        load_d2 = known_values(table, "consumption_mw", d2, issue)
-        price_d2 = known_values(table, "price_eur_mwh", d2, issue)
+        load_d1 = known_values(table, "consumption_mw", d1, issue, settings)
+        # The last published quarters of D-1, the latest last.
+        recent = load_d1[-settings["max_last_known_lag_quarters"] :]
+        with_load = recent[~np.isnan(recent)]
+        load_d2 = known_values(table, "consumption_mw", d2, issue, settings)
+        price_d2 = known_values(table, "price_eur_mwh", d2, issue, settings)
         temperature = known_values(
-            table, "national_weighted_temperature_c", hours, issue, delay
+            table, "national_weighted_temperature_c", hours, issue, settings
         )
         gaps["load_d1"] += bool(np.isnan(load_d1).any())
-        gaps["last"] += bool(np.isnan(last[0]))
+        gaps["last_earlier"] += bool(np.isnan(recent[-1])) and len(with_load) > 0
+        gaps["last"] += len(with_load) == 0
         missing_d2 = np.isnan(load_d2).sum()
         no_energy = missing_d2 > settings["max_missing_quarters_d2"]
         gaps["energy_d2"] += bool(missing_d2) and not no_energy
@@ -298,7 +313,7 @@ def recent_values(
             "load_d1_known_mean_mw": np.nan
             if np.isnan(load_d1).all()
             else np.nanmean(load_d1),
-            "load_last_known_mw": last[0],
+            "load_last_known_mw": with_load[-1] if len(with_load) else np.nan,
             "energy_d2_mwh": np.nan
             if no_energy
             else 0.25 * len(load_d2) * np.nanmean(load_d2),
@@ -312,7 +327,9 @@ def recent_values(
     print(
         f"recent_values: of {len(rows)} market days, {gaps['load_d1']} have "
         f"known quarters of D-1 without load (mean of the others), "
-        f"{gaps['last']} no load in the latest known quarter (missing), "
+        f"{gaps['last_earlier']} no load in the latest known quarter (an earlier "
+        f"one of the last {settings['max_last_known_lag_quarters']} used), "
+        f"{gaps['last']} no load in any of them (missing), "
         f"{gaps['energy_d2']} at most {settings['max_missing_quarters_d2']} "
         f"quarters of D-2 without load (energy from the mean of the others), "
         f"{gaps['no_energy']} more (energy missing) "
@@ -365,9 +382,11 @@ def model_features(
     features["weekday"] = local.dt.day_of_week
     features["holiday"] = [int(date in finnish_holidays) for date in local.dt.date]
     for days in lag_days:
-        features[f"load_d{days}_mw"] = lagged_consumption(table, quarters, days)
+        features[f"load_d{days}_mw"] = lagged_consumption(
+            table, quarters, days, settings
+        )
     price = known_values(
-        table, "price_eur_mwh", quarters["timestamp"], quarters["issue_time"]
+        table, "price_eur_mwh", quarters["timestamp"], quarters["issue_time"], settings
     )
     features["price_eur_mwh"] = price
     features["day_mean_price_eur_mwh"] = (

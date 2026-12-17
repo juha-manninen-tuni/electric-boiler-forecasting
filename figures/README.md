@@ -9,3 +9,5 @@ the thesis.
 | --- | --- | --- | --- |
 | `20261216T130203Z/monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261216T130203Z` (benchmarks, the price-rank benchmark included, the three model families of phase A on load in MW, commit `038dec0`) |
 | `20261216T130203Z/model_tests.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261216T130203Z` (Giacomini–White tests against the price-rank benchmark, commit `038dec0`) |
+| `20261216T161639Z/monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261216T161639Z` (group ablation of plan B2: the phase A experiments and four ablation experiments per family, commit `dfabde2`) |
+| `20261216T161639Z/model_tests.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261216T161639Z` (Giacomini–White tests of the phase A pairs, commit `dfabde2`) |
