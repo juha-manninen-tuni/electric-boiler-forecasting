@@ -415,6 +415,11 @@ result:
 Add a decision-log entry that names the phase C run and the findings of C2
 and C3, and write the findings in `docs/findings.md`.
 
+Phase C done (17 December 2026): phase C run `20261217T091758Z` (commit `f55969d`),
+`notebooks/05_winter_bias.ipynb` for C3; decision log and findings of
+17 December 2026. Open for the supervisor: temperature in the models with
+prices, after the January 2026 finding.
+
 ---
 
 ## Phase D. Drift handling

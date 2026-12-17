@@ -747,3 +747,31 @@ later plot style (commits `196e8ea` and `ebffe37`); the numbers come only
 from the run. Results (MW, row `all`): MAE refitted / frozen 145.6 / 173.2
 (LightGBM), 151.8 / 156.1 (LASSO), 169.0 / 159.8 (MLP); mean error −34.7 /
 −127.0, −30.0 / −72.4, −30.4 / −72.9. Findings, 17 December 2026 (C2).
+
+---
+
+## 17 December 2026, phase C closed (C3 and C4)
+
+**Phase C run:** `20261217T091758Z` (commit `f55969d`): the C1 experiments, identical
+to `20261217T083328Z`, and the frozen models of C2, all scored on the same
+40 854 quarters (426 market days).
+
+**C2:** models never refitted after September 2025 under-forecast the
+high-load months (mean error −127, −72 and −73 MW against about −30 MW
+refitted); monthly refitting follows the level growth only partly and
+helps LightGBM most (findings, C2).
+
+**C3:** `notebooks/05_winter_bias.ipynb` (exploration, not a thesis result)
+on the phase C run. January 2026 lay outside the training window of its
+refit: 55 % of its quarters cost more than 100 EUR/MWh (13 % in the window)
+and 42 % were below −10 °C (1 %), but the load was as high as usual. The
+models with prices under-forecast the more the colder it was (−139 to
+−247 MW below −12.5 °C), while LightGBM without prices did not (−43 to
+−4 MW). The winter errors are mostly errors in the daily energy (findings,
+C3).
+
+**Not changed:** temperature in the models with prices. B2 tested it only
+in the models without prices, by the rule fixed before the run; adding it
+now would be a choice made after seeing the results. It is raised with the
+supervisor instead, together with the January 2026 finding. Phase D starts
+from the B3 feature set.

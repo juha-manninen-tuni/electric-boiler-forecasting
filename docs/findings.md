@@ -280,3 +280,28 @@ motivation of phase D.
 **Open questions:** the commissioning dates of D1 on the plot; whether the
 capacity or level normalisation of phase D removes the under-forecast of
 the high-load months without the summer over-forecast.
+
+## 17 December 2026, C3: the models with prices under-forecast in cold weather, when high prices did not mean low load
+
+**Finding:** In January 2026 the prices and temperatures lay outside the
+training window of its refit: 55 % of the quarters cost more than
+100 EUR/MWh (13 % in the window) and 42 % were below −10 °C (1 %), while the
+median load was about the same (318 against 303 MW). Over all validation
+months, the models with prices under-forecast the more the colder the
+forecast quarter was, by 139 to 247 MW below −12.5 °C, whereas LightGBM
+without prices erred by only −43 to −4 MW there. On the six January days
+below −15 °C the daily mean error of the models with prices was −217 to
+−397 MW. The results indicate that the models learned that high prices mean
+low load, which did not hold in the cold, when the boilers ran at high
+prices; this may be explained by heat demand, which has not been tested.
+**Evidence:** run `20261217T091758Z`, commit `f55969d`;
+`notebooks/05_winter_bias.ipynb` (sections 1 and 2). Exploration: before
+the thesis uses these numbers they must come from a table made by
+`scripts/generate_results.py`.
+**Strength:** measurement for the distributions and errors; association
+for the link to price; the heat-demand explanation is an interpretation.
+**Thesis section:** Results: error analysis (RQ3); Discussion: value of
+price information (RQ1) and heat demand.
+**Open questions:** whether temperature belongs in the models with prices
+(B2 tested it only without prices); to be discussed with the supervisor
+before phase D, together with the perfect temperature diagnostic of C1.
