@@ -479,10 +479,12 @@ Caveats for the thesis:
   public at the issue time. Where the source gives only a season or a year,
   or was published late, the step lags the real start by up to months.
 
-Code: `features.capacity_from_steps(days, steps)` returns the cumulative
-`Capacity MW` of the rows with a `Step date` on or before each
-market day. Test: with one new boiler, the capacity is the old sum the day
-before and the new sum from that date.
+Code (done, 17 December 2026): `features.read_capacity_steps(path)` and
+`features.capacity_from_steps(days, steps, issue_days_before)`, which
+returns the cumulative `Capacity MW` of the rows with a `Step date` before
+the issue day of each market day: a source dated D-1 may appear after the
+issue time, so it counts from market day D+1. Test: with one new boiler,
+the capacity is the old sum up to its issue day and the new sum after it.
 
 ### D2. Capacity normalisation
 

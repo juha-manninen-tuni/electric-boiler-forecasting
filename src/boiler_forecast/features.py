@@ -9,6 +9,8 @@ UTC), so market day D runs from 01:00 on D to 01:00 on D+1 in Finnish time.
 Days are naive dates (pandas Timestamps at midnight without a time zone).
 """
 
+from pathlib import Path
+
 import holidays
 import numpy as np
 import pandas as pd
@@ -412,6 +414,40 @@ def model_features(
         "sum"
     )
     return pd.concat([features, recent_values(table, quarters, settings)], axis=1)
+
+
+def read_capacity_steps(path: Path) -> pd.DataFrame:
+    """The capacity steps of docs/boiler_capacity_steps.csv (plan D1), one
+    row per project with a `Step date`: columns `step_date` and
+    `capacity_mw`. Projects without a step date (planned, not confirmed) and
+    the footnote row are left out; prints how many projects."""
+    table = pd.read_csv(path, sep=";", encoding="utf-8-sig")
+    projects = table[table["Capacity MW"].notna()]
+    dated = projects[projects["Step date"].notna()]
+    print(
+        f"read_capacity_steps: {len(dated)} of {len(projects)} rows have a step "
+        f"date; the others are planned and not counted"
+    )
+    return pd.DataFrame(
+        {
+            "step_date": pd.to_datetime(dated["Step date"]).to_numpy(),
+            "capacity_mw": dated["Capacity MW"].astype(float).to_numpy(),
+        }
+    )
+
+
+def capacity_from_steps(
+    days: pd.Series, steps: pd.DataFrame, issue_days_before: int
+) -> np.ndarray:
+    """The boiler capacity (MW) known at the issue time of each market day
+    in `days`: the sum of `capacity_mw` of the `steps` (read_capacity_steps)
+    dated before the issue day. A step date is the day its source was
+    public, at an unknown hour, so a step dated on the issue day D-1 is
+    counted only from market day D+1 on (with `issue_days_before` 1)."""
+    issue_day = days - pd.Timedelta(days=issue_days_before)
+    dates = steps["step_date"].to_numpy()
+    mw = steps["capacity_mw"].to_numpy()
+    return np.array([mw[dates < day].sum() for day in issue_day.to_numpy()])
 
 
 # The load features in MW of model_features, which the level-relative

@@ -7,6 +7,7 @@ import pytest
 from boiler_forecast.features import (
     LOAD_MW_FEATURES,
     REALISED_TEMPERATURE,
+    capacity_from_steps,
     experiment_columns,
     experiment_inputs,
     forecast_quarters,
@@ -19,6 +20,7 @@ from boiler_forecast.features import (
     model_features,
     price_rank,
     published_at,
+    read_capacity_steps,
     same_clock_time_before,
     to_level_relative,
 )
@@ -550,3 +552,31 @@ def test_experiment_without_prices_may_not_list_a_price_group():
             GROUPS,
             ["basic_prices"],
         )
+
+
+def test_capacity_counts_a_new_boiler_from_the_day_after_its_issue_day():
+    # A 60 MW boiler whose source was public on 10 March 2026: the forecast of
+    # 11 March, issued on 10 March, cannot rely on it; that of 12 March can.
+    steps = pd.DataFrame(
+        {
+            "step_date": pd.to_datetime(["2025-10-28", "2026-03-10"]),
+            "capacity_mw": [1000.0, 60.0],
+        }
+    )
+    days = pd.Series(pd.to_datetime(["2026-03-10", "2026-03-11", "2026-03-12"]))
+    assert list(capacity_from_steps(days, steps, 1)) == [1000.0, 1000.0, 1060.0]
+
+
+def test_read_capacity_steps_keeps_only_the_dated_rows(tmp_path, capsys):
+    path = tmp_path / "steps.csv"
+    path.write_text(
+        "Location;Capacity MW;Step date\n"
+        "A;60;2025-08-19\n"
+        "B;100;\n"
+        "* Planned commissioning year;;\n",
+        encoding="utf-8-sig",
+    )
+    steps = read_capacity_steps(path)
+    assert list(steps["capacity_mw"]) == [60.0]
+    assert steps["step_date"].iloc[0] == pd.Timestamp("2025-08-19")
+    assert "1 of 2 rows have a step date" in capsys.readouterr().out
