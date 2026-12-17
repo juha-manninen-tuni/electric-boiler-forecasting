@@ -611,7 +611,8 @@ near 0.05 with caution.
 
 Then choose the final setup for each family: the phase C version or one
 drift-handling method. Write the rule in the decision log before the phase D
-runs. Suggested rule, to be confirmed:
+runs. Suggested rule, confirmed unchanged after the phase D run (decision
+log, 17 December 2026):
 
 - The with-prices pair decides, because the with-prices setup is the one
   carried on to TK2 (E1). A method is eligible for a family if its

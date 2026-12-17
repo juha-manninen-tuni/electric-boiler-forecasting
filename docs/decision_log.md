@@ -977,3 +977,38 @@ caution):
 
 No phase D choice is made here: which setups are frozen for the test
 period is decided in E1/E2.
+
+## 17 December 2026, D5: final setup of each family (rule confirmed after the run)
+
+**Rule:** the rule suggested in the plan (D5), unchanged. The with-prices
+pair decides; a method is eligible if its Giacomini-White p-value against
+the phase C with-prices experiment is below 0.05; if both methods are
+eligible, the lower 15-minute MAE over the validation months wins; if
+neither is, the family keeps its phase C version; the without-prices model
+uses the same method; the two-stage model is a diagnostic, not a family.
+
+**Slip, recorded as it happened:** the plan asks for the rule to be logged
+before the phase D run. It was not. The rule stood in the plan, marked "to
+be confirmed", from commit `8c930d0` (16 December 2026), before the phase
+D run (`20261217T115627Z`, commit `c16be42`, 17 December 2026). It was
+confirmed after the results were seen, without any change, because
+changing it then would have been a choice made on the validation months.
+
+**Result** (run `20261217T115627Z`, `model_tests.csv`):
+
+| Family | Normalised (D2) | Level-relative (D3) | Final setup |
+| --- | --- | --- | --- |
+| LightGBM | p = 0.008, eligible | p = 1.0 | `lightgbm_{without,with}_prices_normalised` |
+| MLP | p = 0.003, eligible | p = 1.0 | `mlp_{without,with}_prices_normalised` |
+| LASSO | p = 1.0 | p = 0.098 | `lasso_{without,with}_prices` (phase C) |
+
+**Multiple testing (for the thesis):** the rule applies p < 0.05 to each of
+the 14 phase D tests. With a Holm correction over the 14, the MLP pair
+still passes (adjusted p = 0.042), but the LightGBM pair does not (0.102).
+The rule is kept as it is, but the thesis must say this, so that the
+LightGBM choice is not presented as stronger than it is; the test period
+shows whether it holds.
+
+**180-day window:** not run. Phases B to D already made enough tests after
+seeing validation results; if it is run later, it is reported only as a
+robustness check and chooses nothing.

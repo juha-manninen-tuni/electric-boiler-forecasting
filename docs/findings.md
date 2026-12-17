@@ -409,3 +409,20 @@ two-stage pairs, read with caution (14 tests).
 **Thesis section:** Results: drift handling and value of price
 information (RQ1); Results: error analysis (RQ3).
 **Open questions:** none.
+
+## 17 December 2026, D5: capacity normalisation is chosen for LightGBM and the MLP, but only the MLP choice survives a Holm correction
+
+**Finding:** By the D5 rule (p < 0.05 on the with-prices pair), LightGBM
+and the MLP take capacity normalisation and LASSO keeps its phase C
+version. With a Holm correction over the 14 phase D tests, the MLP pair
+still passes (adjusted p = 0.042), the LightGBM pair does not (0.102). The
+LightGBM choice is therefore weaker evidence than the MLP choice; the test
+period shows whether either holds.
+**Evidence:** run `20261217T115627Z`, commit `c16be42`;
+`figures/20261217T115627Z/model_tests.csv`; Holm adjustment computed from
+its 14 phase D p-values (decision log, D5 final setup).
+**Strength:** test; the rule was confirmed after the results were seen
+(decision log), though written before them.
+**Thesis section:** Methods: model selection; Results: drift handling
+(RQ1); Discussion: limitations.
+**Open questions:** none.
