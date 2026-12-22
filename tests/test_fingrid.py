@@ -44,4 +44,4 @@ def test_gaps_are_not_filled(tmp_path):
         + "2025-01-15T00:00:00.000Z,2025-01-15T00:01:00.000Z,120.1\n"
         + "2025-01-15T00:05:00.000Z,2025-01-15T00:06:00.000Z,125.6\n"
     )
-    assert len(read_fingrid(path, "boiler_consumption_mw")) == 2
+    assert len(read_fingrid(path, "boiler_load_mw")) == 2

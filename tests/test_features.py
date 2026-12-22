@@ -14,7 +14,7 @@ from boiler_forecast.features import (
     from_level_relative,
     from_normalised,
     known_values,
-    lagged_consumption,
+    lagged_load,
     load_level,
     market_day,
     market_day_quarters,
@@ -52,7 +52,7 @@ def quarter_table(start: str, end: str, seed: int = 0) -> pd.DataFrame:
     timestamps = pd.date_range(start, end, freq="15min", tz="UTC")
     rng = np.random.default_rng(seed)
     columns = [
-        "consumption_mw",
+        "load_mw",
         "price_eur_mwh",
         "wind_forecast_mw",
         "wind_mw",
@@ -116,7 +116,7 @@ def test_wind_forecast_of_the_last_market_hour_is_published_after_the_issue_time
 def test_load_of_a_quarter_is_published_the_load_delay_after_its_end():
     timestamps = pd.Series([utc("2025-01-14 11:30"), utc("2025-01-14 11:45")])
     published = published_at(pd.DataFrame({"timestamp": timestamps}), FEATURES)
-    assert list(published["consumption_mw"]) == [
+    assert list(published["load_mw"]) == [
         utc("2025-01-14 12:00"),
         utc("2025-01-14 12:15"),
     ]
@@ -165,17 +165,17 @@ def test_whole_day_lag_to_a_repeated_clock_time_uses_the_first(forecast, lagged)
     assert same_clock_time_before(timestamps, 7).iloc[0] == utc(lagged)
 
 
-def test_lagged_consumption_is_missing_where_the_load_is_missing():
+def test_lagged_load_is_missing_where_the_load_is_missing():
     table = quarter_table("2025-01-01 00:00", "2025-01-03 23:45")
-    table.loc[table["timestamp"] == utc("2025-01-01 05:00"), "consumption_mw"] = np.nan
+    table.loc[table["timestamp"] == utc("2025-01-01 05:00"), "load_mw"] = np.nan
     quarters = forecast_quarters([pd.Timestamp("2025-01-03")], 1, 12)
     lagged_quarters = [utc("2025-01-03 05:00"), utc("2025-01-03 05:15")]
     quarters = quarters[quarters["timestamp"].isin(lagged_quarters)]
-    lagged = lagged_consumption(table, quarters, 2, FEATURES)
+    lagged = lagged_load(table, quarters, 2, FEATURES)
     assert np.isnan(lagged[0])
     assert (
         lagged[1]
-        == table.set_index("timestamp").loc[utc("2025-01-01 05:15"), "consumption_mw"]
+        == table.set_index("timestamp").loc[utc("2025-01-01 05:15"), "load_mw"]
     )
 
 
@@ -183,7 +183,7 @@ def test_lag_of_one_day_is_refused_because_day_before_is_not_complete():
     table = quarter_table("2025-01-01 00:00", "2025-01-03 23:45")
     quarters = forecast_quarters([pd.Timestamp("2025-01-03")], 1, 12)
     with pytest.raises(ValueError, match="not known at the issue time"):
-        lagged_consumption(table, quarters, 1, FEATURES)
+        lagged_load(table, quarters, 1, FEATURES)
 
 
 def change_unpublished(table: pd.DataFrame, issue_time: pd.Timestamp) -> pd.DataFrame:
@@ -215,15 +215,11 @@ def test_features_use_only_data_published_by_the_issue_time(day):
     for start in (issue_time, issue_time - pd.Timedelta(minutes=15)):
         unpublished = table["timestamp"] == start
         assert (
-            changed.loc[unpublished, "consumption_mw"]
-            != table.loc[unpublished, "consumption_mw"]
+            changed.loc[unpublished, "load_mw"] != table.loc[unpublished, "load_mw"]
         ).all()
     # The quarter before it is published exactly at the issue time.
     published = table["timestamp"] == issue_time - pd.Timedelta(minutes=30)
-    assert (
-        changed.loc[published, "consumption_mw"]
-        == table.loc[published, "consumption_mw"]
-    ).all()
+    assert (changed.loc[published, "load_mw"] == table.loc[published, "load_mw"]).all()
 
     before = model_features(table, quarters, BENCHMARK_DAYS, FEATURES)
     after = model_features(changed, quarters, BENCHMARK_DAYS, FEATURES)
@@ -232,8 +228,8 @@ def test_features_use_only_data_published_by_the_issue_time(day):
     pd.testing.assert_frame_equal(before, after)
     for days in BENCHMARK_DAYS:
         np.testing.assert_array_equal(
-            lagged_consumption(table, quarters, days, FEATURES),
-            lagged_consumption(changed, quarters, days, FEATURES),
+            lagged_load(table, quarters, days, FEATURES),
+            lagged_load(changed, quarters, days, FEATURES),
         )
 
 
@@ -242,7 +238,7 @@ def test_load_level_is_the_mean_over_market_days_d8_to_d2_across_a_dst_change():
     # window of 1 November 2025 is 24 to 30 October, where the 26th has 100
     # quarters, so the level is weighted by the quarters of each day.
     table = quarter_table("2025-10-15 00:00", "2025-11-02 00:00")
-    table["consumption_mw"] = market_day(table["timestamp"]).dt.day.astype(float)
+    table["load_mw"] = market_day(table["timestamp"]).dt.day.astype(float)
     quarters = forecast_quarters([pd.Timestamp("2025-11-01")], 1, 12)
     level = load_level(table, quarters, *LEVEL_DAYS, FEATURES)
     days = np.arange(24, 31)
@@ -252,11 +248,11 @@ def test_load_level_is_the_mean_over_market_days_d8_to_d2_across_a_dst_change():
 
 def test_load_level_is_the_mean_of_the_quarters_with_load():
     table = quarter_table("2025-01-01 00:00", "2025-01-20 00:00")
-    table["consumption_mw"] = 10.0
+    table["load_mw"] = 10.0
     # A whole missing day in the window of 15 January (7 to 13 January).
     day = market_day(table["timestamp"])
-    table.loc[day == pd.Timestamp("2025-01-10"), "consumption_mw"] = np.nan
-    table.loc[day == pd.Timestamp("2025-01-11"), "consumption_mw"] = 40.0
+    table.loc[day == pd.Timestamp("2025-01-10"), "load_mw"] = np.nan
+    table.loc[day == pd.Timestamp("2025-01-11"), "load_mw"] = 40.0
     quarters = forecast_quarters([pd.Timestamp("2025-01-15")], 1, 12)
     level = load_level(table, quarters, *LEVEL_DAYS, FEATURES)
     # Six days with load, one of them at 40 MW.
@@ -270,7 +266,7 @@ def level_relative_setup(
     their recent level over market days D-8 to D-2."""
     quarters = forecast_quarters([pd.Timestamp(day) for day in days], 1, 12)
     features = model_features(table, quarters, BENCHMARK_DAYS, FEATURES)
-    load = table.set_index("timestamp")["consumption_mw"]
+    load = table.set_index("timestamp")["load_mw"]
     frame = pd.concat([quarters, features], axis=1).assign(
         actual_mw=load.reindex(quarters["timestamp"]).to_numpy()
     )
@@ -285,7 +281,7 @@ def test_level_relative_target_keeps_the_daily_pattern_when_the_level_doubles():
     table = quarter_table("2025-01-01 00:00", "2025-02-05 00:00")
     day = market_day(table["timestamp"])
     base = np.where(day < pd.Timestamp("2025-01-15"), 100.0, 200.0)
-    table["consumption_mw"] = table.groupby(day).cumcount() + base
+    table["load_mw"] = table.groupby(day).cumcount() + base
     frame, level = level_relative_setup(table, ["2025-01-12", "2025-02-02"])
     relative = to_level_relative(frame, level)
     before = relative[frame["market_day"] == pd.Timestamp("2025-01-12")]
@@ -301,7 +297,7 @@ def test_level_relative_energy_d2_uses_the_quarters_of_d2():
     # A constant load of 10 MW: on 28 October 2025, D-2 (26 October) has 100
     # quarters, so energy_d2 is 25 h × 10 MW and every relative input is 0.
     table = quarter_table("2025-10-15 00:00", "2025-10-30 00:00")
-    table["consumption_mw"] = 10.0
+    table["load_mw"] = 10.0
     frame, level = level_relative_setup(table, ["2025-10-28"])
     assert np.array_equal(frame["energy_d2_mwh"], np.full(len(frame), 250.0))
     relative = to_level_relative(frame, level)
@@ -400,7 +396,7 @@ def test_load_d1_known_mean_uses_the_quarters_of_d1_published_by_the_issue_time(
     issue = pd.Timestamp(day) - pd.Timedelta(days=1) + pd.Timedelta(hours=12)
     known = in_range(table, d1_start, str(issue - pd.Timedelta(minutes=15)))
     assert known.sum() == (51 if day.startswith("2025-01") else 55)
-    table["consumption_mw"] = np.where(known, 1.0, 1000.0)
+    table["load_mw"] = np.where(known, 1.0, 1000.0)
     features = features_of(table, day)
     assert (features["load_d1_known_mean_mw"] == 1.0).all()
 
@@ -408,10 +404,10 @@ def test_load_d1_known_mean_uses_the_quarters_of_d1_published_by_the_issue_time(
 def test_load_last_known_is_the_latest_quarter_published_by_the_issue_time():
     table = quarter_table("2025-01-01 00:00", "2025-01-20 00:00")
     # 11:30 to 11:45 UTC is published at 12:00, the issue time.
-    table.loc[table["timestamp"] == utc("2025-01-14 11:30"), "consumption_mw"] = 42.0
+    table.loc[table["timestamp"] == utc("2025-01-14 11:30"), "load_mw"] = 42.0
     assert (features_of(table, "2025-01-15")["load_last_known_mw"] == 42.0).all()
     # With a delay of an hour, the latest published quarter is 10:45 to 11:00.
-    table.loc[table["timestamp"] == utc("2025-01-14 10:45"), "consumption_mw"] = 7.0
+    table.loc[table["timestamp"] == utc("2025-01-14 10:45"), "load_mw"] = 7.0
     quarters = forecast_quarters([pd.Timestamp("2025-01-15")], 1, 12)
     hour = {**FEATURES, "load_delay_minutes": 60}
     features = model_features(table, quarters, BENCHMARK_DAYS, hour)
@@ -420,16 +416,16 @@ def test_load_last_known_is_the_latest_quarter_published_by_the_issue_time():
 
 def test_load_last_known_falls_back_at_most_an_hour(capsys):
     table = quarter_table("2025-01-01 00:00", "2025-01-20 00:00")
-    table.loc[table["timestamp"] == utc("2025-01-14 11:15"), "consumption_mw"] = 42.0
+    table.loc[table["timestamp"] == utc("2025-01-14 11:15"), "load_mw"] = 42.0
     # The latest published quarter, 11:30 UTC, has no load: 11:15 is used.
-    table.loc[table["timestamp"] == utc("2025-01-14 11:30"), "consumption_mw"] = np.nan
+    table.loc[table["timestamp"] == utc("2025-01-14 11:30"), "load_mw"] = np.nan
     assert (features_of(table, "2025-01-15")["load_last_known_mw"] == 42.0).all()
     assert "1 no load in the latest known quarter" in capsys.readouterr().out
     # The last hour, 10:45 to 11:45 UTC, without load: missing, although 10:30
     # has one.
-    table.loc[
-        in_range(table, "2025-01-14 10:45", "2025-01-14 11:30"), "consumption_mw"
-    ] = np.nan
+    table.loc[in_range(table, "2025-01-14 10:45", "2025-01-14 11:30"), "load_mw"] = (
+        np.nan
+    )
     assert features_of(table, "2025-01-15")["load_last_known_mw"].isna().all()
     assert "1 no load in any of them (missing)" in capsys.readouterr().out
 
@@ -437,20 +433,18 @@ def test_load_last_known_falls_back_at_most_an_hour(capsys):
 def test_energy_d2_covers_the_100_quarters_and_allows_a_few_missing(capsys):
     # Market day 28 October 2025: D-2 is 26 October, with 100 quarters.
     table = quarter_table("2025-10-15 00:00", "2025-10-30 00:00")
-    table["consumption_mw"] = 4.0
+    table["load_mw"] = 4.0
     energy = 0.25 * 4.0 * 100
     assert (features_of(table, "2025-10-28")["energy_d2_mwh"] == energy).all()
     # Four quarters without load: the mean of the other 96 stands for them.
     gap = in_range(table, "2025-10-26 12:00", "2025-10-26 13:00")
-    table.loc[gap, "consumption_mw"] = np.nan
-    table.loc[
-        in_range(table, "2025-10-26 14:00", "2025-10-26 15:00"), "consumption_mw"
-    ] = 8.0
+    table.loc[gap, "load_mw"] = np.nan
+    table.loc[in_range(table, "2025-10-26 14:00", "2025-10-26 15:00"), "load_mw"] = 8.0
     expected = 0.25 * 100 * (92 * 4.0 + 4 * 8.0) / 96
     assert np.allclose(features_of(table, "2025-10-28")["energy_d2_mwh"], expected)
     assert "1 at most 4 quarters of D-2 without load" in capsys.readouterr().out
     # A fifth quarter without load: missing.
-    table.loc[table["timestamp"] == utc("2025-10-26 16:00"), "consumption_mw"] = np.nan
+    table.loc[table["timestamp"] == utc("2025-10-26 16:00"), "load_mw"] = np.nan
     assert features_of(table, "2025-10-28")["energy_d2_mwh"].isna().all()
 
 
@@ -599,7 +593,7 @@ def test_running_max_proxy_uses_days_up_to_d2_and_never_falls():
     # 10 MW every day except 50 MW on market day 12 January 2025.
     table = quarter_table("2025-01-01 00:00", "2025-01-25 00:00")
     day = market_day(table["timestamp"])
-    table["consumption_mw"] = np.where(day == pd.Timestamp("2025-01-12"), 50.0, 10.0)
+    table["load_mw"] = np.where(day == pd.Timestamp("2025-01-12"), 50.0, 10.0)
     quarters = forecast_quarters(list(pd.date_range("2025-01-10", "2025-01-16")), 1, 12)
     proxy = pd.Series(running_max_proxy(table, quarters, 0.99, FEATURES))
     by_day = proxy.groupby(quarters["market_day"]).first()
@@ -619,7 +613,7 @@ def test_running_max_proxy_needs_consecutive_days():
 
 def test_normalised_inputs_are_divided_by_the_proxy_and_the_inverse_is_exact():
     table = quarter_table("2025-10-15 00:00", "2025-10-30 00:00")
-    table["consumption_mw"] = 10.0
+    table["load_mw"] = 10.0
     frame, _ = level_relative_setup(table, ["2025-10-28"])
     proxy = np.full(len(frame), 4.0)
     normalised = to_normalised(frame, proxy, 1.0)

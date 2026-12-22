@@ -83,7 +83,7 @@ def build_quarter_hourly_table(
     """Join all sources into one row per UTC quarter-hour of the boiler data.
 
     `boiler`, `prices`, `wind_forecast` and `wind` are the tables of the
-    readers, with value columns `consumption_mw`, `price_eur_mwh`,
+    readers, with value columns `load_mw`, `price_eur_mwh`,
     `wind_forecast_mw` and `wind_mw`. Each is averaged to quarters with
     quarter_mean, which also adds a `<column>_count` column. The prices are
     hourly up to market day 30 September 2025 and are first repeated in each
@@ -94,7 +94,7 @@ def build_quarter_hourly_table(
     The rows run from the first to the last quarter of boiler data. A source
     that has no value for a quarter leaves it missing; nothing is filled.
     """
-    table = quarter_mean(boiler, "consumption_mw")
+    table = quarter_mean(boiler, "load_mw")
     sources = [
         (repeat_in_quarters(prices, "price"), "price_eur_mwh"),
         (wind_forecast, "wind_forecast_mw"),
@@ -109,20 +109,18 @@ def build_quarter_hourly_table(
 
 
 def mask_short_quarters(table: pd.DataFrame, min_minutes: int) -> pd.DataFrame:
-    """Set the boiler load (`consumption_mw`, MW) to missing in quarters
+    """Set the boiler load (`load_mw`, MW) to missing in quarters
     measured from fewer than `min_minutes` distinct minutes
-    (`consumption_mw_count`).
+    (`load_mw_count`).
 
     The mean of a few minutes may not represent the quarter, so such a quarter
     is treated as unmeasured everywhere: it is not scored, not trained on and
     not used as a lagged feature. Prints how many quarters were changed and
     returns a copy of the table.
     """
-    short = table["consumption_mw"].notna() & (
-        table["consumption_mw_count"] < min_minutes
-    )
+    short = table["load_mw"].notna() & (table["load_mw_count"] < min_minutes)
     table = table.copy()
-    table.loc[short, "consumption_mw"] = float("nan")
+    table.loc[short, "load_mw"] = float("nan")
     print(
         f"mask_short_quarters: {short.sum()} quarters with load measured from "
         f"fewer than {min_minutes} minutes set to missing"

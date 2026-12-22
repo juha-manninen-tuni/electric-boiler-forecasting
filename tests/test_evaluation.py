@@ -86,15 +86,11 @@ def test_training_data_is_published_before_the_first_forecast_of_the_month():
         train = forecast_quarters(fold["train_days"][-1:], 1, 12)
         first = forecast_quarters(fold["forecast_days"][:1], 1, 12)
         issue_time = first["issue_time"].iloc[0]
-        assert (
-            published_at(train, CONFIG["features"])["consumption_mw"] <= issue_time
-        ).all()
+        assert (published_at(train, CONFIG["features"])["load_mw"] <= issue_time).all()
         # The day after the last training day is not complete yet.
         next_day = fold["train_days"][-1] + pd.Timedelta(days=1)
         later = forecast_quarters([next_day], 1, 12)
-        assert (
-            published_at(later, CONFIG["features"])["consumption_mw"] > issue_time
-        ).any()
+        assert (published_at(later, CONFIG["features"])["load_mw"] > issue_time).any()
 
 
 def test_no_fold_forecasts_the_test_period():

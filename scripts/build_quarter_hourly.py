@@ -35,7 +35,7 @@ SOURCES = [
     "fmi_temperature",
 ]
 VALUES = [
-    "consumption_mw",
+    "load_mw",
     "price_eur_mwh",
     "wind_forecast_mw",
     "wind_mw",
@@ -53,7 +53,7 @@ if __name__ == "__main__":
         read_hourly_temperatures(files["fmi_temperature"]),
         config["temperature_backups"],
     )
-    boiler = read_fingrid(files["fingrid_371"][0], "consumption_mw")
+    boiler = read_fingrid(files["fingrid_371"][0], "load_mw")
     table = build_quarter_hourly_table(
         boiler=boiler,
         prices=read_day_ahead_prices(files["entsoe_a44_fi"]),
@@ -78,7 +78,7 @@ if __name__ == "__main__":
     # minute; quarter_mean averages them to one minute.
     shared = boiler["timestamp"].dt.floor("min").duplicated(keep=False).sum()
     print(f"\nBoiler values that share a start minute with another: {shared}")
-    partial = table["consumption_mw_count"].between(1, 14).sum()
+    partial = table["load_mw_count"].between(1, 14).sum()
     print(f"Quarters with 1 to 14 of the 15 boiler minutes: {partial}")
     missing_weight = table["temperature_missing_weight"]
     print(

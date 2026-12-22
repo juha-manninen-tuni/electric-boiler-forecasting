@@ -74,7 +74,7 @@ def published_at(table: pd.DataFrame, settings: dict) -> pd.DataFrame:
     use a value only if its publication time is at or before the issue time.
     `settings` is the config's `features`, which holds the publication delays.
 
-    - `consumption_mw` (Fingrid 371): updated every minute, so a quarter is
+    - `load_mw` (Fingrid 371): updated every minute, so a quarter is
       complete at its end and taken as public `settings["load_delay_minutes"]`
       later. Fingrid documents no publication delay, so the config sets a
       conservative one. Every load-derived feature, benchmark and training
@@ -100,7 +100,7 @@ def published_at(table: pd.DataFrame, settings: dict) -> pd.DataFrame:
     temperature_delay = pd.Timedelta(hours=settings["temperature_delay_hours"])
     return pd.DataFrame(
         {
-            "consumption_mw": timestamps + pd.Timedelta(minutes=15) + load_delay,
+            "load_mw": timestamps + pd.Timedelta(minutes=15) + load_delay,
             "price_eur_mwh": (price_day_before + pd.Timedelta(hours=13, minutes=45))
             .dt.tz_localize(HELSINKI)
             .dt.tz_convert("UTC"),
@@ -162,7 +162,7 @@ def known_values(
     return values.reindex(timestamps).to_numpy()
 
 
-def lagged_consumption(
+def lagged_load(
     table: pd.DataFrame, quarters: pd.DataFrame, days: int, settings: dict
 ) -> np.ndarray:
     """Boiler load (MW) at the same Finnish clock time `days` days before each
@@ -173,9 +173,7 @@ def lagged_consumption(
     lagged quarter is published after the issue time of its forecast.
     """
     lagged = same_clock_time_before(quarters["timestamp"], days)
-    return known_values(
-        table, "consumption_mw", lagged, quarters["issue_time"], settings
-    )
+    return known_values(table, "load_mw", lagged, quarters["issue_time"], settings)
 
 
 def load_level(
@@ -211,9 +209,7 @@ def load_level(
             freq="15min",
             inclusive="left",
         ).tz_convert("UTC")
-        load = known_values(
-            table, "consumption_mw", pd.Series(window), issue_time, settings
-        )
+        load = known_values(table, "load_mw", pd.Series(window), issue_time, settings)
         with_gaps += bool(np.isnan(load).any())
         levels[day] = np.nan if np.isnan(load).all() else np.nanmean(load)
     print(
@@ -294,11 +290,11 @@ def recent_values(
                 inclusive="left",
             )
         )
-        load_d1 = known_values(table, "consumption_mw", d1, issue, settings)
+        load_d1 = known_values(table, "load_mw", d1, issue, settings)
         # The last published quarters of D-1, the latest last.
         recent = load_d1[-settings["max_last_known_lag_quarters"] :]
         with_load = recent[~np.isnan(recent)]
-        load_d2 = known_values(table, "consumption_mw", d2, issue, settings)
+        load_d2 = known_values(table, "load_mw", d2, issue, settings)
         price_d2 = known_values(table, "price_eur_mwh", d2, issue, settings)
         temperature = known_values(
             table, "national_weighted_temperature_c", hours, issue, settings
@@ -358,7 +354,7 @@ def model_features(
       Midsummer and Christmas Eves, from the `holidays` package. Known in
       advance.
     - `load_d<days>_mw`: the load at the same Finnish clock time `days` days
-      before (see lagged_consumption), for each of `lag_days`.
+      before (see lagged_load), for each of `lag_days`.
     - `price_eur_mwh`: the day-ahead price of the quarter (before 1 October
       2025 the price of its hour), and `day_mean_price_eur_mwh`: the mean
       price over the quarters of market day D. Both are published at 12:45
@@ -394,9 +390,7 @@ def model_features(
     features["weekday"] = local.dt.day_of_week
     features["holiday"] = [int(date in finnish_holidays) for date in local.dt.date]
     for days in lag_days:
-        features[f"load_d{days}_mw"] = lagged_consumption(
-            table, quarters, days, settings
-        )
+        features[f"load_d{days}_mw"] = lagged_load(table, quarters, days, settings)
     price = known_values(
         table, "price_eur_mwh", quarters["timestamp"], quarters["issue_time"], settings
     )
@@ -480,9 +474,7 @@ def running_max_proxy(
     proxy = {}
     for day, issue_time in issue_times.items():
         day_2 = market_day_starts(day - pd.Timedelta(days=2))
-        load = known_values(
-            table, "consumption_mw", pd.Series(day_2), issue_time, settings
-        )
+        load = known_values(table, "load_mw", pd.Series(day_2), issue_time, settings)
         if not np.isnan(load).all():
             running = np.fmax(running, np.nanquantile(load, quantile))
         proxy[day] = running

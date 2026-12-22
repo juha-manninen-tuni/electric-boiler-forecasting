@@ -22,7 +22,7 @@ def table(column: str, start: str, periods: int, freq: str, values) -> pd.DataFr
 
 
 def test_sources_are_aligned_on_the_boiler_quarters():
-    boiler = table("consumption_mw", "2025-01-01 00:00", 30, "min", [100.0] * 30)
+    boiler = table("load_mw", "2025-01-01 00:00", 30, "min", [100.0] * 30)
     # Hourly prices, as before 1 October 2025; the hour before the boiler data
     # is dropped.
     prices = table("price_eur_mwh", "2024-12-31 23:00", 2, "h", [7.0, 8.0])
@@ -40,7 +40,7 @@ def test_sources_are_aligned_on_the_boiler_quarters():
     assert list(quarters["timestamp"]) == list(
         pd.date_range("2025-01-01 00:00", periods=2, freq="15min", tz="UTC")
     )
-    assert list(quarters["consumption_mw"]) == [100.0, 100.0]
+    assert list(quarters["load_mw"]) == [100.0, 100.0]
     assert list(quarters["price_eur_mwh"]) == [8.0, 8.0]
     assert list(quarters["wind_forecast_mw"]) == [1000.0, 1000.0]
     assert quarters["wind_mw"].iloc[0] == 900.0
@@ -103,47 +103,47 @@ def test_irregular_timestamps_raise():
 
 def series(starts: list[str], values: list[float]) -> pd.DataFrame:
     return pd.DataFrame(
-        {"timestamp": pd.to_datetime(starts, utc=True), "consumption_mw": values}
+        {"timestamp": pd.to_datetime(starts, utc=True), "load_mw": values}
     )
 
 
 def test_minutes_are_averaged_to_the_quarter_they_start_in():
     starts = pd.date_range("2025-10-01 00:00", periods=17, freq="min")
     data = series(list(starts.astype(str)), [1.0] * 15 + [4.0, 6.0])
-    quarters = quarter_mean(data, "consumption_mw")
+    quarters = quarter_mean(data, "load_mw")
     assert list(quarters["timestamp"]) == [
         pd.Timestamp("2025-10-01 00:00", tz="UTC"),
         pd.Timestamp("2025-10-01 00:15", tz="UTC"),
     ]
-    assert list(quarters["consumption_mw"]) == [1.0, 5.0]
-    assert list(quarters["consumption_mw_count"]) == [15, 2]
+    assert list(quarters["load_mw"]) == [1.0, 5.0]
+    assert list(quarters["load_mw_count"]) == [15, 2]
 
 
 def test_quarters_without_values_stay_missing_and_partial_quarters_are_counted():
     starts = ["2025-01-01 00:00", "2025-01-01 00:05", "2025-01-01 00:30"]
     data = series(starts, [2, 4, 8])
-    quarters = quarter_mean(data, "consumption_mw")
+    quarters = quarter_mean(data, "load_mw")
     assert len(quarters) == 3
-    assert quarters["consumption_mw"].iloc[0] == 3
-    assert np.isnan(quarters["consumption_mw"].iloc[1])
-    assert list(quarters["consumption_mw_count"]) == [2, 0, 1]
+    assert quarters["load_mw"].iloc[0] == 3
+    assert np.isnan(quarters["load_mw"].iloc[1])
+    assert list(quarters["load_mw_count"]) == [2, 0, 1]
 
 
 def test_seconds_offset_values_count_in_the_quarter_they_start_in():
     data = series(["2025-03-14 05:59:54", "2025-03-14 06:00:54"], [70.0, 65.0])
-    quarters = quarter_mean(data, "consumption_mw")
+    quarters = quarter_mean(data, "load_mw")
     assert list(quarters["timestamp"]) == [
         pd.Timestamp("2025-03-14 05:45", tz="UTC"),
         pd.Timestamp("2025-03-14 06:00", tz="UTC"),
     ]
-    assert list(quarters["consumption_mw"]) == [70.0, 65.0]
+    assert list(quarters["load_mw"]) == [70.0, 65.0]
 
 
 def test_quarters_are_utc_across_a_dst_change():
     # Finnish clocks jump from 03:00 to 04:00 at 01:00 UTC on 30 March 2025.
     starts = ["2025-03-30 00:45", "2025-03-30 01:00", "2025-03-30 01:15"]
     data = series(starts, [1, 2, 3])
-    quarters = quarter_mean(data, "consumption_mw")
+    quarters = quarter_mean(data, "load_mw")
     assert list(quarters["timestamp"]) == list(
         pd.date_range("2025-03-30 00:45", periods=3, freq="15min", tz="UTC")
     )
@@ -151,9 +151,9 @@ def test_quarters_are_utc_across_a_dst_change():
 
 def test_two_values_in_the_same_minute_count_as_one_minute_with_their_mean():
     data = series(["2025-03-14 05:00:15", "2025-03-14 05:00:45"], [10.0, 20.0])
-    quarters = quarter_mean(data, "consumption_mw")
-    assert list(quarters["consumption_mw"]) == [15.0]
-    assert list(quarters["consumption_mw_count"]) == [1]
+    quarters = quarter_mean(data, "load_mw")
+    assert list(quarters["load_mw"]) == [15.0]
+    assert list(quarters["load_mw_count"]) == [1]
 
 
 def test_duplicated_minutes_do_not_get_extra_weight():
@@ -166,23 +166,23 @@ def test_duplicated_minutes_do_not_get_extra_weight():
     data = pd.DataFrame(
         {
             "timestamp": pd.DatetimeIndex(starts).tz_localize("UTC"),
-            "consumption_mw": [0.0] * 15 + [120.0] * 4,
+            "load_mw": [0.0] * 15 + [120.0] * 4,
         }
     )
-    quarters = quarter_mean(data, "consumption_mw")
-    assert quarters["consumption_mw"].iloc[0] == pytest.approx(16.0)
-    assert quarters["consumption_mw_count"].iloc[0] == 15
+    quarters = quarter_mean(data, "load_mw")
+    assert quarters["load_mw"].iloc[0] == pytest.approx(16.0)
+    assert quarters["load_mw_count"].iloc[0] == 15
 
 
 def test_mask_short_quarters_masks_only_quarters_with_too_few_minutes():
     quarters = pd.DataFrame(
         {
             "timestamp": pd.date_range("2025-01-01", periods=4, freq="15min", tz="UTC"),
-            "consumption_mw": [100.0, 200.0, 300.0, np.nan],
-            "consumption_mw_count": [15, 11, 12, 0],
+            "load_mw": [100.0, 200.0, 300.0, np.nan],
+            "load_mw_count": [15, 11, 12, 0],
         }
     )
     masked = mask_short_quarters(quarters, 12)
-    assert masked["consumption_mw"].isna().tolist() == [False, True, False, True]
-    assert masked["consumption_mw"].iloc[2] == 300.0
-    assert quarters["consumption_mw"].iloc[1] == 200.0  # the input is not changed
+    assert masked["load_mw"].isna().tolist() == [False, True, False, True]
+    assert masked["load_mw"].iloc[2] == 300.0
+    assert quarters["load_mw"].iloc[1] == 200.0  # the input is not changed

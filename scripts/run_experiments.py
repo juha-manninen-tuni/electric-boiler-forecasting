@@ -37,7 +37,7 @@ from boiler_forecast.features import (
     forecast_quarters,
     from_level_relative,
     from_normalised,
-    lagged_consumption,
+    lagged_load,
     load_level,
     model_features,
     running_max_proxy,
@@ -111,8 +111,8 @@ if __name__ == "__main__":
         list(days), forecast["issue_days_before"], forecast["issue_hour_utc"]
     )
     actual = table.set_index("timestamp").reindex(quarters["timestamp"])
-    quarters["actual_mw"] = actual["consumption_mw"].to_numpy()
-    quarters["actual_minutes"] = actual["consumption_mw_count"].to_numpy()
+    quarters["actual_mw"] = actual["load_mw"].to_numpy()
+    quarters["actual_minutes"] = actual["load_mw_count"].to_numpy()
     features = model_features(
         table, quarters, list(config["benchmarks"].values()), config["features"]
     )
@@ -191,7 +191,7 @@ if __name__ == "__main__":
             predictions.append(
                 fold_quarters.assign(
                     model=model,
-                    forecast_mw=lagged_consumption(
+                    forecast_mw=lagged_load(
                         table, fold_quarters, lag, config["features"]
                     ),
                 )
