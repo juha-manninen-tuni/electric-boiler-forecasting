@@ -130,7 +130,7 @@ of the shape within the day (the error after the day's mean error is
 removed) was 85 MW. The other families with prices show the same pattern:
 3 738 MWh (about 156 MW) against 82 MW for LASSO, and 3 689 MWh (about
 154 MW) against 107 MW for the MLP. The results indicate that the level of
-consumption is the harder part of the forecast, which motivates the drift
+the load is the harder part of the forecast, which motivates the drift
 handling and the two-stage model of phase D.
 **Evidence:** run `20261216T161639Z`, commit `dfabde2`,
 `figures/20261216T161639Z/monthly_errors.csv`, row `all`, columns
@@ -272,7 +272,7 @@ of the MLP (160 frozen, 169 refitted). In May to September 2026 the frozen
 models were nearly unbiased (−44 to +10 MW) and more accurate than the
 refitted ones in 14 of the 15 family-months (not the MLP in August), while
 the refitted models over-forecast by 29 to 64 MW. The results indicate a
-growth of the consumption level that monthly refitting only partly follows,
+growth of the load level that monthly refitting only partly follows,
 and which matters most for LightGBM, the family that cannot forecast above
 the loads seen in training. The summer over-forecast of the refitted models
 may be explained by training windows that include the high loads of the
