@@ -1149,3 +1149,47 @@ earlier days. The test requires a bounded estimation window (p. 1552 and
 Comment 3, p. 1554), and the maximum over all earlier days grows without
 limit. The values are identical for every quarter of the development period,
 so earlier normalised results stand.
+
+---
+
+## 23 December 2026: shape error from the shares of the day (before run 1)
+
+**Change:** `shape_mae_mw` in `evaluation.daily_errors`, and so
+`mean_shape_mae_mw` in the monthly table, is now the mean absolute error left
+after the forecast of each market day is scaled to the measured energy of the
+day. Before, the day's mean error was subtracted (entry of 15 December 2026,
+step 2). Report only: no forecast, MAE, energy error or test changes, and no
+model needs retraining.
+
+**Why:** subtracting the mean error does not isolate the timing. If the load is
+100 MW in the first half of the day and 0 MW in the second, and the forecast is
+200 and 0 MW, the timing is right, but errors of +50 and -50 MW are left. Scaled
+to the measured energy, no error is left. The new measure compares each
+quarter's share of the daily energy, as the two-stage model (D4) does, and
+stays in MW. It rests on an assumption too: a forecast too high by the same
+number of MW in every quarter now has a shape error, and before it had none.
+
+**Negative forecasts** count as 0 MW in this measure only. Otherwise they could
+bring the forecast energy of a day close to zero and the factor out of bounds.
+A day whose forecast is never above 0 MW has no shape error; their number is
+printed.
+
+**Earlier results:** every shape error reported before this entry, in
+`docs/findings.md`, notebook 05 and the saved `monthly_errors.csv` files, uses
+the old measure under the same column name. Run `generate_results.py` again on a
+run to replace them.
+
+**Effect on the saved run** `20261217T141018Z` (validation months, mean over
+the market days, in MW; energy error spread over 24 hours):
+
+| Model | Energy error | Shape error, before | Shape error, after |
+| --- | --- | --- | --- |
+| LightGBM with prices | 123.8 | 74.5 | 77.8 |
+| LASSO with prices | 128.4 | 76.4 | 80.8 |
+| MLP with prices | 143.5 | 85.6 | 102.7 |
+
+The finding that most of the error is in the daily level (17 December 2026,
+phase B) holds with the new measure, for these three models in every validation
+month. The new measure is large on single days when a model forecasts almost no
+load except in a few quarters: up to 861 MW for the MLP with prices. The MLP
+with prices has no shape error on one day.

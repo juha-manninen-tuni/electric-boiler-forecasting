@@ -180,30 +180,49 @@ def test_monthly_errors_count_the_negative_forecasts():
     assert errors.loc["all", "negative_forecast_quarters"] == 2
 
 
-def test_daily_errors_separate_the_daily_level_from_the_shape_of_the_day():
+def test_daily_errors_separate_the_daily_energy_from_the_shape_of_the_day():
     quarters = forecast_quarters([pd.Timestamp("2025-01-15")], 1, 12)["timestamp"]
-    actual = np.arange(96) * 10.0
-    # Model a is 5 MW too high in every quarter; model b alternates +5 and
-    # -5 MW.
+    # 100 MW in the first half of the day, 0 MW in the second.
+    actual = np.repeat([100.0, 0.0], 48)
+    # Model a has the right shape but twice the energy. Model b has the right
+    # energy but spreads it evenly over the day. Model c is 100 MW too high in
+    # every quarter, so its shape is too flat: scaled to the measured energy,
+    # 200 and 100 MW become 66.7 and 33.3 MW.
+    forecasts = {"a": 2 * actual, "b": np.full(96, 50.0), "c": actual + 100}
     rows = [
-        ("a", t, load + 5.0, load, 15) for t, load in zip(quarters, actual, strict=True)
+        (model, t, f, load, 15)
+        for model, forecast in forecasts.items()
+        for t, f, load in zip(quarters, forecast, actual, strict=True)
     ]
-    rows += [
-        ("b", t, load + (5.0 if i % 2 else -5.0), load, 15)
-        for i, (t, load) in enumerate(zip(quarters, actual, strict=True))
-    ]
-    daily = daily_errors(predictions(rows))
-    a = daily.loc[("a", pd.Timestamp("2025-01-15"))]
-    b = daily.loc[("b", pd.Timestamp("2025-01-15"))]
-    assert a["quarters"] == 96
-    assert a["level_error_mw"] == 5.0
-    # 5 MW too high for 24 hours is 120 MWh: 96 quarters of 0.25 h at 5 MW.
-    assert a["energy_error_mwh"] == 120.0
-    assert a["shape_mae_mw"] == 0.0
-    assert a["mae_mw"] == 5.0
-    assert b["level_error_mw"] == 0.0
-    assert b["energy_error_mwh"] == 0.0
-    assert b["shape_mae_mw"] == 5.0
+    daily = daily_errors(predictions(rows)).droplevel("market_day")
+    assert (daily["quarters"] == 96).all()
+    assert daily["level_error_mw"].to_dict() == {"a": 50.0, "b": 0.0, "c": 100.0}
+    # 50 MW too high for 24 hours is 1200 MWh: 96 quarters of 0.25 h at 50 MW.
+    assert daily["energy_error_mwh"].to_dict() == {"a": 1200.0, "b": 0.0, "c": 2400.0}
+    assert daily["mae_mw"].to_dict() == {"a": 50.0, "b": 50.0, "c": 100.0}
+    assert daily["shape_mae_mw"].to_dict() == pytest.approx(
+        {"a": 0.0, "b": 50.0, "c": 100 / 3}
+    )
+
+
+def test_shape_error_counts_negative_forecasts_as_zero(capsys):
+    # Model a: -99 and 100 MW sum to 1 MW, so scaling them to the measured
+    # 100 MW would give errors of thousands of MW; as 0 and 100 MW they have the
+    # right shape. Model b is never above 0 MW, so it has no shape error.
+    data = predictions(
+        [
+            ("a", "2025-01-15 10:00", -99.0, 0.0, 15),
+            ("a", "2025-01-15 10:15", 100.0, 100.0, 15),
+            ("b", "2025-01-15 10:00", -5.0, 0.0, 15),
+            ("b", "2025-01-15 10:15", 0.0, 100.0, 15),
+        ]
+    )
+    daily = daily_errors(data).droplevel("market_day")
+    assert daily.loc["a", "shape_mae_mw"] == 0.0
+    # The other errors keep the negative forecast.
+    assert daily.loc["a", "mae_mw"] == 49.5
+    assert np.isnan(daily.loc["b", "shape_mae_mw"])
+    assert "1 have no shape error" in capsys.readouterr().out
 
 
 def test_daily_errors_follow_market_days_and_report_incomplete_days(capsys):

@@ -105,20 +105,39 @@ def daily_errors(predictions: pd.DataFrame) -> pd.DataFrame:
     columns `quarters` (the comparable quarters of the day),
     `energy_error_mwh` (the sum of the errors times 0.25 h: an error of 1 MW
     for one quarter is 0.25 MWh), `level_error_mw` (the mean error of the
-    day), `shape_mae_mw` (the mean absolute error left after subtracting the
-    day's mean error, so the error in the shape of the day) and `mae_mw`. Run
-    comparable_quarters first. A day with dropped quarters sums fewer quarters
-    and its energy error is not rescaled; prints how many model-days have
-    fewer quarters than their market day (92, 96 or 100).
+    day), `shape_mae_mw` and `mae_mw`.
+
+    `shape_mae_mw` is the error in the shape of the day: the mean absolute
+    error left after the day's forecast is multiplied by the factor that gives
+    it the measured energy of the day. A forecast twice too high in every
+    quarter thus has no shape error, as it places the right shares of the
+    energy in the right quarters. Subtracting the day's mean error instead
+    would leave an error there. Negative forecasts count as 0 MW in this
+    measure only, because they could bring the forecast energy close to zero
+    and the factor out of bounds. The shape error is missing on a day whose
+    forecast is 0 MW or below in every quarter. The energy and shape errors do
+    not add up to the MAE.
+
+    Run comparable_quarters first. A day with dropped quarters sums fewer
+    quarters and its energy error is not rescaled; prints how many model-days
+    have fewer quarters than their market day (92, 96 or 100), and how many
+    have no shape error.
     """
     data = predictions.assign(
         market_day=market_day(predictions["timestamp"]),
         error=predictions["forecast_mw"] - predictions["actual_mw"],
     )
     data["energy_error_mwh"] = data["error"] * 0.25
-    level = data.groupby(["model", "market_day"])["error"].transform("mean")
     data["abs_error"] = data["error"].abs()
-    data["abs_shape_error"] = (data["error"] - level).abs()
+    data["shape_forecast_mw"] = data["forecast_mw"].clip(lower=0)
+    totals = data.groupby(["model", "market_day"])[
+        ["actual_mw", "shape_forecast_mw"]
+    ].transform("sum")
+    forecast_total = totals["shape_forecast_mw"]
+    factor = totals["actual_mw"] / forecast_total.where(forecast_total > 0)
+    data["abs_shape_error"] = (
+        data["shape_forecast_mw"] * factor - data["actual_mw"]
+    ).abs()
     table = data.groupby(["model", "market_day"]).agg(
         quarters=("error", "size"),
         energy_error_mwh=("energy_error_mwh", "sum"),
@@ -130,7 +149,9 @@ def daily_errors(predictions: pd.DataFrame) -> pd.DataFrame:
     incomplete = table["quarters"].to_numpy() < market_day_quarters(days)
     print(
         f"daily_errors: {incomplete.sum()} of {len(table)} model-days have "
-        f"fewer comparable quarters than their market day"
+        f"fewer comparable quarters than their market day; "
+        f"{table['shape_mae_mw'].isna().sum()} have no shape error because "
+        f"their forecast is never above 0 MW"
     )
     return table
 
@@ -147,7 +168,8 @@ def monthly_errors(predictions: pd.DataFrame, rmae_reference: str) -> pd.DataFra
     `negative_forecast_quarters` (quarters forecast below 0 MW: forecasts are
     not clipped, so this shows how often a model leaves the physical range),
     and from daily_errors the
-    monthly means `mean_abs_energy_error_mwh` and `mean_shape_mae_mw`. Run
+    monthly means `mean_abs_energy_error_mwh` and `mean_shape_mae_mw` (over the
+    days that have a shape error). Run
     comparable_quarters first so that every model is scored on the same
     quarters, which also makes rMAE compare the same quarters.
     """
