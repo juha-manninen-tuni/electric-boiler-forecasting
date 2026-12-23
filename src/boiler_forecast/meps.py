@@ -14,7 +14,8 @@ Source facts that the functions below rely on, checked on 23 December 2026:
   were created by 08:11 UTC, almost four hours before the 12:00 UTC issue time.
   MET Norway does not document a publication time, so the fetch script saves the
   creation time of the lead time 41 h file of every run, and
-  read_meps_temperatures checks it against the issue time.
+  read_meps_temperatures checks it against the issue time. The runs of 2 to 11
+  February 2026 lack that file, so theirs comes from the combined file.
 - MET Norway's changelog has no MEPS model upgrade after March 2021, but it may
   be incomplete, so a change of model version cannot be ruled out.
 

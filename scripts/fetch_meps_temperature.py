@@ -141,7 +141,12 @@ def fetch_run(
     created_url = CREATED_URL.format(run=run)
     attributes = fetch(session, created_url)
     if attributes is None:
-        raise RuntimeError(f"{created_url} does not exist")
+        # The runs of 2 to 11 February 2026 have no lead time files. The combined
+        # file gives the creation time of one of its lead times, which was within
+        # a minute of that of lead time 41 h in the runs compared.
+        created_url = URL.format(run=run).replace(".ascii", ".das")
+        attributes = fetch(session, created_url)
+        print(f"{run}: no lead time 41 h file, creation time from the combined file")
     # Only the creation time is kept: the attributes are 98 kB per run.
     created = re.search(r'date_created "(.+?)"', attributes)[1]
     result = {"created": created, "created_url": created_url, "stations": stations}
