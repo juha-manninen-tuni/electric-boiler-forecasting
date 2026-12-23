@@ -192,19 +192,37 @@ def giacomini_white(loss_a: np.ndarray, loss_b: np.ndarray) -> float:
     `loss_a` and `loss_b` are the daily mean absolute errors of the two models
     on the same market days, in date order (the `mae_mw` of daily_errors).
     Testing daily losses rather than quarters handles the strong
-    autocorrelation of nearby quarters and the 92- and 100-quarter days. This
-    is the multivariate test of Lago et al. (2021, Section 5.5) and their
-    `epftoolbox`: the loss differential d_t = loss_a - loss_b (positive when B
-    is better) is multiplied by the test function (1, d_{t-1}), a vector of
-    ones is regressed on the products without an intercept, and the statistic
-    (n - 1) R^2, signed by the mean of d, is compared with the chi-squared
-    distribution with 2 degrees of freedom, whose survival function is
-    exp(-x / 2).
+    autocorrelation of nearby quarters and the 92- and 100-quarter days.
+
+    The loss differential d_t = loss_a - loss_b (positive when B is better) is
+    multiplied by the test function (1, d_{t-2}), which gives z_t. The test
+    function may use only what is known when the forecast is issued (Section
+    3.3, p. 1556), and D-2 is the latest market day with complete losses at
+    the issue time of day D. Day D is thus forecast two steps ahead, so the
+    variance of z_t includes the covariance between consecutive days, at full
+    weight (Eq. 6 and Theorem 3). That the losses of D-1 are partly known is
+    not covered by the article; two steps is the choice made here.
+
+    The statistic n * mean(z)' * inverse(variance) * mean(z) is compared with
+    the chi-squared distribution with 2 degrees of freedom, whose survival
+    function is exp(-x / 2). The p-value is 1 if B is not better on average.
+    A small p-value rejects equal predictive ability, so report it with the
+    difference in MAE.
     """
     d = np.asarray(loss_a) - np.asarray(loss_b)
-    z = np.column_stack([d[1:], d[:-1] * d[1:]])
-    ones = np.ones(len(z))
-    coefficients = np.linalg.lstsq(z, ones, rcond=None)[0]
-    r_squared = 1 - np.mean((ones - z @ coefficients) ** 2)
-    statistic = len(z) * r_squared * np.sign(d[1:].mean())
-    return float(np.exp(-statistic / 2)) if statistic > 0 else 1.0
+    z = np.column_stack([d[2:], d[:-2] * d[2:]])
+    mean = z.mean(axis=0)
+    if mean[0] <= 0:
+        return 1.0
+    same_day = z.T @ z / len(z)
+    next_day = z[1:].T @ z[:-1] / len(z)
+    variance = same_day + next_day + next_day.T
+    # The full weight can give a matrix that is not positive definite, so not
+    # a variance. The Newey-West weight for one lag, 0.5, cannot be negative.
+    if np.linalg.eigvalsh(variance).min() <= 0:
+        variance = same_day + 0.5 * (next_day + next_day.T)
+    # The pseudo-inverse equals the inverse unless the variance is singular,
+    # as when d is the same on every day.
+    inverse = np.linalg.pinv(variance, rcond=1e-10, hermitian=True)
+    statistic = len(z) * mean @ inverse @ mean
+    return float(np.exp(-statistic / 2))

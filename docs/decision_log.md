@@ -1102,3 +1102,50 @@ over these 3 tests or over all 17 phase D tests. By the log entry before
 the run, this decides nothing by itself: whether heating degrees enter the
 frozen setup is decided with the supervisor. Tables:
 `figures/20261217T141018Z/monthly_errors.csv` and `model_tests.csv`.
+
+---
+
+## 23 December 2026: Giacomini–White test for forecasts two steps ahead, and a bounded capacity proxy (before run 1)
+
+Both changes follow from reading the published article (Giacomini and White
+2006, Econometrica 74(6), 1545–1578) and were made before run 1. No model was
+trained.
+
+**Test:** `evaluation.giacomini_white` now uses the test function
+(1, d_{D−2}) instead of (1, d_{D−1}). The test function may use only what is
+known when the forecast is issued (Section 3.3, p. 1556), and market day D−1
+is not complete at 12:00 UTC. Day D is thus two steps after the latest known
+loss, so the variance includes the covariance between consecutive days, at
+full weight (Eq. 6 and Theorem 3, p. 1556). The R² shortcut of the earlier
+version holds for one step only (Comment 7, p. 1555). If the variance matrix
+is not positive definite, the covariance gets the Newey–West weight 0.5.
+The article does not discuss a day whose losses are partly known: treating
+the forecast as two steps ahead is a choice of this thesis. The test no
+longer equals that of `epftoolbox` (entry A4, 16 December 2026).
+
+**Effect on the saved run** `20261217T141018Z` (p-values, before → after;
+its `model_tests.csv` still has the earlier ones):
+
+| Pair | Before | After |
+| --- | --- | --- |
+| LightGBM without → with prices | 5e-21 | 8e-11 |
+| LASSO without → with prices | 1e-22 | 1e-11 |
+| MLP without → with prices | 1e-16 | 6e-10 |
+| LightGBM with prices → normalised | 0.008 | 0.036 |
+| MLP with prices → normalised | 0.003 | 0.049 |
+| LASSO without prices → level-relative | 0.017 | 0.12 |
+| LightGBM without prices → two-stage | 0.027 | 0.056 |
+| LightGBM normalised → with heating degrees | 4e-11 | 2e-8 |
+| MLP normalised → with heating degrees | 4e-8 | 5e-7 |
+| LASSO with prices → with heating degrees | 6e-7 | 0.011 |
+
+The benefit of prices stays clear. That of capacity normalisation does not
+pass a Holm correction over the 14 tests of D5, so it is not claimed before
+run 1 has tested it again.
+
+**Capacity proxy:** `features.running_max_proxy` takes the maximum over the
+latest `normalisation.window_days` (365) market days up to D−2 instead of all
+earlier days. The test requires a bounded estimation window (p. 1552 and
+Comment 3, p. 1554), and the maximum over all earlier days grows without
+limit. The values are identical for every quarter of the development period,
+so earlier normalised results stand.

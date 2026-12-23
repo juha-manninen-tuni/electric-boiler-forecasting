@@ -165,7 +165,11 @@ if __name__ == "__main__":
     # development period) are left out.
     normalisation = config["normalisation"]
     proxy = running_max_proxy(
-        table, quarters, normalisation["daily_quantile"], config["features"]
+        table,
+        quarters,
+        normalisation["daily_quantile"],
+        normalisation["window_days"],
+        config["features"],
     )
     has_proxy = pd.Series(proxy, index=quarters.index).notna()
     for model, experiment in config["experiments"].items():

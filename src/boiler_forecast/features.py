@@ -454,30 +454,37 @@ def capacity_from_steps(
 
 
 def running_max_proxy(
-    table: pd.DataFrame, quarters: pd.DataFrame, quantile: float, settings: dict
+    table: pd.DataFrame,
+    quarters: pd.DataFrame,
+    quantile: float,
+    window_days: int,
+    settings: dict,
 ) -> np.ndarray:
     """The capacity proxy of plan D2 for each forecast quarter: the running
-    maximum, over the market days up to D-2, of each day's `quantile` of the
-    quarter load, every load read through known_values with the issue time
-    of D. It never falls, and it rises only when the boilers run near full
-    power, so it is a lower bound on the capacity of the measured fleet.
+    maximum, over the `window_days` market days up to D-2, of each day's
+    `quantile` of the quarter load, every load read through known_values with
+    the issue time of D. It rises only when the boilers run near full power,
+    so it is a lower bound on the capacity of the measured fleet. The window
+    is bounded because the Giacomini-White test does not allow forecasts that
+    use an ever longer history (see evaluation.giacomini_white).
 
     `quarters` (as from forecast_quarters) must cover consecutive market
-    days, because the maximum of D carries over from D-1; raises otherwise.
-    Missing until the first day with load. `settings` is the config's
-    `features`.
+    days, because the daily values of D-1 are used again for D; raises
+    otherwise. The window starts at the earliest two days before the first
+    market day of `quarters`. Missing until the first day with load.
+    `settings` is the config's `features`.
     """
     issue_times = quarters.groupby("market_day")["issue_time"].first()
     if (issue_times.index.to_series().diff().dropna() != pd.Timedelta(days=1)).any():
         raise ValueError("running_max_proxy needs consecutive market days")
-    running = np.nan
+    daily = []  # the quantile of each day's load, up to D-2
     proxy = {}
     for day, issue_time in issue_times.items():
         day_2 = market_day_starts(day - pd.Timedelta(days=2))
         load = known_values(table, "load_mw", pd.Series(day_2), issue_time, settings)
-        if not np.isnan(load).all():
-            running = np.fmax(running, np.nanquantile(load, quantile))
-        proxy[day] = running
+        daily.append(np.nan if np.isnan(load).all() else np.nanquantile(load, quantile))
+        # fmax ignores missing days; the maximum is missing if all days are.
+        proxy[day] = np.fmax.reduce(daily[-window_days:])
     return quarters["market_day"].map(proxy).to_numpy()
 
 

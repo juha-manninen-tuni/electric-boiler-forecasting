@@ -589,17 +589,30 @@ def test_read_capacity_steps_keeps_only_the_dated_rows(tmp_path, capsys):
     assert "1 of 2 rows have a step date" in capsys.readouterr().out
 
 
-def test_running_max_proxy_uses_days_up_to_d2_and_never_falls():
+def test_running_max_proxy_uses_days_up_to_d2_and_keeps_the_maximum():
     # 10 MW every day except 50 MW on market day 12 January 2025.
     table = quarter_table("2025-01-01 00:00", "2025-01-25 00:00")
     day = market_day(table["timestamp"])
     table["load_mw"] = np.where(day == pd.Timestamp("2025-01-12"), 50.0, 10.0)
     quarters = forecast_quarters(list(pd.date_range("2025-01-10", "2025-01-16")), 1, 12)
-    proxy = pd.Series(running_max_proxy(table, quarters, 0.99, FEATURES))
+    proxy = pd.Series(running_max_proxy(table, quarters, 0.99, 365, FEATURES))
     by_day = proxy.groupby(quarters["market_day"]).first()
     # 13 January: D-1 is the 50 MW day, not yet complete, so 10 MW; from
     # 14 January, D-2 is that day, and the maximum stays.
     assert list(by_day) == [10.0, 10.0, 10.0, 10.0, 50.0, 50.0, 50.0]
+
+
+def test_running_max_proxy_forgets_days_before_its_window():
+    # 10 MW every day except 50 MW on market day 12 January 2025, and a window
+    # of 3 days: D-4 to D-2.
+    table = quarter_table("2025-01-01 00:00", "2025-01-25 00:00")
+    day = market_day(table["timestamp"])
+    table["load_mw"] = np.where(day == pd.Timestamp("2025-01-12"), 50.0, 10.0)
+    quarters = forecast_quarters(list(pd.date_range("2025-01-13", "2025-01-18")), 1, 12)
+    proxy = pd.Series(running_max_proxy(table, quarters, 0.99, 3, FEATURES))
+    by_day = proxy.groupby(quarters["market_day"]).first()
+    # The 50 MW day is D-2 of 14 January and D-4 of 16 January.
+    assert list(by_day) == [10.0, 50.0, 50.0, 50.0, 10.0, 10.0]
 
 
 def test_running_max_proxy_needs_consecutive_days():
@@ -608,7 +621,7 @@ def test_running_max_proxy_needs_consecutive_days():
         [pd.Timestamp("2025-01-10"), pd.Timestamp("2025-01-12")], 1, 12
     )
     with pytest.raises(ValueError, match="consecutive"):
-        running_max_proxy(table, quarters, 0.99, FEATURES)
+        running_max_proxy(table, quarters, 0.99, 365, FEATURES)
 
 
 def test_normalised_inputs_are_divided_by_the_proxy_and_the_inverse_is_exact():

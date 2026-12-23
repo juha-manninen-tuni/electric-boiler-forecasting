@@ -125,13 +125,16 @@ level_relative:
 # notebooks/06_capacity_proxies.ipynb before any run with it): an experiment
 # with normalised: true divides the target and every load feature by a
 # capacity proxy and multiplies the forecast back. The proxy is the running
-# maximum, over the market days up to D-2, of each day's daily_quantile of
-# the quarter load (features.running_max_proxy). It is a lower bound on the
+# maximum, over the window_days market days up to D-2, of each day's
+# daily_quantile of the quarter load (features.running_max_proxy). The window
+# is bounded for the Giacomini-White test, like training_window_days (decision
+# log, 23 December 2026). It is a lower bound on the
 # capacity of the measured fleet: it rises only when a cold, cheap spell lets
 # the boilers run at full power. The run stops if any proxy is below
 # min_proxy_mw.
 normalisation:
   daily_quantile: 0.99
+  window_days: 365
   min_proxy_mw: 10
 
 # Benchmark: the price rank of each quarter within market day D decides its

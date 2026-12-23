@@ -262,3 +262,22 @@ def test_giacomini_white_swapping_the_models_swaps_the_conclusion():
     loss_a = loss_b + np.random.default_rng(1).normal(3, 5, len(loss_b))
     assert giacomini_white(loss_a, loss_b) < 0.01
     assert giacomini_white(loss_b, loss_a) == 1.0
+
+
+def test_giacomini_white_uses_d2_and_the_covariance_of_consecutive_days():
+    # Worked by hand from Eq. 6 of Giacomini and White (2006), two steps ahead.
+    # d = 1, 1, 2, 1, 2, -1, so z_t = (d_t, d_{t-2} d_t) is (2, 2), (1, 1),
+    # (2, 4), (-1, -1), with mean (1, 1.5). The variance with the covariance of
+    # consecutive days is [[3.5, 4.5], [4.5, 6.5]], and the statistic is 1.4.
+    loss_b = np.full(6, 100.0)
+    loss_a = loss_b + [1, 1, 2, 1, 2, -1]
+    assert giacomini_white(loss_a, loss_b) == pytest.approx(np.exp(-1.4 / 2))
+
+
+def test_giacomini_white_halves_the_covariance_if_the_variance_is_not_positive():
+    # d = 1, 2, 1, -1, 2, 1: the variance at full weight is
+    # [[1.25, -0.75], [-0.75, -1.5]], with a negative diagonal value. With the
+    # weight 0.5 the statistic is 24/13.
+    loss_b = np.full(6, 100.0)
+    loss_a = loss_b + [1, 2, 1, -1, 2, 1]
+    assert giacomini_white(loss_a, loss_b) == pytest.approx(np.exp(-24 / 13 / 2))
