@@ -1,7 +1,8 @@
 """Download the temperature forecasts of MET Norway's MEPS model for the FMI
 stations in `temperature_weights` to data/raw/meps_temperature/, one file per
-model run with the responses exactly as received, and a manifest in
-data/manifests/. Dates are the UTC dates of the 06 UTC runs. No key is needed.
+model run with the responses exactly as received and the time the forecast was
+created, and a manifest in data/manifests/. Dates are the UTC dates of the
+06 UTC runs. No key is needed.
 
 A run whose file already exists is skipped, so the same command continues a
 download that stopped. The FMI observations must have been downloaded first,
@@ -32,6 +33,12 @@ URL = (
 QUERY = (
     "air_temperature_2m[0:1:41][0:1:0][{y}:1:{y}][{x}:1:{x}],forecast_reference_time"
 )
+# Attributes of the file that holds lead time 41 h, the last one used. Its
+# creation time shows whether the run was ready before the issue time.
+CREATED_URL = (
+    "https://thredds.met.no/thredds/dodsC/meps25epsarchive/"
+    "{run:%Y/%m/%d}/06/member_00/meps_sfc_41_{run:%Y%m%d}T06Z.nc.das"
+)
 # The grid was the same in the runs of 3 December 2024, 15 July 2025, 17 March
 # 2026 and 29 November 2026 (every 89th by 79th point compared), so it is
 # downloaded once, from this run.
@@ -42,16 +49,14 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw" / "meps_temperature"
 
 
-def fetch(session: requests.Session, run: date, query: str) -> tuple[str, str | None]:
-    """Fetch the text of one query on one run. Return the URL and the text, or
-    None as the text if the run does not exist (404)."""
-    url = f"{URL.format(run=run)}?{query}"
+def fetch(session: requests.Session, url: str) -> str | None:
+    """Fetch the text of one URL, or None if it does not exist (404)."""
     response = session.get(url, timeout=120)
     if response.status_code == 404:
-        return url, None
+        return None
     if not response.ok:
         raise RuntimeError(f"HTTP {response.status_code}: {response.text[:1000]}")
-    return url, response.text
+    return response.text
 
 
 def station_coordinates(fmisids: list[int]) -> dict[int, tuple[float, float]]:
@@ -79,7 +84,7 @@ def fetch_grid(session: requests.Session) -> list[Path]:
     for name in ["latitude", "longitude"]:
         path = RAW_DIR / f"meps_grid_{name}.txt"
         if not path.exists():
-            _, text = fetch(session, GRID_RUN, f"{name}.{name}")
+            text = fetch(session, f"{URL.format(run=GRID_RUN)}?{name}.{name}")
             path.write_text(text, encoding="utf-8", newline="")
             print(f"saved {path.name}")
         paths.append(path)
@@ -101,7 +106,7 @@ def find_grid_points(
             raise ValueError(f"station {fmisid} is {distance:.1f} km from the grid")
         name = "land_area_fraction"
         query = f"{name}.{name}[0:1:0][0:1:0][{y}:1:{y}][{x}:1:{x}]"
-        _, text = fetch(session, GRID_RUN, query)
+        text = fetch(session, f"{URL.format(run=GRID_RUN)}?{query}")
         land = float(re.search(r"^\[0\]\[0\]\[0\], (.+)$", text, re.MULTILINE)[1])
         points[fmisid] = {
             "latitude": latitude,
@@ -118,19 +123,30 @@ def find_grid_points(
 def fetch_run(
     session: requests.Session, run: date, points: dict[int, dict], path: Path
 ) -> bool:
-    """Fetch the forecast of one run at each grid point and save them in one file
-    when all have arrived. Return False if the run does not exist."""
-    responses = {}
+    """Fetch the forecast of one run at each grid point and its creation time,
+    and save them in one file when all have arrived. Return False if the run does
+    not exist."""
+    stations = {}
     for fmisid, point in points.items():
-        url, text = fetch(session, run, QUERY.format(y=point["y"], x=point["x"]))
+        query = QUERY.format(y=point["y"], x=point["x"])
+        url = f"{URL.format(run=run)}?{query}"
+        text = fetch(session, url)
         if text is None:
             return False
         # The valid times come after the temperatures, so this also finds a
         # response that was cut short.
         if "air_temperature_2m.time[42]" not in text:
             raise RuntimeError(f"unexpected response from {url}: {text[:1000]}")
-        responses[fmisid] = {"url": url, "text": text}
-    path.write_text(json.dumps(responses, indent=2), encoding="utf-8")
+        stations[fmisid] = {"url": url, "text": text}
+    created_url = CREATED_URL.format(run=run)
+    attributes = fetch(session, created_url)
+    if attributes is None:
+        raise RuntimeError(f"{created_url} does not exist")
+    # Only the creation time is kept: the attributes are 98 kB per run.
+    created = re.search(r'date_created "(.+?)"', attributes)[1]
+    result = {"created": created, "created_url": created_url, "stations": stations}
+    path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+    print(f"{run}: fetched, created {created}")
     return True
 
 
@@ -153,9 +169,7 @@ if __name__ == "__main__":
         path = RAW_DIR / f"meps_temperature_{run:%Y%m%d}T06Z.json"
         if path.exists():
             print(f"{run}: already saved")
-        elif fetch_run(session, run, points, path):
-            print(f"{run}: fetched")
-        else:
+        elif not fetch_run(session, run, points, path):
             print(f"{run}: MISSING, the server has no such run")
             missing_runs.append(str(run))
             continue
@@ -165,6 +179,7 @@ if __name__ == "__main__":
     info = {
         "url": URL,
         "query": QUERY,
+        "created_url": CREATED_URL,
         "variable": "air_temperature_2m, K, control member",
         "lead_times_h": "0 to 41, hourly",
         "first_run": f"{args.start}T06:00:00Z",
