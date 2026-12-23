@@ -1,0 +1,3051 @@
+{
+  "url": "https://thredds.met.no/thredds/dodsC/meps25epsarchive/{run:%Y/%m/%d}/meps_det_sfc_{run:%Y%m%d}T06Z.ncml.ascii",
+  "query": "air_temperature_2m[0:1:41][0:1:0][{y}:1:{y}][{x}:1:{x}],forecast_reference_time",
+  "created_url": "https://thredds.met.no/thredds/dodsC/meps25epsarchive/{run:%Y/%m/%d}/06/member_00/meps_sfc_41_{run:%Y%m%d}T06Z.nc.das",
+  "variable": "air_temperature_2m, K, control member",
+  "lead_times_h": "0 to 41, hourly",
+  "first_run": "2024-12-03T06:00:00Z",
+  "last_run": "2026-11-29T06:00:00Z",
+  "missing_runs": [
+    "2026-09-02"
+  ],
+  "stations": {
+    "100968": {
+      "latitude": 60.32937,
+      "longitude": 24.97274,
+      "y": 418,
+      "x": 643,
+      "distance_km": 0.3,
+      "land_area_fraction": 1.0
+    },
+    "101124": {
+      "latitude": 61.46561,
+      "longitude": 23.74678,
+      "y": 464,
+      "x": 609,
+      "distance_km": 0.99,
+      "land_area_fraction": 1.0
+    },
+    "104796": {
+      "latitude": 60.97465,
+      "longitude": 25.6202,
+      "y": 449,
+      "x": 652,
+      "distance_km": 1.54,
+      "land_area_fraction": 1.0
+    },
+    "100949": {
+      "latitude": 60.45439,
+      "longitude": 22.1787,
+      "y": 415,
+      "x": 581,
+      "distance_km": 0.99,
+      "land_area_fraction": 1.0
+    },
+    "101486": {
+      "latitude": 62.93808,
+      "longitude": 22.48878,
+      "y": 526,
+      "x": 575,
+      "distance_km": 0.86,
+      "land_area_fraction": 1.0
+    },
+    "101485": {
+      "latitude": 63.09871,
+      "longitude": 21.63938,
+      "y": 531,
+      "x": 557,
+      "distance_km": 1.03,
+      "land_area_fraction": 1.0
+    },
+    "101786": {
+      "latitude": 64.93503,
+      "longitude": 25.3392,
+      "y": 621,
+      "x": 618,
+      "distance_km": 1.07,
+      "land_area_fraction": 1.0
+    },
+    "101237": {
+      "latitude": 61.0403,
+      "longitude": 28.12916,
+      "y": 461,
+      "x": 705,
+      "distance_km": 0.84,
+      "land_area_fraction": 1.0
+    },
+    "855522": {
+      "latitude": 61.68751,
+      "longitude": 27.20671,
+      "y": 486,
+      "x": 680,
+      "distance_km": 0.73,
+      "land_area_fraction": 1.0
+    },
+    "101928": {
+      "latitude": 66.49832,
+      "longitude": 25.7088,
+      "y": 691,
+      "x": 613,
+      "distance_km": 1.1,
+      "land_area_fraction": 1.0
+    },
+    "101632": {
+      "latitude": 62.60179,
+      "longitude": 29.72713,
+      "y": 536,
+      "x": 723,
+      "distance_km": 1.1,
+      "land_area_fraction": 1.0
+    },
+    "101044": {
+      "latitude": 61.46011,
+      "longitude": 21.80839,
+      "y": 459,
+      "x": 569,
+      "distance_km": 1.28,
+      "land_area_fraction": 1.0
+    },
+    "101150": {
+      "latitude": 60.9992,
+      "longitude": 24.49163,
+      "y": 446,
+      "x": 628,
+      "distance_km": 0.64,
+      "land_area_fraction": 1.0
+    },
+    "101586": {
+      "latitude": 62.89256,
+      "longitude": 27.63331,
+      "y": 540,
+      "x": 678,
+      "distance_km": 1.06,
+      "land_area_fraction": 1.0
+    },
+    "101194": {
+      "latitude": 60.6965,
+      "longitude": 26.81106,
+      "y": 441,
+      "x": 680,
+      "distance_km": 0.51,
+      "land_area_fraction": 1.0
+    }
+  },
+  "grid_run": "2025-01-15T06:00:00Z",
+  "downloaded_at_utc": "2026-12-23T17:52:18.058272+00:00",
+  "licence": "CC BY 4.0, MET Norway",
+  "files": [
+    {
+      "file": "data/raw/meps_temperature/meps_grid_latitude.txt",
+      "sha256": "7816da295f4010637e4dcc504721cdb8791445c609a239187ca4c07c14250a79"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_grid_longitude.txt",
+      "sha256": "2dbb06dff8bea149a28e8c23e9fad0c11c7e793f7a3b067cf4d2f9e4dcac8a83"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241203T06Z.json",
+      "sha256": "d0888b55acb5bd5a028669713d1152b7c8344d468748e8ae7e6b2adf08e91814"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241204T06Z.json",
+      "sha256": "7dd62899aef046e3c5e8b642b621d6b032e67344f7be97348e5b2c7a45ef4aae"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241205T06Z.json",
+      "sha256": "4dc53bb03fd6d6477062a4a602f2ccd466077d1227aa0b1b582babd0a27ed849"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241206T06Z.json",
+      "sha256": "14bef4e2f36a413040dfe9b1c38cbcb6e08b0693e5a907d7057648182d202207"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241207T06Z.json",
+      "sha256": "b1c3cc9825faa803437a811fd6e2258245e80c222577d283a5442538d5acc5ab"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241208T06Z.json",
+      "sha256": "f73e0aa1acb24ff130dcfff391e8c700c9dbf6ffc1647714cfc2ab30b988a402"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241209T06Z.json",
+      "sha256": "945efe9545edca18f67831fe7ebc54e8d6c84ba5bd64c23e41fd0810b1c08e15"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241210T06Z.json",
+      "sha256": "3b133723d33bc0227ca442738b305e6033432418755fd58da6468ef8ff1ddd50"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241211T06Z.json",
+      "sha256": "66a2ad27973f7e5858df3072ab04e8971338bce7d85a56f42784738db3eb7527"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241212T06Z.json",
+      "sha256": "440879b7656cc2e14113598ec1ab0284ed9a357e23869848d5d1a755037be1c3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241213T06Z.json",
+      "sha256": "1711bac407c8dd2042f72baa89d5cd65969a4c5a52c16f9bcb44c69bbe57658e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241214T06Z.json",
+      "sha256": "b9719e376dc31e52e5c33c01741d715852b231604bd9c7215b1aae76d682928a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241215T06Z.json",
+      "sha256": "5701dfeba4509ceec06828d84b62456207f25404c1e5817f773eb0bb8df81e1d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241216T06Z.json",
+      "sha256": "8c1bd49b3e1b8ce07b7b1b0afcff8f988fe4b99c52f009038fa4cfdcbb8d4fa9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241217T06Z.json",
+      "sha256": "7b58d419e936cdd3ab733db237f87b23db005bbf9d1fcf2a06e7c9194c091ad9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241218T06Z.json",
+      "sha256": "ce10f1b5d32d1063b00ba688861c1d0274086bc1b674e951443bfbe54dc6afc8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241219T06Z.json",
+      "sha256": "e2cdc3ba104e59a537d75fed82e5a6bd17aa82bc1bc0aa823d42b348c10948a1"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241220T06Z.json",
+      "sha256": "b4226d3c8fcb8dbcd88da748127309f874c15488a5f18b154118115b815d808e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241221T06Z.json",
+      "sha256": "370003992e3bb49122b30c39da704b720234716678186634fc307b487f6c2791"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241222T06Z.json",
+      "sha256": "5ad175b54b1e802836a7d1585701865263645ba07c90666203853373f9cfb26c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241223T06Z.json",
+      "sha256": "3b7ec38513a0077135a76415bf06b2c0bbe933c99f750af8b9c252c97a2998d1"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241224T06Z.json",
+      "sha256": "3fd380a162bf213b9aab46ac5fb6e4aaad9518b107cb06688e054f1bb442dd88"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241225T06Z.json",
+      "sha256": "aaaf48588ceb6b782ba69b1c7771070187524a1cc3a094eee2d81c71ce496476"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241226T06Z.json",
+      "sha256": "ef4146093ef86e0b00e64a54f8cadd3aca8a3e70063fcb741e2420efad42876e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241227T06Z.json",
+      "sha256": "43e25f376257b449d5e2fa96d80eaacf1821745a133455eb51cecd13b1691972"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241228T06Z.json",
+      "sha256": "f423e149902647c2dd65aad08d2d45c67acb23df047aad12332fa5b46a7747a6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241229T06Z.json",
+      "sha256": "ad75156979ae95ed0b239c88b323a43ceee714d39f798aae694d1d8d88815584"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241230T06Z.json",
+      "sha256": "a8d4a4948fe2da48170f51d46cab119f35d04768d9d8e0031a1c8b5a1e0139a9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20241231T06Z.json",
+      "sha256": "c25a92b9e105db8c9a65652da973b06b13c5a21cc5156efcf381aac401ca7869"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250101T06Z.json",
+      "sha256": "e1a91d3b3a9d1e9b212c2d10b3f31fc3ebc938791ddc57fdfd418de362d2ce06"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250102T06Z.json",
+      "sha256": "92ffac9c42d90706a90a52db6fc2a22f64cf8fd8412956179ae5bbd238b46694"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250103T06Z.json",
+      "sha256": "d2664d9e195a5e95f8656a63c0b8b95b71a423a6522a7396fa2bea5cd77bb199"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250104T06Z.json",
+      "sha256": "ebd1cc8152f879d466b90a26b92ba79053f9485895d1028a61b2063838578385"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250105T06Z.json",
+      "sha256": "93698315c452573e4753b9af48d7c48e1fa3282216b0db9e52966edb5131a566"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250106T06Z.json",
+      "sha256": "0379ff7fdfaa9fddd7328509386241f4929fac2ac481e773be61220895a4f8f9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250107T06Z.json",
+      "sha256": "0a40c743cc7e0ac111b828a2b8bcb96455fd191b44ea9a5d1f05bd0908872c39"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250108T06Z.json",
+      "sha256": "6d67f231749f9b8146d26534f94fb949e6950a60fd068f9e58f2f8680c35164c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250109T06Z.json",
+      "sha256": "ccec9338e5bf566706b6733852930508669bd369b8a10802b7967c6c4fb49f8b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250110T06Z.json",
+      "sha256": "0c8813e0eaf7765345aec6e48f449499e31b26549047f115f21cef687ed53451"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250111T06Z.json",
+      "sha256": "da55350046eb8b1d92c8f6b20da1ceafc199f95f7d66d1fce20b876f5f1335fd"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250112T06Z.json",
+      "sha256": "5e8bf70be332e13f098ee1f760e2268e27cd80b0f894e7734f839ec1c9974baa"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250113T06Z.json",
+      "sha256": "ccdc5c8f0a275407d807ddef88edcc9819da07a8a11fb0d7dfe820174f1c2633"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250114T06Z.json",
+      "sha256": "b5d54a6c5f4f82d87640cdf510a59b1b42b58c742ff215c70e832be7901b313e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250115T06Z.json",
+      "sha256": "f073102024beb91d2b13a3402e1797f9e8eeababccdcaecc997717fadf0bcff9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250116T06Z.json",
+      "sha256": "09b7d6c42f2c0701cddb575c0f25f16b9e7c80ec4811383c2f52e566b179299b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250117T06Z.json",
+      "sha256": "b4ee45b5da6828a00c7bfb8e3e750e81fc7285ffd94fbea5e357004a7d6f114e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250118T06Z.json",
+      "sha256": "f73448308a2c19728cc68e205b76877fc1495d2883536edb8975c008837c8e22"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250119T06Z.json",
+      "sha256": "93355a8bd2cc60a882819ad7f8aaba12206a807af7fb8bd5c95ed0fffa686411"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250120T06Z.json",
+      "sha256": "789a31b7349367ea8ed256dae885e03739359a6d971579e966ec6b7ec9d85641"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250121T06Z.json",
+      "sha256": "0cfd6889f5ebcb6bec3e9c8f80c3210517e1125889ab5b2118e5365380817d1b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250122T06Z.json",
+      "sha256": "afb1265d70ef76409766232af23759275748bee68338f1e54cbb4e98992f7e7f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250123T06Z.json",
+      "sha256": "4c5d9d72f39ad18b29a73a7ab664606d28efdd96449df1d315b46c0b17f59ef8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250124T06Z.json",
+      "sha256": "c40eb68643d66f4385eb6c748417dd2ecbb3074df14b5175a72aa55e1aaf57a8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250125T06Z.json",
+      "sha256": "4f25ac3b5d1eb6c2ce85991ea063be8352ec86667ea69c09effde5a200e843b9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250126T06Z.json",
+      "sha256": "95898dc867cdeecc44ac34e92bcb53bec170b1c4b595d50edd6fffbee6d6d459"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250127T06Z.json",
+      "sha256": "a060b5347b531ca52f37ce3ee29edf413ed47008b08a7e6fb280ad2de591d075"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250128T06Z.json",
+      "sha256": "1fbd46d7d51625ee498d907ea86f21861093f71e84fcdd4e70adc3226df666d7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250129T06Z.json",
+      "sha256": "5e453e87b9d2394ee04fa35d4e8a00e43958d28aaaaa13d78065964ef7ef518c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250130T06Z.json",
+      "sha256": "1f097ba315191b7a8d29c3fe0f8ca404a0da0bec5c40208a212d543706cce8fe"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250131T06Z.json",
+      "sha256": "423a72bcc7985558f7fc548873c89c0502e374337e532aa78ec8f36bca804406"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250201T06Z.json",
+      "sha256": "bf2d77680982c877e67c7b1a690c284c07b27d4d836315a54663f6dca7e7d642"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250202T06Z.json",
+      "sha256": "f577f4de9f2447a5c29542d1e8f7ab93346fea758ed8abc859c4ae14c03b0b40"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250203T06Z.json",
+      "sha256": "6acddc610eced22733d5e009488b9eddebf41979ce38602c93095054e7f78020"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250204T06Z.json",
+      "sha256": "0c68d7434714422df82b4f261591afe9fb45b3458a297190aef379a9c5533652"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250205T06Z.json",
+      "sha256": "e7957c8a7abb26b5aa6c5b61a882a29176c466c735d38c6e3540eb1043402eb3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250206T06Z.json",
+      "sha256": "69932fb127cfeb5f15d8b37592b53a324397bd9536223c51aa4b61964944860f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250207T06Z.json",
+      "sha256": "8b4ff2bfbbb6f6c49d22d75cffddd2a009fddddef6e2a8d2e4b1f8d83f2f3990"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250208T06Z.json",
+      "sha256": "214832363819739e92802b6703ef9c538570b29fa67873a8d0e50b5337218ce5"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250209T06Z.json",
+      "sha256": "96d03ed8389104e9d5d81d2237f233a3f3a4cb8d9db614637f2aefc8422f6c18"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250210T06Z.json",
+      "sha256": "8a58ed820088106c4d806c50a2e5ab568b1612013b3ec227f8fda749cc709c0d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250211T06Z.json",
+      "sha256": "e59484f836a8a9d5fc02a82b1877c1a54945f0d59a0732f15a29b7b1b7556590"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250212T06Z.json",
+      "sha256": "ce847f7c007b2b71233e6b4c692ceea13cd77e136e62735fde42edfebbdd346e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250213T06Z.json",
+      "sha256": "669d1f48ec85dcdf4d9db901f18388b7a36f4340d59ccb7148c3f5d2f98c4fb7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250214T06Z.json",
+      "sha256": "af6e1239c63727bb11aafc05687c1e14e9c2fd11945420b03c0d26eabb0bd92a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250215T06Z.json",
+      "sha256": "9c1dd56009ee08429680fe045f846957d43ecc16e1a78867bfa2d88901aedf26"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250216T06Z.json",
+      "sha256": "621ff39694611d5d732f98b0ef61dc8895f9bb71afa2e4c706487a7a749215c0"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250217T06Z.json",
+      "sha256": "511f3842a58bd7268db8e4784afe95c4d326fc9f1f07022b0ded09af9a106ee1"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250218T06Z.json",
+      "sha256": "297783af261964d09b83153a514ad65658cfc1e84f93ee7049653f3e302a203d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250219T06Z.json",
+      "sha256": "d332182a0e864531e1106cb2d42a0989d89de8d2d25af455794c57c8c51add6d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250220T06Z.json",
+      "sha256": "09bfa6ed0e99002986e65c0ddf0cbea79263a0e8bae5e62f2c2f5f81c0312ea1"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250221T06Z.json",
+      "sha256": "6c974b691cca107df07efde78a55806d805bbee1b16383212efc2dc507b77e54"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250222T06Z.json",
+      "sha256": "b69a6a8dda8f8c73fd23fda7c6c4a560a21e3dfb9218c5af8c7321e0331e08e2"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250223T06Z.json",
+      "sha256": "744d2160d1f1ab791f38f524ac18e58007f40fa2ecaadf703095c19ee872a677"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250224T06Z.json",
+      "sha256": "2f301e2748c39188e5c18d59335e7bd81e80d0d03335252f43c9cf0f93e47640"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250225T06Z.json",
+      "sha256": "8f4f18aae34e2e0b349393ce724b4fc55a611043fc17d6866cc90b8ae8780827"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250226T06Z.json",
+      "sha256": "6ff649cee88d3fa8874140f53908894bd95d020063f701e864457f7b1555d145"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250227T06Z.json",
+      "sha256": "00c23162ab4ae6ddcefdd800a714bbc1b438fde72f45b1830917de00f4e4358f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250228T06Z.json",
+      "sha256": "7fbf72f07c741f0d1c8502f8834f4b8a3bb672fdd438765da4e911484b78d3b5"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250301T06Z.json",
+      "sha256": "8d5e3cb8c94ca618fbec280e4e43a990f57214b2c2c09119491617dc4d8b7547"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250302T06Z.json",
+      "sha256": "cce46dbc4236ebe9887eb7e7dbacc462f5988e04f4e681c211d770df16fb75f6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250303T06Z.json",
+      "sha256": "0fb219c7095b00a8bd6e2230890afaa760eabace4d9d2f0365e54d5498b74273"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250304T06Z.json",
+      "sha256": "2f711467f05aa2546549a59f54db34128b38e8a58f762f6fb3bda741f9d62e95"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250305T06Z.json",
+      "sha256": "2d70954c2ad6b9654103bb36adcc9d6b3338303abf26a593f9354fe6ece68ae6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250306T06Z.json",
+      "sha256": "80a6ffddad63b858e20ec2e5fe7140c90afc59b6fd4e092b31307ef871270360"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250307T06Z.json",
+      "sha256": "153cfe089c7a8dd94bcbcff5050fbab65562583969a5cf39e5bd6599ee07ced0"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250308T06Z.json",
+      "sha256": "6c2a9b97b1fb75b2e5f8219f1d7e0200eecb6a5a8d3cd1f46af0411da9b01400"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250309T06Z.json",
+      "sha256": "d04946e67c50b76674caae2dfb2d1982be402a2c3d432ded34577c5867786628"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250310T06Z.json",
+      "sha256": "0f8d6fe698e10ca5ed925568baccde3749199ec3b191d281d61f67dc51f10897"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250311T06Z.json",
+      "sha256": "acc4676b0dff9ff470ec09f15876aeb37404bf12c7430051a2d13252b068159b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250312T06Z.json",
+      "sha256": "5b36ff5924644d7819a6706b518399307eaa7bda9583dc4c908bab94f626ce49"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250313T06Z.json",
+      "sha256": "07655466d894c91a7f465871c63f656aadd2d9de7af3152e3192194a036ed417"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250314T06Z.json",
+      "sha256": "6e5f090283d04c7e2633b497e4bd123c89d50b949be3a6a28c104fa08610543b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250315T06Z.json",
+      "sha256": "7ea6b8d716e6180ed95da7f6a15afd30204ae27118900fb6ef71a9f0be2db0b6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250316T06Z.json",
+      "sha256": "cc0c36c66429f29019ff03db5b7ce7437a674e38c1d9e279b66ab13662b87581"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250317T06Z.json",
+      "sha256": "f187652659c38f7449e2d1f4e6d339635aadc1a9d96217b9e2a759ad3d558000"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250318T06Z.json",
+      "sha256": "122e0837f8758258223e0de88ccb16e791fbb3a05eeb18e6c5b92a9268abf9f0"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250319T06Z.json",
+      "sha256": "3fbb41cd8d1943078dd07c13208487e3218f8e7fc84bf75861a6e8b0088ecc59"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250320T06Z.json",
+      "sha256": "65ce4955d92283d18d6c600d46257facd18ef2978fdf7bd1ed3b993095b3fed5"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250321T06Z.json",
+      "sha256": "6dff8479f66f8b89cf4a13762f9ea6447e6e2e2300d8a152ff9b01d6cb623880"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250322T06Z.json",
+      "sha256": "ec08c73ccd7f16104293a5eacf3e61af0630e68ad5b27421c6faef54548b5ad3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250323T06Z.json",
+      "sha256": "331b6e68cfed218506b336c02416fff4dbb5e8f3d46fb1ca9a246ae15c20b130"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250324T06Z.json",
+      "sha256": "43855cd1af1da92034794f03ff0e521177bd06bda6493ca59aba45768fbca36a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250325T06Z.json",
+      "sha256": "f710d17ad953a48f6b8dfbdbc02c3dcbb003d68606da67f00c5fffa50809f277"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250326T06Z.json",
+      "sha256": "91a63e93236aced8e8335cc201d249096e7c0212c60e22b81bfee6bfa9c09d4e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250327T06Z.json",
+      "sha256": "9a7659374701509ee3f815ba73479fbdbe4c15168e783abf649139d5be21eeaa"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250328T06Z.json",
+      "sha256": "5a7ca33559778b60773c2a230281f8b879f40a67852ec9e3ebba34facab190ab"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250329T06Z.json",
+      "sha256": "46b11a357ea908fafd5ca0f5179dd5c220ca21c3856220f133997d1d29d7a3ff"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250330T06Z.json",
+      "sha256": "94d0005eb11a831800f85e8b36d155b2c3ba80df592c50f8de4c1a213fe208eb"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250331T06Z.json",
+      "sha256": "f7e19a837880504d7cb7ef80ba620c111ff2e096638237ece8e6f9aa101eb474"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250401T06Z.json",
+      "sha256": "c713d69c72ef49ec273e262a057751a311420bca4394070a366aba1d42d16fad"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250402T06Z.json",
+      "sha256": "7e89d5c01750ec1313717ff4f4d6538a67cc68a543ffac19a9ad456e0b527a2d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250403T06Z.json",
+      "sha256": "50d23e13cb8c7a89a17c9df04b41d149f89963f5c34214c4a480998dc534eba7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250404T06Z.json",
+      "sha256": "4f89a3de2685050f18ee4a3446d9db7a8cdb2c77b01f6761526f5ce2cf96f8d8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250405T06Z.json",
+      "sha256": "0deeedd41a376cd116fda11e518c9642ea2763550dd173e915199b48222424c0"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250406T06Z.json",
+      "sha256": "465ae937c0fea02cf2b7b8facbc12e559e4c0e073ca05431a7b64858d54c02f5"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250407T06Z.json",
+      "sha256": "5983478cc165f56d51c94983d993f48cb4ba8ce508644ea57c18dc642e15c7eb"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250408T06Z.json",
+      "sha256": "2d98a6894a85e5438f38b245e885c454392c3eab324b6f6d77a142c4b8a81e21"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250409T06Z.json",
+      "sha256": "37270a1f99992b3d7a7aa813d97eeb4a9b5245d61bc0d39b7abb1dfac4f498c5"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250410T06Z.json",
+      "sha256": "6862dc26c57f9b97652965215aa14f94bceb415c9a127ab29d081b50649dd130"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250411T06Z.json",
+      "sha256": "702551e3fc99e69e46422aac230f87497ead39716fd804c631ced32105842916"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250412T06Z.json",
+      "sha256": "273e22c37ec7e351d9e133d188a05ee9c0ded62c1c4e662285cdd1077ee15346"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250413T06Z.json",
+      "sha256": "e701bcd99350cd8a99a2015fe19d1247aaf272513daa89948c3c7bc94abc963f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250414T06Z.json",
+      "sha256": "446be468d59fa31b27f9493adcdbecd926319bd5d06f86e78a1d5e34894244a8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250415T06Z.json",
+      "sha256": "95df94c310583c7836827432256382ac09e9160fd36e8dc163a9ed813afc5a4c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250416T06Z.json",
+      "sha256": "c241848f9c2f07e50fd88e5f4d1dea27b190e15fc71cf8f433eb38db8102a8c5"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250417T06Z.json",
+      "sha256": "27741ca5fc72938702ddd46e071277c0407da4fbe8958bdb45c7d266df33d461"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250418T06Z.json",
+      "sha256": "5a33204d149cdc6fed34c0ca72fdbda649278a461bd4ab2cda0a21ea7b376d62"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250419T06Z.json",
+      "sha256": "7b6b336efd9567c5338fa62592b35a95a5031a72b7ec616cfb09f8203ac2b5c0"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250420T06Z.json",
+      "sha256": "39585d5dbd12e8aa34f6f9a629e650be61f503177749c14f6c89052ad842a519"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250421T06Z.json",
+      "sha256": "7b2e2d02072d0139f258ad06af8777554126f2e62b1f74c73b400566597b067e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250422T06Z.json",
+      "sha256": "e0c92f07ccce577eac64c474e681fb012f77ed12d2c384820ed40ad910aede72"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250423T06Z.json",
+      "sha256": "e84af59fa6efcfcf8c5655427358b698f04f6205df82d29a05e72c291e23c78e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250424T06Z.json",
+      "sha256": "d763421e1b42eb5ddb228d03ce17edd2f24df9600901fc141eb19fc3766cdff3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250425T06Z.json",
+      "sha256": "4a270fd7c7cc2591cecb3191cf13b86cacf9d79a5a9450f8b552c867c18b16ef"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250426T06Z.json",
+      "sha256": "92421a4c5a39b827eecd7b68c4d35141bf05fbaa67780b5850d96ae47ce02bcd"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250427T06Z.json",
+      "sha256": "77f72e00804ff66b8c9f25adb61b7ae3d85223d2b85c308fee93dd894106265f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250428T06Z.json",
+      "sha256": "e280bb51293aab9286193e4d6066ed1a5ebd12369a60293cce625edb0da617f6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250429T06Z.json",
+      "sha256": "42cfbd6b190c4cdfa249725d08b04673f168889ddb64e5786b10081f93bf4335"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250430T06Z.json",
+      "sha256": "21fe2e43a883ff7fb4fdbfd0873baa2adceeecf1aa046a44d0622b26646f710c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250501T06Z.json",
+      "sha256": "7f282886d16761ae9df5ea83f7cb0a4187188c5ed0ef9a47d1563e4a19a3f6d6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250502T06Z.json",
+      "sha256": "8d70a0d5db6ce6f04c954e38c274497cf46bb51ae1c3410cc15191d6728edc63"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250503T06Z.json",
+      "sha256": "ce885f0402d0e05b7195756fcba347e4f6e5b82b9641f70ea5f915ecd2163df9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250504T06Z.json",
+      "sha256": "5b0743f6ef3194b3ad4759a18e1ee5e7b812acc16ff2a476c89acca9884f8399"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250505T06Z.json",
+      "sha256": "cf5b00ad49da1d7eea2591361320b9861fc5025b2cb870ee37b76973ab9f9992"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250506T06Z.json",
+      "sha256": "4c4d964fef0d3d90947398257ca03bffc6aad706c946ac7807365bc3b6fc3299"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250507T06Z.json",
+      "sha256": "7dbf1ba631671be9792255d0dfcdec2fe937bf507969296ce3530a22c234abf2"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250508T06Z.json",
+      "sha256": "928e3b0395a8696db5929ae7e3e8e033249fcc0977f9bd2a1fedcb84982f119a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250509T06Z.json",
+      "sha256": "cc835a8e58375b32f8075192534dc00ce01c0aab2417d63b6ad1123c4eb64b6c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250510T06Z.json",
+      "sha256": "1ffcdaba00dcd33771694e46bc6d74fc7d6ecb1cbbe9aceb91091e35df88c11f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250511T06Z.json",
+      "sha256": "c215d399388d5bb87869cc147cd7232556530dc7d9c07c84d4a30ce74efd98d7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250512T06Z.json",
+      "sha256": "113a4e0adc9c68a799ab6822fe72458d5e14d5b7bf9a57cc7b52a014e5c0f05b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250513T06Z.json",
+      "sha256": "8aaf5f6d39a9ab3c05f159a820458508e106bb2bb591626d86ef066c808a96f0"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250514T06Z.json",
+      "sha256": "a5f100d8bf637a55ed631d88227fa6a6f184beca341cd994aff5b6d2dad34631"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250515T06Z.json",
+      "sha256": "848896defcfc7782022b171e55542bd29a53c3d4d894ad246ab16a3554323de9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250516T06Z.json",
+      "sha256": "4c0ad5c3100e5ef09e3316bfa38b9d280a2b3a928de1c66b4a451048f5917299"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250517T06Z.json",
+      "sha256": "90e183b6bb80247facd882bcf08a6a6bb7c8ed92e73f9e462218bcc349bffe40"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250518T06Z.json",
+      "sha256": "8cb651a95b5aae8b62a80b09c152f88924a5654317937d71e59946fc13258960"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250519T06Z.json",
+      "sha256": "99ad62319d74768bbec8aa7e4a88803d718ae162c74984ebf2cbd9617944fc4f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250520T06Z.json",
+      "sha256": "375744fada4c40510fd9a32f9e849e37f9eaf588984ae689f9223a3a361ccce8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250521T06Z.json",
+      "sha256": "a54014e9b0439746e2946730d7752a3542d47954fe7c230cb8d11f63cc70b858"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250522T06Z.json",
+      "sha256": "1251666b0db2c0ebf7fd67027721bb88a6997f595db0eb05a0037ac76c091772"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250523T06Z.json",
+      "sha256": "c7c4457469af7c38d52a17319e9b5e9f808a0ed7931057e1e02d37040b263e00"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250524T06Z.json",
+      "sha256": "682f619b42a15cc05c743f123fad5e40a8cc0fa9231f557bc3ff025efe13186a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250525T06Z.json",
+      "sha256": "534b27b0a82160bc4b070230f66ee573bde1b9b2a29a3e1d9a75c1493a3e914e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250526T06Z.json",
+      "sha256": "dbc308f8d15c6b742d2690b55da6314123f0a62ded3e98b7accb4264ea1d90fd"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250527T06Z.json",
+      "sha256": "6d4bdc83ded7e47eef4d87bbaa7e4bafe167290494d45e83b1ba30f75f4d2eb6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250528T06Z.json",
+      "sha256": "5e6ae2e56d3e0aecf9cdf00c4b661f74e269a00ab351046c8fd5c2ca59f43d6e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250529T06Z.json",
+      "sha256": "6b20b564b16c5abb140577308ff076a9f76909d27937936d4787099e289a9878"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250530T06Z.json",
+      "sha256": "46d15777ef6a790566acf430188f820eba888875a45d61908983aeb7f6bf0b99"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250531T06Z.json",
+      "sha256": "4bf912b63cb547989d1acad8dd5e0c74e8bd566cd9893590327e585209bb0a3e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250601T06Z.json",
+      "sha256": "116635a3e967a85ad41e6b97b020a5c8d719e24e6df08d69f77699bd8eac2400"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250602T06Z.json",
+      "sha256": "c52f82d59c9d5da32711d317c07d1cbe884382751bf923fdc4a731913a8df4a5"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250603T06Z.json",
+      "sha256": "f6d9721a2d8c3e2d5dd393b2fa32a363e2dd88a5d5fd0b3bb4d770dacc7736d7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250604T06Z.json",
+      "sha256": "ce3aef7fe17e9ff75a7dd9bfe1a41588003147087449ff387057263ad67de3a8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250605T06Z.json",
+      "sha256": "049385b856a216bcf418978890dd59cde2d6366af37d2733e7e4f354c4179743"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250606T06Z.json",
+      "sha256": "f871c2282753682cb35e0f5cae6b14b30869fdfb6a74735ef8c544e5689bed7d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250607T06Z.json",
+      "sha256": "d1fa0561f0f08b086d23a8040ea479933556d6c27bf2aaf4ca97d5ece4062f3e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250608T06Z.json",
+      "sha256": "513bbb7d619a1a978bc4586caecada4cabbe380ee78f5c3626eabd8fabfce7d3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250609T06Z.json",
+      "sha256": "ae309670d83258bf0c25bc7166c6d5700eac8211b9e053e08ffba5bec17ce5db"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250610T06Z.json",
+      "sha256": "328b472d39ee7e1c476abce12778c943144845cab508cefe022b2ec95d05142d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250611T06Z.json",
+      "sha256": "b242cf39eaaf35fd98459e97f7bb1a5a7c9dee49ac4f306a2595bff562738ea4"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250612T06Z.json",
+      "sha256": "e7b7b26fdf32d26acf082d36f6381e96acf024ff7bbd339dfc817587ad177321"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250613T06Z.json",
+      "sha256": "767eb727fcaaacb3a11c0cfe5ef84eeb18a83203da047bdf389d680b5675a8f4"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250614T06Z.json",
+      "sha256": "1cd999fc52e270b4f5362dab1af7ce1b31f6c8a7ac53ef88b161c1760d9f5cca"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250615T06Z.json",
+      "sha256": "5ba80894eb965fdc5790a1457439b3a6da74f8ca904a15c59c65a5d1adc7d71b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250616T06Z.json",
+      "sha256": "b986b4e3ad4d32a292fd0ef3f9b610830c2fe9096caa952390d2599c5bb0989e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250617T06Z.json",
+      "sha256": "13588c1740b26d60a388aa339bedeb4b549ef3d46654d3764652d6c933dad3e3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250618T06Z.json",
+      "sha256": "8a8af3f1618a44e654d2f2d1925d3b1cd4421ac25b39d029b710abc868ccd76c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250619T06Z.json",
+      "sha256": "ae25b75d410a4bbf99c038988567c66791920e4f1818879a060f37475adb62bb"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250620T06Z.json",
+      "sha256": "59a5c93cec3d2173bf11a771ace7409f880f7c7b889c688f3ab1dd9017a684d0"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250621T06Z.json",
+      "sha256": "df3d6249e92c98bd1008b0d267b1c0442fae896d1e5a5be4d0517e4a2154adb9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250622T06Z.json",
+      "sha256": "8b156e3802cd5231d2e534f80cbd990badc56e25227e8b4af6dc9478d73adc80"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250623T06Z.json",
+      "sha256": "655c9c8ab6cbb2a93faf0307ee80cdd33858f082a23953363b1ab038f6e258b2"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250624T06Z.json",
+      "sha256": "d2d0398a1626927ce9bcb0aff23ea905961cb3e631a26b32cdc4ae4209aee597"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250625T06Z.json",
+      "sha256": "b62ba0b37671c988d0785b00838340c264375bf4283083d9c8bb1231794be862"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250626T06Z.json",
+      "sha256": "8655913b5050652a6e86dccdbfd1699a5afa204bebd7472d914473840a2a1c2a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250627T06Z.json",
+      "sha256": "9544978c87c6f22ddd2335fc99b5acd1e3cafd15e19fc3adc361c0817e895fd5"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250628T06Z.json",
+      "sha256": "efe410d82bbf132e02deeb45e2d9aeabad4122cf9f389a67d2f730b0d5825b1c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250629T06Z.json",
+      "sha256": "25b4edc9501b79bdfd0a4c01e1a25fd217124875e6cb3ef903822a78ae961b20"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250630T06Z.json",
+      "sha256": "94491320925b4e8ac882530afd6838333c440ddbf8d3d80b94827a5b6d0c46fb"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250701T06Z.json",
+      "sha256": "d0f75510f4b7d1323bf39a7eb8958d619324f621b1427401d6c97e98cb28254a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250702T06Z.json",
+      "sha256": "8ab8a0e7d9467c4bc2bc2bfd831a381148393d9e29c868d9c1bd3e47c472a588"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250703T06Z.json",
+      "sha256": "c875b69b5b164e0f5344981a2bbfdc6dbdb98b1aae022d07bb5beab3cb979ce6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250704T06Z.json",
+      "sha256": "d431120de74cbfef1b920d6f99e2d82bfc59a12119cfa0f69c0e26e397ff1120"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250705T06Z.json",
+      "sha256": "9bc5a2cfae788a04922fe1e1509daf8051b71f71d834fc1a7a71eb3da3d9d99e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250706T06Z.json",
+      "sha256": "cfb0ee7946acbe659844d6437666759a8f145e209ebc45de2279f792b37eb5c9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250707T06Z.json",
+      "sha256": "9ff689e1f757c380744b75c8df91a87a843d150c6a7b94b6d41af2642efb4b7a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250708T06Z.json",
+      "sha256": "fd219f9a03ac58c2f66fafaf703a944a792435ea64927545b4802aece88bb695"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250709T06Z.json",
+      "sha256": "6202b297c2b09a5531db7474889486c814ebeefaf7c1e6beb1b9c65573203255"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250710T06Z.json",
+      "sha256": "4337615d59d42d8b5eb49877516657890d739dbb5e4f44abb9e4f86496893dc4"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250711T06Z.json",
+      "sha256": "320e904d9d3adb716146dd877eb9e1df0fe8ae6974580255860d08c857cfff7b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250712T06Z.json",
+      "sha256": "60592e794af198fffd5ba031e7fe16881fe43fae5ff7e43a7daf4d9355acc8bc"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250713T06Z.json",
+      "sha256": "b5e70393d3644c4adf055939feda5cd2089a0e6b4cdb6644e79988a6f115eba1"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250714T06Z.json",
+      "sha256": "f6c60e65dca98225b197d8e691dbfcae2ad319304e772b52ed828789c6d11f67"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250715T06Z.json",
+      "sha256": "6de8b44bf4fb474cc7aa5423e88a9aaa90a64d25ca6e274518471c5a51aece5a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250716T06Z.json",
+      "sha256": "c42e03ac374eff2164d4c7db7626f41ae859d7074c198502031de9cedcf63991"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250717T06Z.json",
+      "sha256": "a103dfebbde7cea53f17c95ef7e3d59e120e6c55c973818c947806cd7bcfd944"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250718T06Z.json",
+      "sha256": "db332b9ec9af90a99832af5db05549b866b74bc62d1c89ca9808db8bd8155f48"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250719T06Z.json",
+      "sha256": "791056f94a325ee3eaeae0026e85766a0ff3fed542df41e3693592e29f0d833d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250720T06Z.json",
+      "sha256": "5b8d79f183329e70f5a565c0c79eb480776b5870b1137892fff3c1c7d50fe660"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250721T06Z.json",
+      "sha256": "78eab8d74c684446f5f8ccb6fd51295da5cd48ad1f07549b5eeff231524befd9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250722T06Z.json",
+      "sha256": "332e281aae547f842f23bcea52ebed34382bb9560dfe4294ca407cea2c8372ff"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250723T06Z.json",
+      "sha256": "5404dea63991c446d054cfaf813025b5f07fd2278bec1d2df7c12f164cf0af8b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250724T06Z.json",
+      "sha256": "57883b0f688c4f2e5317df579013f690b92eb3e4a18cb4bfcd0eb8b451efff19"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250725T06Z.json",
+      "sha256": "6154b23b347291459f4446fce16b78c1fa32aacfd5831cec852d3e1191c9eb6d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250726T06Z.json",
+      "sha256": "970cfa11481665833a2fe85b24a00ff1daaf7f529f0bc36fab239456f584d636"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250727T06Z.json",
+      "sha256": "24e87009961678b21c96b8d96fccc2b54e96039d3ad09a436b95051b283d11df"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250728T06Z.json",
+      "sha256": "70c73347f3edf84f83aa4601339ab675ec8e56415f04a6f9aa0429ad70e9c9d8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250729T06Z.json",
+      "sha256": "27dc68d96fc533aade44d2dab9956741916a30622cfacad457d8d4e79afed28c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250730T06Z.json",
+      "sha256": "43d943d20ae3c8e1418369f2fa00444bfec50761efc117cb093fae3d4befcb9b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250731T06Z.json",
+      "sha256": "b3c8386234ff40272a60c91b16eed705a8fc55baeb878d4f04fa4c7064a38d4b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250801T06Z.json",
+      "sha256": "2428da93fad960490e0e441364032e058c9846ffcdd80ad5af8e067d08d65a7a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250802T06Z.json",
+      "sha256": "1398b4940ba71e06cfdf42ebe68b11d3dad3611a914d5e6e7f16d09e6f4378d3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250803T06Z.json",
+      "sha256": "708b400d334b0e5ff90253c40210f91f6f3b1d8b885989ad7f415b62467850d8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250804T06Z.json",
+      "sha256": "3f88a15b15a4f7f8fb0ca49fe932fcd1d07e9c1fd2b725c3953f4754792714de"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250805T06Z.json",
+      "sha256": "072fa5c2b43cccc619277783f3cd2b12403ed670731874e2a7dd1f430e468f86"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250806T06Z.json",
+      "sha256": "ad1afc1b375a620ffc0171d834469cf26867cd4ea39379e1f0db22aa22c93efb"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250807T06Z.json",
+      "sha256": "2ef4d126634573be29190810f335694ff38cbb1eafca31d7d55fb08ad4ac5b75"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250808T06Z.json",
+      "sha256": "6f8811bb8245e8e6a5e07ed95fc1d37d7c5519a2953bf96b6595d94df5ac054b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250809T06Z.json",
+      "sha256": "32de793ac13c3073ec13bda7586cc98b19515726ebc7c6a7258f0c72049831a3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250810T06Z.json",
+      "sha256": "385acda1f145ed3ab22762ecbdbeea42a92e944b846225ade3a8ed096bcf493a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250811T06Z.json",
+      "sha256": "044433489b3c6f4450157dccbb273254175d8aeae06d40385e821f46fb39f056"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250812T06Z.json",
+      "sha256": "47c52875825ec1e2a0a40f864ea9b18f5c1cda0848b10fbe73539367f8cb2b16"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250813T06Z.json",
+      "sha256": "715e9b0861b658127dacd267c1a09b31f1c302521cc9fe599afa4169ecd269f5"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250814T06Z.json",
+      "sha256": "9fe6bcaab8fdca7a23f0ce0e64c22e81fc072d39f4ede01a2cf571464113fec0"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250815T06Z.json",
+      "sha256": "8c844ae2b9a5a3e098fc86cb17dfe9b52b5ace5b44f0840eadb9e07b9779d6f2"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250816T06Z.json",
+      "sha256": "025e0783fdbb281a35340ff11a7e2c5b0e83ac720a78a5d1e9e7f015ce6a2c9a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250817T06Z.json",
+      "sha256": "a5a5b3e354df3c01099f9471bd02f67376522214abfec9136694e9f5f095c261"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250818T06Z.json",
+      "sha256": "8bc8a9524ba82ab56fe61b956551018fcdefec1b78319b702f98b19a131da614"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250819T06Z.json",
+      "sha256": "8986ef648ba8c10ee4d6aa871c7e1c6a94d4f5addda8d75ff3d2f86f68382758"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250820T06Z.json",
+      "sha256": "50dc84d44c4152ee112c31db7664c6649be2b8c01def025f406fd2363f0f7ff3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250821T06Z.json",
+      "sha256": "6025b4c467b458b68ff5b6ec630bff67c4e3875f1d80a1f6f2312340f7e29777"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250822T06Z.json",
+      "sha256": "bfc025244ef7aaaeb07b4dcb555eb23e4440f403589d09fbc9e74d5b49794ec4"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250823T06Z.json",
+      "sha256": "d14e2bbf4520149408e50b687af9282248132b161427ea5f3bc96d8a091ee1ef"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250824T06Z.json",
+      "sha256": "ca3299d5f839aeb69ce346d61695e169f8e316d92708e97804197be32998ea68"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250825T06Z.json",
+      "sha256": "9687b0c5e8fdbf774dce7ae26db36d45b86b312f28301edd675c734d3a2d6d71"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250826T06Z.json",
+      "sha256": "4d7d378e30c4e2396e629e4108b4da3f564277fa777b831f43506aca6d325d1d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250827T06Z.json",
+      "sha256": "86b70eb2c37cb8871dd08ef2d0d051cf56c6e39c4e281761f4461d2224af9f4b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250828T06Z.json",
+      "sha256": "bfbd97b53098f4f5a4f967b5769d57fec5019fc78f35ce0131af7eceda48f6f1"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250829T06Z.json",
+      "sha256": "1d4c48548185ff27a792704bc16ac15c3aeb8afb980f0d097b18cf7a066db095"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250830T06Z.json",
+      "sha256": "2a2eb8800ac5d3c2706f0426c965b99fd9329dac8b8ce73d33bd7ed7d1b20026"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250831T06Z.json",
+      "sha256": "5454a48d98963def7b259451e76109b938190b6e482bf7044d49ac2b452a9b1d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250901T06Z.json",
+      "sha256": "9c1b26143e52389e92744e14b0752a8970078e12c620d8a1f0d7ed9883d4f754"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250902T06Z.json",
+      "sha256": "b4354855223ef63d7e944f1f1f090091e58cc3750428e8f9a4ef49fa26668d73"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250903T06Z.json",
+      "sha256": "7a8ace229d03c2e37d4a2ea6fabf86521b2583b885aa547f571627b060630c47"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250904T06Z.json",
+      "sha256": "29bf658c07bb17e301c823a29d77ed550ab23c9e7e9ba51c596a53d1e51c0f66"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250905T06Z.json",
+      "sha256": "402e568b489efbc6fbe4199ceab522ce52e221f31155c37fbfb86fafee9f1bdc"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250906T06Z.json",
+      "sha256": "8c809735d4d074ecd0b0d5400c69c4f6862c2ee1b7d6b9353675186db11ddf37"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250907T06Z.json",
+      "sha256": "1209accf785a53cb9670f1453cd8926e30e47cd8f9a613074a51fde2fffd9adf"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250908T06Z.json",
+      "sha256": "b930479b1f7bf1f1f19d5deb6b7646438b52fa996df56699de4b97dee4ee08ac"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250909T06Z.json",
+      "sha256": "12309963ab9f4fae3b66d4c3b7e93ef1d112a4f4a13ac314fdc87ff079970fde"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250910T06Z.json",
+      "sha256": "bd6e4d09e47f457f087876bb17e660660143502ad029db60ee5f4fd0c3521dea"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250911T06Z.json",
+      "sha256": "0e285c6f99f8e1c37d29181213add6658dbafe4b3381c24466a5cde2285013e1"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250912T06Z.json",
+      "sha256": "966682624fc481ff8190fd3fc23ef1bb29803b497397cea018f9a0d3267edf94"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250913T06Z.json",
+      "sha256": "a4844ce0b094a9c39273a0ebc4461d70d823b8a01f65dd774bd31916c37a15c0"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250914T06Z.json",
+      "sha256": "dc40dc4342db0939899ba45f8c8afbc6e9d6327e6e38a039bb43ab9a3d65482f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250915T06Z.json",
+      "sha256": "dc704f59079b5e7dded6bac25fd18c21b5aa4d76960638606b5a7e3f63e8626d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250916T06Z.json",
+      "sha256": "d1714b56268c9b86ece36e91b24f0e29345bdd23ba1160b6100a92334b14dba7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250917T06Z.json",
+      "sha256": "d4d793ef9c312053b6fa297234713d90532056c0e7dbbb2f1b4a3b0964f47e0b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250918T06Z.json",
+      "sha256": "c2b67ab4a9b0d2a8d402895d4a6f0145e1b32fdc220978b075c74c3c6d9f4aab"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250919T06Z.json",
+      "sha256": "c976aee84f67c120e6a88794bede8ac3baf1f640735895470b766b7395558e9f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250920T06Z.json",
+      "sha256": "38e1bf5624068c7a3511ec951f91aa8f246c3decf1059e402effa470daa58397"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250921T06Z.json",
+      "sha256": "6862778bb335d7912aa8049ce0fcaf0baf26b9e76a94b5d847e3c18f4e958810"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250922T06Z.json",
+      "sha256": "3ccc91693df830ccef9f3db4e5ae72b6a9e82c82aa1bc6221583046589532f7b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250923T06Z.json",
+      "sha256": "466cf1b7b77b8760ad275544979c366598ed1468c2165b651658f25019137a3b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250924T06Z.json",
+      "sha256": "17335404e3d9d894b86246c412dc23b3187132e806089108c937a8956aa703b2"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250925T06Z.json",
+      "sha256": "d0cebb3d029af403e1a2a122fd96748b45ccbd16f2761ab455343b4f7002b656"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250926T06Z.json",
+      "sha256": "6526ac7d8979882d552fb490440dfcf03e93cf021d373d1edb5c2cdf10e3d353"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250927T06Z.json",
+      "sha256": "1292bec2571ac31f0fa75f7bc34e37e334e8c4dd9ee6182b264a4c6ba404994c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250928T06Z.json",
+      "sha256": "0db0c82a3c8934109f0fa39d7536cac869a2f1d3332bb868b07a167585cccea7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250929T06Z.json",
+      "sha256": "23a73d44de2e8713c3679e9ebdb9a36af4bd8c32f0b831cea4293703b2c114b4"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20250930T06Z.json",
+      "sha256": "6af7e9e731ac05a973766771cc595f6dd883a1fef09e217cecfda61afd4ec95c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251001T06Z.json",
+      "sha256": "405251eb96c70319dee1aa8ab3f7f5c6c564d74aa6a74beb37c37e6db4ae0d3a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251002T06Z.json",
+      "sha256": "ed4351e0c1a7ba74bdc15068d1f66d1e5a413af84000feb099c0f1910db04922"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251003T06Z.json",
+      "sha256": "48fabbeec5dc21cc532ca093997369a5f984900881272dcfcda4954cf793ef2a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251004T06Z.json",
+      "sha256": "bb2e2704174b535d0d14a36e4701183838f60e7500d957a6fcffba6bfc67433c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251005T06Z.json",
+      "sha256": "29bdbdb9bee798d0594549635d7418215cb288d222e47a22a07342c3def10d6c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251006T06Z.json",
+      "sha256": "2b6a273a3c2c98468853e1e224cba31701f7c278fbadf7a67f7bcb431873cb73"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251007T06Z.json",
+      "sha256": "63f8bdba896013978e966eb0929aaca2180f7509f910477bc339332f4e3933eb"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251008T06Z.json",
+      "sha256": "a5a29b28d0a0a9c9c8be7073054c12a8717435c1621f9393c7704105f33637f9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251009T06Z.json",
+      "sha256": "b0a1d78303535ab5c397fbbd04773a9bc2358974e4d7faf339b6674fabb0d673"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251010T06Z.json",
+      "sha256": "a764fe06729f2c5a90247f474527388bef710e94f9dfdbed24a3bb98827c5129"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251011T06Z.json",
+      "sha256": "e105cab564c30b01807643f67b2453b8e196aafcdbe03f6507dfa9856a65320d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251012T06Z.json",
+      "sha256": "e63b8736490b6fd4b6e93e78a857b75f7bb12593bb6cb96b624c95d2f09b6e6e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251013T06Z.json",
+      "sha256": "340144ec989e72f0b2664b0358cf1b578606bf863712b9839edc5b22d9c76328"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251014T06Z.json",
+      "sha256": "0a281fca49a96c93d5e8b7c60297de68477dc79c02e315781af25e4cf9e4e4de"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251015T06Z.json",
+      "sha256": "083341b54ab88f1a8215f2d29e99007684bbbec2afcd579210ef66d0f757a6ec"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251016T06Z.json",
+      "sha256": "f87e884f188f87ed223a1577c6a5149607416f3e697fd22a1e64892a4afb42c7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251017T06Z.json",
+      "sha256": "d46aa081f6f9090bc3fd54b39bccd8ba8cbd195a0cf25e44565281afb9431e72"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251018T06Z.json",
+      "sha256": "709fd5b001cc260e9f00c4c6529ce12ef0f12404c406c9a38807efad760b289a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251019T06Z.json",
+      "sha256": "c2c41fdc6fa827f625b2a669692c7856f65cd21e96b2143ea07e36f3170a4f2a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251020T06Z.json",
+      "sha256": "2b118149d633b8dcc21aa41631bc3f83b89928813a9b031d44f70254a661b81a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251021T06Z.json",
+      "sha256": "3f35aef500514cc82bad67ac99a3811920e7695f50a7e4e2d39feddcd2a4094c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251022T06Z.json",
+      "sha256": "dcf9382321ff2ba7875fc6f32c2da19fe53190a52f1aad64e9c98b67b83b7838"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251023T06Z.json",
+      "sha256": "adaec9c74215e1be7279132817d8ee23e284f3561ba03d1ea2c68cc0911d2207"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251024T06Z.json",
+      "sha256": "8cc877f9393a1c8cd94682b2c6b044cfcd917971d053ef1c659d10eb2aef4170"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251025T06Z.json",
+      "sha256": "d17c2f359483bdc7c070c7d8bd173401e130799c6bd1eb9cd0b9418a7eb1fe4d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251026T06Z.json",
+      "sha256": "e786f862663a7b5d77dd6335362cb95cd5359bccad6cb8c6f63ffb07be17ec42"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251027T06Z.json",
+      "sha256": "e0640f2cbbf839ba7e9453a202d6c1f231b8d67f4b95e47f81185e8dc7235ae9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251028T06Z.json",
+      "sha256": "6c185440751c30fdeed6eefe6f585ac12db978c502a1a9dabd6e0854639663d2"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251029T06Z.json",
+      "sha256": "39677154d31a70fac40386a6e2913087a4567e1a022ed4da725a43679e7448d8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251030T06Z.json",
+      "sha256": "9d9beea4c8ac50917f8cad27646ce5707569b2ec47a42111c76bb9e09439f97e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251031T06Z.json",
+      "sha256": "e36bdeadea00dce94815ad066a3d2d7366999df9bdf35d8387e8413e9c4c4919"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251101T06Z.json",
+      "sha256": "e420fa79f0c9b3fbf1e1f0309b849635eba29b2e2af2cc71ff6e981f6cf85202"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251102T06Z.json",
+      "sha256": "370c8344f25ca5008b1e8459009c42702e7cda4c2292a4a62607876ec4d612ef"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251103T06Z.json",
+      "sha256": "34301b110eb9aa297fe6cf27fc86afb23631a94d59162bedc2535979de090318"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251104T06Z.json",
+      "sha256": "8ed2a620d1690c3150ad180ce5ef301cac0413e2db6a9555058232ce8e59523c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251105T06Z.json",
+      "sha256": "9fdea523c5b057b206036c2e2164b2d4e153ed468be8a87b72adeee64456ef69"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251106T06Z.json",
+      "sha256": "9f30f727f499e9a75360568bbb81df01565ff523b69ce206c07c1763c0370652"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251107T06Z.json",
+      "sha256": "6feff63ced26ff9def47fabb0dfe7c4f901ab54b0e6db00b455b07b0465db54b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251108T06Z.json",
+      "sha256": "26014abbc589c2f2036b930fd14e96271e238ade9e38109c89f3eaece88f6ed9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251109T06Z.json",
+      "sha256": "4112bba110afcecd52e745bcf761a11cca07da113d20d18ff9d593fdb4e2a11a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251110T06Z.json",
+      "sha256": "b651caa4d8e8714e9e5a4becb5a0fa6b53732fd02e84744f5bcb8f2216404604"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251111T06Z.json",
+      "sha256": "dd109e7522a80705dc495864e140256d2ff17af8df12ad9b72be1d4ef53ab9bc"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251112T06Z.json",
+      "sha256": "a393b1b230a6899c75ca835d2474eafe6c26e071476365591b88319fe40b90fc"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251113T06Z.json",
+      "sha256": "d039012b8f05d13c9f04df1d0db1911a59ac8ab27786196bfcdb3990fc62240c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251114T06Z.json",
+      "sha256": "5133a30e8a4b3bec2bedde4a124ae19690a85a27d10fc9f29e74e3f164ee8489"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251115T06Z.json",
+      "sha256": "8a6b9b760af07c3771b8452a45ab7401b659203a1fb8f1f87dd02f9128d6be33"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251116T06Z.json",
+      "sha256": "0d6a6e3722419963124fbcd25fa49034e2b70c6d327a134e3622f4f3c68808bc"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251117T06Z.json",
+      "sha256": "098dd9be53b6bd30d03f5a99abcb4750777e7a1099edb73cd3f78b8b13239ab7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251118T06Z.json",
+      "sha256": "eb8cf483c1b0401ef0e569cfb0a618eaeb48945ad4c9a0f4c54b738f1a0f9a62"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251119T06Z.json",
+      "sha256": "b0febdf8e57f7e0f982d4327cd5aeb790b6fab899e56316752a52f6b71481dfe"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251120T06Z.json",
+      "sha256": "a7909e343733bfdb9a6a7b96e3393cabe5d528d9adcd740bb858069ccdd25729"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251121T06Z.json",
+      "sha256": "f795d3a8a4f93f725d6919c2ab776363f63cb14e3610c6fb0cd457d2be722137"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251122T06Z.json",
+      "sha256": "0581fabbd075b0e3bd8e4b14b4a02c3c2995a6f6239ff8a1b1027e2c06d47283"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251123T06Z.json",
+      "sha256": "4c8e89a637ec6dfa21534f90180bbae903ae2d88437192c3e2561e49c1c889a0"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251124T06Z.json",
+      "sha256": "8689fb46e5fd45da5217cf00706cf7c2e68f5c536e26d63317a63d20528a9b77"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251125T06Z.json",
+      "sha256": "eb63132a45f267dbce7a53216c6b3fd38c804e94e3133a3f82b47f754a554aa4"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251126T06Z.json",
+      "sha256": "5a3e947d28203dc63331bb4e4968c7d7477a5f9970162a401f20313396aa8e35"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251127T06Z.json",
+      "sha256": "34e2dfabf00db87413c150257443129c0ef4ed472c7a7a8efeec564124c386eb"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251128T06Z.json",
+      "sha256": "8f7511a41a92643079e1e0ea84b36d6b2e4924771a38e1b7d34b7acabfb7641a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251129T06Z.json",
+      "sha256": "d92c7a84e204afcbfb49990207bfea4a48c933e227ac27a782bc75a6dc5ff400"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251130T06Z.json",
+      "sha256": "9fcdca3a04c08519815911b4e9d3e95aab431f6f0a470e3602484be812956302"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251201T06Z.json",
+      "sha256": "74db8a25da67d9ca4f6231f8fbadb02ea54d94365fd44c619badbdedbad26ecf"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251202T06Z.json",
+      "sha256": "1844d8ecd09ad25a742004e3851fe41c07b699f260cfbd98b68a208e0ac18455"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251203T06Z.json",
+      "sha256": "55982d744793e3e05c6fa95696c776663763bbb78dbd19997d35bf1997cce26c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251204T06Z.json",
+      "sha256": "d64289242eb393b1a69e6f77c9bbc6b79d20c6d855f36d17a4d1ef7fdf829f45"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251205T06Z.json",
+      "sha256": "766754f58eaae792f7879aba61f83a414073f6c6a50bc77906b962fd91ba9106"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251206T06Z.json",
+      "sha256": "dcaccecc294e4290d4c24d39f41817992b8bb8a167717b8daa5b00063254ae1c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251207T06Z.json",
+      "sha256": "86bcbd0a8678c5e51d11130d555d88f8ab6e823005488dd2a7dc5ca1e88dcad2"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251208T06Z.json",
+      "sha256": "b1ff90a5e0cfc1899c7b95230826ebe422b8bb298bfa668c77ea9f71deb715ee"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251209T06Z.json",
+      "sha256": "2d1e69ca00a6501ab747c6e381b623f4b759c1fc2ecfc6d918f2a3afbb800c34"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251210T06Z.json",
+      "sha256": "68e3f8524c87fa5d84cd41dbc29243db30d01bfc980feb533ceaf98a2ba29f62"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251211T06Z.json",
+      "sha256": "2b14c7432df67838b020c2f197df874b548afde767df5db902ff65ad0b012de3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251212T06Z.json",
+      "sha256": "b8087465ca021aa8d5d87502be5e3d7fc790be2a36b36f6395a94475bac1cfef"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251213T06Z.json",
+      "sha256": "cf9c4af7fa5a50b5fa49037a822f6e164ffe830bd48309ce18e48a52b554472b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251214T06Z.json",
+      "sha256": "1c147757e4aa8186fb1b5d6bdf5009053f3454262ef3fe8ec711890a581e83d8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251215T06Z.json",
+      "sha256": "d2e00c41eeebb6af37ad614bca5e153a8f21cb3b4d16416db0d6d55fa20a5608"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251216T06Z.json",
+      "sha256": "0d6608ff7e71d9d64e91bf49ba5415fc9ae0c3ed6db4324e005411167c105eae"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251217T06Z.json",
+      "sha256": "7f07b9856807b6df3a2575179bed0199a34d0771e103d2ab7e0299a7933afef8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251218T06Z.json",
+      "sha256": "fcb1b5a0d92c68e8bded6f513aa76c26de96266cc0bc5a6c95f24e3193f401e7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251219T06Z.json",
+      "sha256": "72117b10eff53573e9be2c739469062c872d6237f9792fc44a683f1e2e028b1e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251220T06Z.json",
+      "sha256": "a0f60d86518c286f7924d84caddb54489f4709b5e858820d793cc377afae0e51"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251221T06Z.json",
+      "sha256": "76e36bf0b7c1a887d344e5259f9cf8b5703ddbad64b94a06818837275150955d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251222T06Z.json",
+      "sha256": "978a8b84263eacf90859918d5410323bd77ed72936e658dd9d3210cb364d909f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251223T06Z.json",
+      "sha256": "06712afba51a9df0096b7b899d1b77696c5ab849e667d69adb338e170976244c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251224T06Z.json",
+      "sha256": "240c6efa4d79d2c8b23b6299eb2770f71fe89227280f7e99e261d5000bd972cd"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251225T06Z.json",
+      "sha256": "5f4f717fa80943edfd8442049ab1979892e96057382e0b9e045eba3f78c97738"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251226T06Z.json",
+      "sha256": "e4e60a9d8f49fccc6ef089f46ed7116275f35a56a5a7b28c55e312c2670c6c5c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251227T06Z.json",
+      "sha256": "9f28c427d7c952b23c00c96b1e852f4650c89f839999ef7f22a0060f770920a9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251228T06Z.json",
+      "sha256": "0c06fdbf435516d3db5ed6ca6cd757c5d7f4ce3914af6db17564f30a770aca6e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251229T06Z.json",
+      "sha256": "f4f4d0a7cf1c4b61dfd29b9fe4383be592ad6ba853abf024ffcff9b5ae4d15d8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251230T06Z.json",
+      "sha256": "e4ecff7ad0f55d96c5dc2f48eb9326826f2d6ac9fdef867d67d151f09b12ec20"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20251231T06Z.json",
+      "sha256": "e6d64132ad94197190c5cc0bfc61eb1d4339aca3ddc5f387e40ef059ea649a53"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260101T06Z.json",
+      "sha256": "370fa33f1e7431c11b8e2613b4439a1e8e41c653e288fef4525df00854ed02ca"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260102T06Z.json",
+      "sha256": "aae6b1a6f866251a22be231830a35e682c136e753bd767213fc7f3e61ef5c091"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260103T06Z.json",
+      "sha256": "b8911e23b45c76bc882f70eddc2770344a994017e892e5a31e482898bb15d3d2"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260104T06Z.json",
+      "sha256": "6026b3387ad4de79e954a3e5e0474e248ebda51e32721a42d19e0f2a7dd5caf1"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260105T06Z.json",
+      "sha256": "749c44e18c0c2602488c6afa5bc6c00069fdb428d1bccd22866c809fef2cb000"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260106T06Z.json",
+      "sha256": "1c35620e6572e9e196150ad78e21d1097b7e7c368d89d90992bbab4c54d9fb8d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260107T06Z.json",
+      "sha256": "b46e26ef9e122291160aad1f29ebaa89d19b00a1e95705b068633b936f0ef9de"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260108T06Z.json",
+      "sha256": "72c8a8551130bb77a384b5cd6967e23cc4883d2bc4eb2edc33e77fff74633642"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260109T06Z.json",
+      "sha256": "856b59f117ad66712c35407b71137dde2bf2e1750314b6947f4105da76b0e421"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260110T06Z.json",
+      "sha256": "3facf2fb5e3799475420b9323473e49d0c4e2c7492c1d17269e1c4d07a0670e9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260111T06Z.json",
+      "sha256": "9f4fa0205035c8d97f71617e54172e8d9da539ab96dc44fc8d5647d1a2f66d39"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260112T06Z.json",
+      "sha256": "878e4dd37d35a8a56b2cdba1aadcf8c770ff535bc9e8e4af318c10e1c75170f4"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260113T06Z.json",
+      "sha256": "d4040a60582a151135a7cbf77120da4dbc4fef6183aa9d73b9499c8773515e29"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260114T06Z.json",
+      "sha256": "9fa89d09481d6177f9781374a68bd6f72a472c747120612e3ef82453366b5a88"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260115T06Z.json",
+      "sha256": "49ff546c9782228676d3d49923aac270302973051834650a59baa1ce808b08b1"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260116T06Z.json",
+      "sha256": "d1b2b55555eb6e04a9a56ce2d933a136d45ed8fd1409875a98340f66288ae1d6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260117T06Z.json",
+      "sha256": "0e67929925d27289c95319fe995ae2e8ac8ea6419ff597901cc37680e283a409"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260118T06Z.json",
+      "sha256": "0b776f01a8367f088bb0d0eb9cfa8b31d02d384052c12b92033b7cd9284f3767"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260119T06Z.json",
+      "sha256": "9969ed9f705cfa515d8a58696ea5e729b39862d52c4f01f388585db3c5eff204"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260120T06Z.json",
+      "sha256": "af4a547d97ed03ed411e860563e58198fa45f4f84161eb5438b41892ee3d2aa3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260121T06Z.json",
+      "sha256": "0e73de7bfd011fd1f2542cdb8ca4e2af66308d0e991f8108d6ed3cb5674162d0"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260122T06Z.json",
+      "sha256": "0f5c1ed550bdc9b7b760e38562d29001c6cc181928615e4f0300dfac65e9dfb1"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260123T06Z.json",
+      "sha256": "265cc959d53828846f418bfd31bdf8342e4b3f1377d43d989b2a19a905f6521b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260124T06Z.json",
+      "sha256": "9bed5089965f63835fc32467be4892b08a009b90d6ff93784976f9ce9c2dbb9c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260125T06Z.json",
+      "sha256": "e0131cd56120d23e402c72aba5a862490e60e8a9036521beb7910a3f3ee611b4"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260126T06Z.json",
+      "sha256": "c33b54e827710811d7c5ea22ec1a6de619e9804b6a9e5b8386516f3581f385da"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260127T06Z.json",
+      "sha256": "ae49b87ed85c0b509376a0ca91d142c50519df816053487506be75f359a23832"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260128T06Z.json",
+      "sha256": "acad1fb9c00709b4b2335f173d7d5e0c0f8f411b835571ab4bbd56f1b9a29b97"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260129T06Z.json",
+      "sha256": "0c57335bbf6d173d167238cd22fe4323466e4f8a0bb9d4e8848eb489dcb057ad"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260130T06Z.json",
+      "sha256": "c6b83ebdce1d096e3980490f20ed4b7db33ba11da83e8aeda3038a129cd733ae"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260131T06Z.json",
+      "sha256": "18cbf639ccdc00f1abbbd9ecfacfefe764f14defa134efb7510e4e1b31ac89ed"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260201T06Z.json",
+      "sha256": "976eae847311147310f6798e3be653750dce5ad12f1c678deadd8a8d25876870"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260202T06Z.json",
+      "sha256": "ad91eb0469a01ef412af7597ffc5d003a5651604971b627e239b718a282bd73e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260203T06Z.json",
+      "sha256": "429d426dee9712dfe09e3cf9d268b4bd798bbd9a684cdebb1186ceb6d8097115"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260204T06Z.json",
+      "sha256": "4d1f7d0023d1098032359e7aab160bb85a7ec4819b2e5011a72b837a1c8dd343"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260205T06Z.json",
+      "sha256": "238b732986e7de0da77b9db7b9a369a26e471df624ffc8badec6c243a72143c3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260206T06Z.json",
+      "sha256": "782eb86d69c9380f49806816c23584fdfc53c42625b766f9a91c508c00202541"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260207T06Z.json",
+      "sha256": "e822fa99a01ff9b3a3b4e8f8dbd8035f0d846e1fcd815ce72429869b61e3ddc1"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260208T06Z.json",
+      "sha256": "7d584f9339b21f82888e79cc0f8a136e35ada6966a86fae85170c1d195db0a67"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260209T06Z.json",
+      "sha256": "14f9b452f7f92dcbe68cdcd3e943ccc444eef753920bd39e14c0e237085354e3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260210T06Z.json",
+      "sha256": "8f44dc1c9e7659be971c7a7ddcc8a373917a6754742c56237a02953e4a1bd4d0"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260211T06Z.json",
+      "sha256": "74c58698036f6545ed835962a691f99bf94f9b8fd3f74261db5f747dae459796"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260212T06Z.json",
+      "sha256": "954d5c529e437465214ed9a1ae514839ff4a61f5276b2c5f6210df12d9545ab5"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260213T06Z.json",
+      "sha256": "af1d35fc26c61e1cde15c871c868a7e8c998e265d6dad0e97173af4e27b30fc3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260214T06Z.json",
+      "sha256": "83970e294e46e7baf519535ac52cfe686b09a5f1b033db12495261ea32b25717"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260215T06Z.json",
+      "sha256": "2749d833a63421b5cbc9c2b022abab6dec1c337aac9861bd52f4648157148740"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260216T06Z.json",
+      "sha256": "9da0d320d3bd1754c4d344518dd7c21772285b2c3d87eb5eb1d7b62f009f16f6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260217T06Z.json",
+      "sha256": "bddcc3c83828e59541020a1da77ab006ccbc8bd94cef57e0397f2d6d92c6f888"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260218T06Z.json",
+      "sha256": "984eae1e52704be313c5fb5fe8d072dd8ad460109992afbb66c10f0fa52a907d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260219T06Z.json",
+      "sha256": "94dd4b6b848d32f047099fd42f676f942b226644fae1db335d9d518ca0bad841"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260220T06Z.json",
+      "sha256": "210d5d4c1599ba4f4c8d16f2260708572f8861b6fb4619cd9059e7034789be14"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260221T06Z.json",
+      "sha256": "8c454bab5269d439976b0e5fa54d0a50cb9be516348e9b3780f5fc5fd231e565"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260222T06Z.json",
+      "sha256": "d35a5576dcfa3407bbe8c7be9f5a0c02ca11a3183bd900499e6c32cdc7591b80"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260223T06Z.json",
+      "sha256": "961978dd730d44201dce1af32bf8eb83b5e417ce1c02c62daa96cd2b8d3c9c4e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260224T06Z.json",
+      "sha256": "41c9aa452a885eeee4dda45199b24642f8c2a607fdaef934396c77802d23b2ae"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260225T06Z.json",
+      "sha256": "e5c8f069aef1585cd6ce03f57ca1aaf2c72082824a193e6817d9e59e3fdad643"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260226T06Z.json",
+      "sha256": "89e54e9f1c4d30c358f90cc5f3d914e44c41d04db93bfb5091261d03d5b2dc2f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260227T06Z.json",
+      "sha256": "2feed38c67da75d66475b3bde3981e6295ff69b6bb6fccedfb9c332e2b0edc91"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260228T06Z.json",
+      "sha256": "d0ab310b034a8a1d14421f5106035a4531357a7ecdc199664c74239870420634"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260301T06Z.json",
+      "sha256": "232e13eca8f81405f1e164d97bc675ee5fbbf1cf3475dbce122fbfef847026dc"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260302T06Z.json",
+      "sha256": "f1d042207e0d4105f2879220f449a09e57dec028da866307bc1807d8cd7f31c4"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260303T06Z.json",
+      "sha256": "6ad85bbefde5a99a5aef72af0f71b26abbca027836b190103df1142ed4f9ef4f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260304T06Z.json",
+      "sha256": "fd439522c6111c5f55deaa4ad8f7b6a8c94614e4f962cf70827c8b997c88c396"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260305T06Z.json",
+      "sha256": "3354946c830fa64267ce0f27eaf648d55aa965132e58b59323b40eb5a1d499ca"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260306T06Z.json",
+      "sha256": "37be8f9dc30b264a1365a51cdec2c5b32d4614f363f0832bf6670bf861028d21"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260307T06Z.json",
+      "sha256": "afdfa790789b7292884f0e7c973d212590742d76d36abb3cf6c8ceea2e3fa083"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260308T06Z.json",
+      "sha256": "5972dbfe08de1089dab455c7ed0aa2fe98850f7e09cde9fcfc8c14ab7994db53"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260309T06Z.json",
+      "sha256": "4f289ca7ab529a030dbc6227b2a652290f301087fbdb4d8a31cb34cafb02939f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260310T06Z.json",
+      "sha256": "26d259947f22f91c4f0f6e3fb2acd9f323a8d822f3a1ab4d16a8ff1c13344706"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260311T06Z.json",
+      "sha256": "62318ec1e752d8c46459715143292c5cd42a80e2d1d42623aeedf24f78288ef2"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260312T06Z.json",
+      "sha256": "90794fdf54143bec5778b7977555fc694ff46ce05357752da841e231746359a5"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260313T06Z.json",
+      "sha256": "ae585e00fb4a9af8f8b4a87f9cfe591dc60a4efc3c2b0e06cc9894012086b98e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260314T06Z.json",
+      "sha256": "2e5257ccbfef479d33c2617796bb47f9c61f1c6ffc94f3c17cf247d5c16e9796"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260315T06Z.json",
+      "sha256": "10acb588cbe71e3f6d7e45dd8f5fb12868b84ec9e2362de90bdb056fb4ca43a0"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260316T06Z.json",
+      "sha256": "e05253a391d0f6e7337e94a58f50b44be8cdaddbdbbad544166253a92f73b9b8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260317T06Z.json",
+      "sha256": "a5ca12757caf3a316b3e2cf587813b29198e763c208c4405b8b37b7fd647aca2"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260318T06Z.json",
+      "sha256": "8ca6a09f04a0a599538fe76850e72ef44cf8747a64555a3f8baba82b834e2e33"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260319T06Z.json",
+      "sha256": "f89467e580fe85c3ff666d8bd9c9a9796ddef0520db9300635a2c51c7b103ef7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260320T06Z.json",
+      "sha256": "026f25fea2ae4670e4541261f28b06b85475b8ae23a05262ed6dd2a32959fee8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260321T06Z.json",
+      "sha256": "c2f5f93f6927bdcb716d5087f5b52b927f5979270370e708449d3c50e0790442"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260322T06Z.json",
+      "sha256": "496a09e1d2d6669d7e5af4334d4adc3cc3f17af1fb828cf4a117b3021390c301"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260323T06Z.json",
+      "sha256": "07b3d818122afde9567cf1dc89d8b5980af1e6f2e8edb172272aef2ce3c376d9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260324T06Z.json",
+      "sha256": "6056538b50f9e0ca74429d9e0b633fcde2012a6af80180d160865cd843455722"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260325T06Z.json",
+      "sha256": "5ff1e7087281aa4615e524b03885010ce2fa5ca802de63438685f4195d328eaa"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260326T06Z.json",
+      "sha256": "23619af34dfffcdef9e68f5e5be74760cbe900dcd85d82481a7577b55c682a49"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260327T06Z.json",
+      "sha256": "87db0e483e9b0de8eb81593a17393d226e1fef2a5be8d56487a95414e8ff19f3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260328T06Z.json",
+      "sha256": "1ab2a68a7431470371b9a64e929027d31408716a172cb56f8737f9d0fb274278"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260329T06Z.json",
+      "sha256": "64f5a8c9147349b18203b685f5df3a83316de5602ad88414c97bd76a22df082c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260330T06Z.json",
+      "sha256": "f857fd93d2c1573e800053877a9c924ad84c77e81e1010a4c86f65cdd9301102"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260331T06Z.json",
+      "sha256": "a8df1871955e43b8433d9005f89a2327f3d6858f52dea443d94e7b14b8364ddb"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260401T06Z.json",
+      "sha256": "e74284d1f80c04e50befec3aea3541bc41a1d42353ce78e3f88f8a39f027923b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260402T06Z.json",
+      "sha256": "1088e4f0a5b9aeb626c6b0f704505e5aa62eb448b51e78f0f6e6d542738f4394"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260403T06Z.json",
+      "sha256": "e008b33548db7078760574f05d20c05a7c7177c91a8c096e29aca0884f87418c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260404T06Z.json",
+      "sha256": "97f22ded21c5cb7b68668af33f04efb7a63a68655df887500533123ee1963823"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260405T06Z.json",
+      "sha256": "d5d3362a945b7d4c2cd2871767b69a227c5cae87a95668e3e607681885d34268"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260406T06Z.json",
+      "sha256": "01d16577cfbe2bd29818a04956952fc84634ca10382b4a80b6716dd83722a370"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260407T06Z.json",
+      "sha256": "ca4298d4681fd2935c1b030e1cd7f55f24fea5b4351f2ae1e8e3b02e222e95cd"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260408T06Z.json",
+      "sha256": "85eb08f2a843d07a838d36fc0a23b33ddc17daa8a7ec2c78797a26a63e186b97"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260409T06Z.json",
+      "sha256": "c389e4d657b0a9edae67311488f60e1342f82fe8efa03a78cce8bb4df7402beb"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260410T06Z.json",
+      "sha256": "4ec4827309e01340603260d32003ab8bab7f5eb362034023f07de51ff952392b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260411T06Z.json",
+      "sha256": "065e9c0f3c67cf6bbdf3ed0e773fccbafc1dfaf720db07d4f602a82259f0db40"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260412T06Z.json",
+      "sha256": "b2c2a297e2d67f486cd0843bbb7aabcfc49bb53d46f3c76a2552df6aa9e00bae"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260413T06Z.json",
+      "sha256": "9aafd6cc67e592c34de13dc21780f1cebf8a69b463f9711f21e7914673fcd90b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260414T06Z.json",
+      "sha256": "e519cf5866a4a48ed5655e929b57c4335c36bf8e36781f3e20cf95d05e2fbe7e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260415T06Z.json",
+      "sha256": "0e4eed1882b402985f3c0b5685a6724c0f4123f0a96e37a862e0b23d8e999e6d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260416T06Z.json",
+      "sha256": "915ba4c5cf21aaef9fc033376217a1db42789a6133822bc64b09ab1ad1b3390c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260417T06Z.json",
+      "sha256": "dbc6703fff2ef9691aaedadd06ea8114fcfc02e154838925a3014ce111bc3a41"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260418T06Z.json",
+      "sha256": "601f9891fc37261b0f2a0ec958cb971427fc7b47f0690f6f356b6363e692770c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260419T06Z.json",
+      "sha256": "5d7a76395d1d98ce8ac788550ab598743e28b528bacfe78d831261e4b2634ada"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260420T06Z.json",
+      "sha256": "2e692438e3b54126069813ea9d53278968a8afb3c03e16f2887a47d19278534a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260421T06Z.json",
+      "sha256": "84edbda2841d2df6fba34571654f40ec38fdbf0d33fc43668240e817b94204f8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260422T06Z.json",
+      "sha256": "161ab06005f11739ec7c9bdb3dcba34f87da2c5a7220919c337ee3a219a4ee97"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260423T06Z.json",
+      "sha256": "71f48aba53eec4ccd738c1203859e40d00a593b016bd6df9a7d3b9d85710501b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260424T06Z.json",
+      "sha256": "6c140ae2c1bad9d1dce26df30cb4cf859c3247584d98cca2b4ac85880db62906"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260425T06Z.json",
+      "sha256": "2fa9f08f8feb05989e4acb0054f013b12f1f8361a9a0cc1145085e64bb2d5cd5"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260426T06Z.json",
+      "sha256": "4812debdbdf2e1a5a7c9043e3236d030673a414ba5c1540c2a5175b92966dd79"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260427T06Z.json",
+      "sha256": "b535e2eec743ee6385327d7b29b2f4937c3b9c812ea3e8122810dfa46c83ef34"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260428T06Z.json",
+      "sha256": "ff4ca12f734b2de70342e15080ec323c8fb27c75b7dcf97005f432fc2e498376"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260429T06Z.json",
+      "sha256": "9e15b306a5eb843104eb5ac47f512134a3c8d7ea1e1d7ac94536eac40b6d2f4f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260430T06Z.json",
+      "sha256": "21c14246073351a82cb9e598bc19fe87916abb0d5493365a9dc2179b65c99e62"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260501T06Z.json",
+      "sha256": "d24b4ad8f8e8b1520184337828079a1dff894f6426618114587b4b9bc23d7715"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260502T06Z.json",
+      "sha256": "2e938f48c4bef44b8ccbb5a00ce61a2b0ea408479ad6a1875f16ef05c28aab35"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260503T06Z.json",
+      "sha256": "2d3507a7a913861b9f58c7097a84e1f36db3e7fb65636aaf17942c4b4caa542a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260504T06Z.json",
+      "sha256": "f7d06b26c16d70e15cec840747fd71dc18a5012c48fd0fbe31b35a74c53f7859"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260505T06Z.json",
+      "sha256": "78ecf9cc2e2077f561182b8e7224c29a9f3533dc2d73ba890e95cda0ebe96b1a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260506T06Z.json",
+      "sha256": "b0097a29abd2307f86f69e237fc9beeccc17b0f4b3501a0718082a3f395eae98"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260507T06Z.json",
+      "sha256": "d7418b8af7378bc4a186d2c644ffebe8c7986294e5ce78f080cd2d7274ed56d0"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260508T06Z.json",
+      "sha256": "0259585332a9e1807da228b744e32634f418e1236702b8661e677d7015c92eac"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260509T06Z.json",
+      "sha256": "05267aae07ca04037a2546bda8e52507ac5dc4dba4b67b91ee9bc381408a12bc"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260510T06Z.json",
+      "sha256": "588e23d5ae3bdab9a8ee8dfd421f88480819336147474c1149c93749370967b7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260511T06Z.json",
+      "sha256": "8f549749badd5c4ae67a2446b66859fbdb69240d2dd0b549b513e33302896029"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260512T06Z.json",
+      "sha256": "bd6dcd60dbd9cf882e6f69ba5a61bb5bed9ed335f6402e38f5e9e1ea7a635989"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260513T06Z.json",
+      "sha256": "dd2f4675ab1826c97d9cba462cd4c240c881617bea2598fd9014a591ba5656fb"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260514T06Z.json",
+      "sha256": "0cb604035408b1d1286d0917237f8eadac68caf36e33d6769fbe1ac6e6ad9edd"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260515T06Z.json",
+      "sha256": "59dd021773c2478ca7887db3955cade8ea6bca33d7a8173bc72285e2891acc12"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260516T06Z.json",
+      "sha256": "6d3fd600c1a26c6c809243536f8aaca1e5cb38475fbe0b492f523b1a92816320"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260517T06Z.json",
+      "sha256": "aa9eeaf6e718f1d0657c70ea073459369e2810195435b8a1019fb894651530bb"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260518T06Z.json",
+      "sha256": "01d74253136fbb2b7220a1efb2730bdebc7e96da1cf6929726efe82349d82ebc"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260519T06Z.json",
+      "sha256": "5e7dec2948247e6a5f12aaf3d355eb360e1a8dace9f110f4d14c7cf99b6044f5"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260520T06Z.json",
+      "sha256": "0a69cae6f0857971eb90ed3bdff81d7a485860f7fd3eb0163a5a5298f0dd90bb"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260521T06Z.json",
+      "sha256": "37118255ffc48fe8a983c58bac4252c9d3a2b3c99580ab6d44ca4383a7787ac3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260522T06Z.json",
+      "sha256": "62c2ee49f5529742678185f134098acfbc9f1eadc3eaa3546c25d7967e5a2246"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260523T06Z.json",
+      "sha256": "c992488cd64338d5c5e06b787ed0ceb07abc6891d6a75e1355aaa4a6a76b282e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260524T06Z.json",
+      "sha256": "b4266d7910e08ae36e133c469fa7f5a87353143744a2751b77bd0533a93e6b8c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260525T06Z.json",
+      "sha256": "244c1c63cdabaaaca7f530253a6765c018a6b5ddcd4c0b08ffdd8aed7b2b8d33"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260526T06Z.json",
+      "sha256": "36a5f2767408c3e78dffe18ff815509641b8d3dd21182c0a56b7fe458a4716ad"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260527T06Z.json",
+      "sha256": "8aa105ec84719533d08a96d75024b6b51d099bdf93c4b7a1f96cf50bb1b1b5ff"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260528T06Z.json",
+      "sha256": "c8fdaffc33f794be14063c50bf2afeb2cba2ad3930667c418c82312aa253b8ee"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260529T06Z.json",
+      "sha256": "774a30c043b55589304292b514208e122699b3cd2bb6bf95bd8902b1c4a8547d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260530T06Z.json",
+      "sha256": "a007cdca63dfb4933e93bc8138e6af03c09346facd17e7fd84315a16bf318e75"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260531T06Z.json",
+      "sha256": "68ed3a3cfb64fd64ebda163c599bd2050db3187045c076e0ddd2d6c6277bfa43"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260601T06Z.json",
+      "sha256": "b086104e4ab964f88be67df328592e75df4a3142be690c8614a5164b8a663027"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260602T06Z.json",
+      "sha256": "bc2f32d4ee04eb60248efdc1fdab10190040a6c4611899551582423c82eb2149"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260603T06Z.json",
+      "sha256": "f656a516af616025e66b19508062d22509a93bdc613814161d49dc656a5dd3b8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260604T06Z.json",
+      "sha256": "53e91cf291d5ddeddbfae1d6ffba7a33f422c7ab869cfa51943529b9e0d34797"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260605T06Z.json",
+      "sha256": "69fb026bbc49170ea1f0d71f32118892260e00f2a8dd5db870bea90da044a5d6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260606T06Z.json",
+      "sha256": "63d212bc19938a896d7440f529905304d3067bd7e4a5979ff39534e49f8bbfb4"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260607T06Z.json",
+      "sha256": "0e168bae6cd00f7e7972a731cc53d548cbc8a2ca8d5e0bbf7e80a255a0535c26"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260608T06Z.json",
+      "sha256": "349347d078c02c837e676b506199cc0238cb58714198ddf804cc7330f55de792"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260609T06Z.json",
+      "sha256": "9e2155cc5118e5d505d6ff7b97c1e4ecf5f90d01d08a4495c0001e6d1a0196b9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260610T06Z.json",
+      "sha256": "761f81b40bda8b28b8e7fb0d7e121db4dded54e4f79807bc14d4c5b9d5542920"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260611T06Z.json",
+      "sha256": "208e05bf8f90e66bfdc1bcc5e14d713df023fcca105c29b9052f8c253f4a2eeb"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260612T06Z.json",
+      "sha256": "6728a8445103553fb05e449cf8137bc8749de09f9b84d8d643f84ed98821216b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260613T06Z.json",
+      "sha256": "14d183576c9d9b7466cb6ff854cdba25fd0299132c4bacf9e09177da9f3ba611"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260614T06Z.json",
+      "sha256": "23731152fcb2051508f822f9d521b79563c2fd7ff4f4560c3f8730056cfdb4b6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260615T06Z.json",
+      "sha256": "01587f4c734f2be73a0d714b886ded72c33f2769cf7fa1a4c702f7d138a92856"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260616T06Z.json",
+      "sha256": "5bcd59e8f5126edcfe88b26f91c994a29d18f0ecc85f2346170c62368ebe96c4"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260617T06Z.json",
+      "sha256": "bf29cb5548befca00b5cae8f926195e42bff16e0ef39fcaba55645e6b9aa0ff7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260618T06Z.json",
+      "sha256": "7f06d4f546c8ddcfb3ca07699fb0f950edd4210e12a62f01f1b17ad454c77cc7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260619T06Z.json",
+      "sha256": "0d2404b918f1c42219d845bce452970918a903d1ec77db53baa8f600f2f0aa6e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260620T06Z.json",
+      "sha256": "43d8671ee944677809737b1840b4397ad6f468a1625d947658178e67a4cf831b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260621T06Z.json",
+      "sha256": "dc85eecdb0b5710407ba894269d4d27dffe0d5c8bead2b4e1b5be402cd72482f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260622T06Z.json",
+      "sha256": "4a7e431ef6ba47f9b91357db0ca5fae7ae36201be8c14aea362fee79236acf0d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260623T06Z.json",
+      "sha256": "bbb3eeffd641ad35e051ba101835f0e7fc1eb1aac894e798cf90b8ae5fcb5d51"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260624T06Z.json",
+      "sha256": "4ae6f8f4b18b9e1d101bd6455aefe0d298d937c896ae8da3d11c75c72baa9bcd"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260625T06Z.json",
+      "sha256": "cec1550fa7286043c5cbf2f6a37b6d7c591c739ccb0d3541228e951f669b1bc8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260626T06Z.json",
+      "sha256": "b476041d55480db7c34a06359165c0a297a7438a407820db6cf06b3f07608307"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260627T06Z.json",
+      "sha256": "0c54e173b060ab58bc89b6ef62571f289f6d9bb5f40c89c56f204b0208fc4351"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260628T06Z.json",
+      "sha256": "37f7c62a21656a1da910c5019a540478cebe7b31f26e102c3bb96537354ea189"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260629T06Z.json",
+      "sha256": "91b48099db0f46fc9b65bbb37d00a6a7a699eefbd67ddf8e73728ef1bb7dc076"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260630T06Z.json",
+      "sha256": "9843f9ff10b31be867039b6c17837bd798d725a0cbfb8c2c3dfed3a7d2f5ccba"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260701T06Z.json",
+      "sha256": "7406fd08a316a2b43044df6b0669f8a2b2850903e08c0987ad562adacb7a89c8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260702T06Z.json",
+      "sha256": "b6ea3b779fd1af19903da5cde1d77285730ed5edd2359f2fcce6bf3206d2b3f6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260703T06Z.json",
+      "sha256": "fe1205fc528eef3b162045938f47892b623002aa40a78cbf353aac911016963d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260704T06Z.json",
+      "sha256": "e2277f76222edf14ff8c5f8f6531fdc8552d4204f5f24f2906d5e8091caab9c3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260705T06Z.json",
+      "sha256": "59dfb86bb37eb1fb01ce44c40684c887b8edb09dcada2ec20bd38066d4be1862"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260706T06Z.json",
+      "sha256": "59d9fca9cc622668095cc69045126528cae773b415239f4515f30471b85442f4"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260707T06Z.json",
+      "sha256": "edc7c58051c66c8213a758a92d95439efb7905bd2002b738fa398c8b4f34ff2a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260708T06Z.json",
+      "sha256": "5c71b48df1b806a0aae71b91af850c4fb0fe546c33dae9e2ecc922b488dfb821"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260709T06Z.json",
+      "sha256": "4837baf3e15a0225cd0baa46bf132d1da7506465602e88799bc73ebd2f3a8403"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260710T06Z.json",
+      "sha256": "72265bbabe1bf129deedc17681e3843490027b317cc544ba7ef493f2172635f7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260711T06Z.json",
+      "sha256": "d7974c58561f7e2771159aa686d3b8c74397a798566545a9a3830bcebe8bba42"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260712T06Z.json",
+      "sha256": "413afffe740732d209cd6f3522d5ea7ec6717300d31d13e497e8633518819a03"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260713T06Z.json",
+      "sha256": "527636eb4df3127357b64c81c2c1d110b9d23fa09d87f21d8cc18cceb52ee195"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260714T06Z.json",
+      "sha256": "e1c5907093817f18918a2f0178bfab9f7078f7503c5227b02e0be68d8fcce5e2"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260715T06Z.json",
+      "sha256": "f136882bfcb85b48b3a293c1c8a3804220398a736659c3bfff5ea0c78fc8204d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260716T06Z.json",
+      "sha256": "3da3054641eb1d701b4cc4c66cbf8b4177c76c89622733cc0d2987b576e5b9d2"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260717T06Z.json",
+      "sha256": "ba83cdf580805e58dfa68b8100671e935b3bd6b3fbd0159aaf22bc056a1fd8cc"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260718T06Z.json",
+      "sha256": "b2d5d86f5677247462ed6ae3e7c545a0385d53133700556c4bfacadc22d96d57"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260719T06Z.json",
+      "sha256": "84fc28f471c014e62afd152536ca9a19bf16687462eb48038d883e71e130939c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260720T06Z.json",
+      "sha256": "dbc90d869c21c931005d3bfcb970ba0a9888451227e8c4b602d648c24c6a18c6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260721T06Z.json",
+      "sha256": "5ed0c5bac521e8f34bd8e1d11e484ffd653f5456a733a6cf7d0eb2d7fef52c18"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260722T06Z.json",
+      "sha256": "4fd8b87ac436bf3e551c92cf44d28c372c46a98c7d69345221e18a48ee04741d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260723T06Z.json",
+      "sha256": "b826744e05c74b4a735f085df0933c9d45a5f5549c2ba739ffce4d1ea6645634"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260724T06Z.json",
+      "sha256": "35aed959a14fedefbeb48a612e3da5beea5c1766a16471c9a9263c07dc66d610"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260725T06Z.json",
+      "sha256": "43a206b0b3bbaf6445cfbaabd75d10fc332b1adfb63bea7d4cb30b4a94de6f92"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260726T06Z.json",
+      "sha256": "20745f86ae36e2c1167620d27d9468163933cf8392d98b7683ce5da742834831"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260727T06Z.json",
+      "sha256": "1dc57872cd0e3cf475d1abbaf08ec35da7cecf6446632defc40b12fc6d07a8ad"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260728T06Z.json",
+      "sha256": "c080da22bb27b90901da917e6be1d89cee833794772f3b70de1ac1902bb2b611"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260729T06Z.json",
+      "sha256": "f6fa833eb95d816ce2d182dd4a6ce41a9ecaf622f45070da582551937e8aa29d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260730T06Z.json",
+      "sha256": "d35dcf5b65999dab58112af0172d1d424cc54536da75c6ffa23dac7039e71c55"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260731T06Z.json",
+      "sha256": "f8555fd8c8b8731320489f91019fd3692c8070e933de9a3fcebb6bb93c9e324c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260801T06Z.json",
+      "sha256": "ffe1cd1a4439b7c168041b832be4d2af6fe0da2f38a16f2df2875b84d1d462b7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260802T06Z.json",
+      "sha256": "cbd57cb25e69ee20e38468735ddf733a20af4ce427fbb770cebefac2b0bd18e3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260803T06Z.json",
+      "sha256": "a417dc300bca2d8eed92ada757415dd9fdafc23c2b8a0e4edf07f090bf0dc9fe"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260804T06Z.json",
+      "sha256": "ef02cdea57e025ae2620b830d7350d092c296ff2b18a7fd1b147bc6ce391165e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260805T06Z.json",
+      "sha256": "22a9f405043b03aec23af073b09a81a8fe15e06255ec8a8b284ef2c74a796c7d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260806T06Z.json",
+      "sha256": "1f244d6f0d40784af81af9a2644841357cbb80e1cb14a960c8e1cac74275c51d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260807T06Z.json",
+      "sha256": "01ee14e1aab1798b9ac15c33f1a35ee136cb0000bf4c295bf92f74e4b7a0de3f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260808T06Z.json",
+      "sha256": "9f9da7899367e5fe4b9e38c16233236b9c6a0d7cd380a60af482fc6d3b939f47"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260809T06Z.json",
+      "sha256": "c0426a382f5236a00f077e84cf18c5f9f60a3f8b71dd8c9eae81a2576928f563"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260810T06Z.json",
+      "sha256": "79c55a71309775dc2af5f3a769ac6d6fb38cfdcdb414e7f76029c5f295dfc80c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260811T06Z.json",
+      "sha256": "f56cb27b643ef4a415ae35e07309bae38bdced2fdc4079f4cd2f99dc400f569d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260812T06Z.json",
+      "sha256": "2ee81f5f736600ae30cb9a59690fc0f0348cd3ae48e539db15e4154d349e9fca"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260813T06Z.json",
+      "sha256": "91b4781cfa79f4249250809edf687d8e69283b5ac9617b39462b7b828de254ca"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260814T06Z.json",
+      "sha256": "faeee0cd2a26f467c03ec3c9b5298d38e7ef8d727a9610f0cc0bb761e51180d9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260815T06Z.json",
+      "sha256": "199712c6ddc33d8fa2b6c814ae46f118fe0db93291511bcd41f874ed19399cf6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260816T06Z.json",
+      "sha256": "ba6e9926fb474698393dc17e7642e2131567464237820a9e7d111700d55b98bc"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260817T06Z.json",
+      "sha256": "343af6ec4f8d8cdf43f3bdf3d938e4bbe85d82e226cdf2b351125a47cd815e36"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260818T06Z.json",
+      "sha256": "bcd251523d5a021076b926236d93929c51d36e6bb3327450b51e5169d40e8bb3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260819T06Z.json",
+      "sha256": "0d2e32f5764d8e8895fd698e46b37eda777173a9fbedff49abfccecfc3ff2756"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260820T06Z.json",
+      "sha256": "a7b0b2dc99321214426008b7e0fe6ab9cc50195008c6f854e4df9f6f16099412"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260821T06Z.json",
+      "sha256": "195892f134d4247301ce52eaa3e72073cbd0ed6dd33b1524d0eddfaea96f7be6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260822T06Z.json",
+      "sha256": "28bbfe270b52b9cc86c20a4f97ab39d680b40fa1e2a2599560ba84898a6f955a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260823T06Z.json",
+      "sha256": "c76f8bcc19e38d5430936c18798d7e216ebf49aef6c8280b8fb9fc1ad5a233ff"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260824T06Z.json",
+      "sha256": "6f9b8a7a3e774b53ee8be4a8f7c9f05cc9fbd75317c026ae5e863223cdb6cd57"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260825T06Z.json",
+      "sha256": "d91d1f7c1d1def9504ffe4f104e281febd5108c86770a66ba9627de7d9618ffa"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260826T06Z.json",
+      "sha256": "bd246f41c817f129c944efd088c8ee2e57edf7edd6f1738e5648ced47cdc9abc"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260827T06Z.json",
+      "sha256": "e055bcd30fe876220ce4303cfd9696a2228b06adc3d093b6e446820be5ba6493"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260828T06Z.json",
+      "sha256": "f4a72bc8518ce7ae9cf5ababacb907d41b91f3680c773889d26fc77530c03988"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260829T06Z.json",
+      "sha256": "e2d79571d727276e32d24156fcb7138896de6ebe258829e03941522f3249e459"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260830T06Z.json",
+      "sha256": "fdd45df7814e30f10f579f289a901fea48a909e6b421defb6b609fb02da493bf"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260831T06Z.json",
+      "sha256": "fbc63bb757203d7ebd2d8a0918d6f5bc807d18bef2691e7cc2effbe174efa165"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260901T06Z.json",
+      "sha256": "f38adaa12ff7f4f9f3372a176e0f58f0d7b272e3066f98df517ee8fb9b341fa8"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260903T06Z.json",
+      "sha256": "4ec3e93be58fb9e654d809b094c5fc1cc26327035153f7ba04471ef26045a5be"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260904T06Z.json",
+      "sha256": "bb441f24cd7548cafaff6fa9deb4611c956d6d06882d0ea2a5bfc50449804bfb"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260905T06Z.json",
+      "sha256": "7e6fc9d8545d4347a15f5853e96acdb510c29fccad5c913e12b05d8f3e187f09"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260906T06Z.json",
+      "sha256": "de4a9fbb8ec7ffc36c1aeeacd204f8d60ed9a02f5f99c6dbc88d10dd252ddd0f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260907T06Z.json",
+      "sha256": "d060373542834e780c67fb91a4aa0747924874c64bbf2fe5f00b6595a05f4579"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260908T06Z.json",
+      "sha256": "24489eb8ffe1e3c269a1f8e1935b9718bf61a3322502c448834e5c99061a15ab"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260909T06Z.json",
+      "sha256": "70c2122c10c9b40e621d682c4201d87879f47a71a9b579caf2fcbc87347c2419"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260910T06Z.json",
+      "sha256": "023cf963d9c318ffe5f34daaebfba94e76ebf391ded64ac925f89b925205d559"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260911T06Z.json",
+      "sha256": "932cf08fe83c923146cd230c2d045e90d3a9940cdf624a51b0a338cf562e5788"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260912T06Z.json",
+      "sha256": "d53ea44915d7d338f419234ffb596f6ca04885008886662277161f443df28f5d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260913T06Z.json",
+      "sha256": "e947e204d857fe57a02ec43e045704255d92e7cc2b945246e701e68514a1a7ee"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260914T06Z.json",
+      "sha256": "346e38d7ffaec190049f63f3fdf46e3c3686d7a9eec45c2851a43093f41c833e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260915T06Z.json",
+      "sha256": "218ed4c0657a5cc1d4ffba0d6cdf4a32924cfc73ff52e2d01419ef852ec7fe5d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260916T06Z.json",
+      "sha256": "a096086363b3f5e958d684227ef66b421b544c8e514d4745852326c7bf3fbafd"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260917T06Z.json",
+      "sha256": "9827518d78e87f7b296fa8b61c845391021180a9995490438901442e28de1f8c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260918T06Z.json",
+      "sha256": "56902852c0889ad4d58358b4d37dedfe4af9a143c9315ad5466639ac1662818a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260919T06Z.json",
+      "sha256": "bc582205015f3b2dc0e88d5a176014d4d9fb229dea39679591de8664dc320e77"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260920T06Z.json",
+      "sha256": "b7011004061ac9d8a5ab5d5dd242a17c04abc52e9123dec76dabcba4cea4d140"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260921T06Z.json",
+      "sha256": "94b748d350d04c11598f42a6319a74ba6f5f8559500c3de222e383dfb7242f8b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260922T06Z.json",
+      "sha256": "c607c976b27e074ea47652ca4b545aa6de08be91a5bfec85cb5f2826c0c3b7e0"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260923T06Z.json",
+      "sha256": "4484d2f0d1494f7729f602daec57956f6d550999c1f21ad560499cc6934af009"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260924T06Z.json",
+      "sha256": "f0c9833505e48f1203473f1ad368f6a70b93b8704cb4c358e012d14f04bc6c77"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260925T06Z.json",
+      "sha256": "59d08ac4f776fa09be50dcd70f06b3b4af658edd3317f27aed839509eb575ff4"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260926T06Z.json",
+      "sha256": "7aa66c9bada27ad811358dbf51a91febfc53ef4d13f44f4c13997b60c3081cac"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260927T06Z.json",
+      "sha256": "95fa08232fdcc96a882cac23d220c9a970067392a74a8fb9010babbb7dec0b9d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260928T06Z.json",
+      "sha256": "da2db6093339af7cd5512b1234afeec2f449b361bc0f914f934a954aaf71e4af"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260929T06Z.json",
+      "sha256": "6f32b7c758e1ee1e23edd537cdd4b99b93d49541545fd3d32ded7217d4274d62"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20260930T06Z.json",
+      "sha256": "4d4503a90f0b83e79dedd318a8798d01a52293089de5c05d6e10a2de3ba86c0c"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261001T06Z.json",
+      "sha256": "99316a9b88ac2a8dacb32a94445d338adba4f237518eccb489243f27e7b0402e"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261002T06Z.json",
+      "sha256": "f6c0ce6d0a2fb391dceb91ec02543778f82747c688515820d6616e6caa1a2b3d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261003T06Z.json",
+      "sha256": "c1b4201d2c79b898d009dce51fc127266b380d30866b737ad52cc21e9a8fc787"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261004T06Z.json",
+      "sha256": "44543af4de3ce08ca02f9862498aca56617e33859fcd5a7d9ccb470cc3cc0af2"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261005T06Z.json",
+      "sha256": "068fd1715ff52e3612fa86e68b39ed3de6a0073371f55bed6f457f731e4b50d0"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261006T06Z.json",
+      "sha256": "3c35ebbf791a7ed9d2163776faf03d1e08dd20981fad70a146c4ba7bbf9d12b4"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261007T06Z.json",
+      "sha256": "a53d5284f18d1736c45fc8888a4124234070441a3cf07a5c851828644e448a25"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261008T06Z.json",
+      "sha256": "18a6b28a90f49e2154b270088c5324ab1760565b718df626622a0adacdb34ae7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261009T06Z.json",
+      "sha256": "cc45c0ab1f941766b3daa12255ffe9be360de44dfb08d1d3a21392194a476651"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261010T06Z.json",
+      "sha256": "aa4e3ead5e323786952862624dfd71f9047a66444fa601b757e57edfe500fb40"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261011T06Z.json",
+      "sha256": "cc78ae8841d55bb8e012a44fbf44cc8227e5f05c64ab2e037a965ff5aba2a910"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261012T06Z.json",
+      "sha256": "d007cac73ae30a988a9ff21730603078dccd820ea16e35262b2f16be461760c6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261013T06Z.json",
+      "sha256": "d35b72bab33718b0804e4c9ae5b032c7bb9d4a784eafffee7c0f0f2e9ce398dd"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261014T06Z.json",
+      "sha256": "b8b699f8d9c2b9f21c2b04f1af8b58a764b810eb231692c8d8e96eaacf9f3419"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261015T06Z.json",
+      "sha256": "0a504f9c9a9d2a3b5cbec60f57426ff8619e3ca7bc61afc016eff99d463a9117"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261016T06Z.json",
+      "sha256": "362e9edd7a5afabce8f3f1d4d7ad003edefffa18476472b5adbdce2e7e830a2a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261017T06Z.json",
+      "sha256": "b81db6f04a2c6399025d8869872f9fcc9070ce3c4f94dd0de375850a8e010c62"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261018T06Z.json",
+      "sha256": "39b2921f8a4f1b5d593fe7f5d02e7f560ed15fef4b2deccc910f294be39930c7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261019T06Z.json",
+      "sha256": "711c5119fb2ebe2808d1f89c4f562325167a96d5b60240e2478d628e50b09292"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261020T06Z.json",
+      "sha256": "eaf3c16b4f77ac9a5c03f368cc0b39751c56eaffb68abb8fd762acabf1d78285"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261021T06Z.json",
+      "sha256": "59580b1e998177c75a831891baa6cf1357a67d96c3e154148c4e51fd9f5ab60b"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261022T06Z.json",
+      "sha256": "bed0beb3794588e1feb6fd320707d97e14271315d1582a170d67f76e126f8fbd"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261023T06Z.json",
+      "sha256": "96d624c14112ca13678f1025f33cab6e23ddcb6fcb34c120bbf79dc20b2ea5c2"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261024T06Z.json",
+      "sha256": "f72a6418c526be94390f5f55624a01006eab2a4a9fd44acd3f85cafdc51aba00"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261025T06Z.json",
+      "sha256": "bf06291a618f91d19161a5644df293b79be0a6fccd0c6ef6eed933e0c4a3d93f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261026T06Z.json",
+      "sha256": "efc4fc711b4f68bbe6ad33de65330243bb9f80a969c70112ca3f5449fcc4dc6d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261027T06Z.json",
+      "sha256": "eea9c3541fb7fb9f765fb99a1541c97da3edd15dfee3e2faaee816cfb009f183"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261028T06Z.json",
+      "sha256": "6ae585b7ceae3037f58f66a3922e4a9bccf45260e6ec0ae846990f597fdcec25"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261029T06Z.json",
+      "sha256": "2633be366aa876be5249658b3b21d7d70309e8ee801f9a86133d382400dffd03"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261030T06Z.json",
+      "sha256": "cba85cb64c97c826d1c70afed336be3fd32e1978fc96f9251808be54bcbf7785"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261031T06Z.json",
+      "sha256": "0f78ae158b7015f6389ead07672466c1ce4e07101a1d2ca8f21fa47fe03207fe"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261101T06Z.json",
+      "sha256": "659b8a4a31ee425e1bb1c08238240a1e1913fca3389cb4cb06c9a0956736c619"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261102T06Z.json",
+      "sha256": "260db5fa0205eb347063c2732b8fa80da4c114f836682d0baa9a9dda1481c0fc"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261103T06Z.json",
+      "sha256": "1d9622205e3afbc700b2f7fae468c400cd7e743b39a6e4222fa41f49a8811340"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261104T06Z.json",
+      "sha256": "8b8399323c16a7938c05dd2bdad3d1dafaae5f7f144fa3f839700aaa2bb3a2ac"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261105T06Z.json",
+      "sha256": "b54710571d7bfa2142b194db32512afd783719d3d8cefe7d0f9ee93eab8a5276"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261106T06Z.json",
+      "sha256": "c9afc1c4ca812c98b6d12548fc56513d690aec7fe3049a1c29f4b3acee3086f5"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261107T06Z.json",
+      "sha256": "90ed15a3431794e209de2246bbcd313094c4ee87203b64c0ffadf0dc9f5ac4a3"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261108T06Z.json",
+      "sha256": "2a4a3f0c8d470970a1ca381a2dd20c70753ff02d213c306e11a621c3d5dacef7"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261109T06Z.json",
+      "sha256": "3a0754498db6f95f2e785f5a28ef82314e0fd22bcb07a0f5437093af0d757916"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261110T06Z.json",
+      "sha256": "433318b05d7dfbb3f4a29403b8ca9535db61c56718d8c1e8d463786bf0c99230"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261111T06Z.json",
+      "sha256": "d6e447e5f2f89e6262c03a26fdf03b51843b837c2a37d31d71a5de9bb2a3de6a"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261112T06Z.json",
+      "sha256": "12d61de1418d49b0bed19f0e01b3d08664cda16eeb59062ba7f063a93ce93b38"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261113T06Z.json",
+      "sha256": "5d9a02b2e6c5fece1f94da9c947dd5ab2eccecafc77e21a0277e1fccc29641cd"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261114T06Z.json",
+      "sha256": "cbc3b8c6bde7e06cfffc5985f791ee454a292dd0e0668680db97034b914990b1"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261115T06Z.json",
+      "sha256": "7e9cc5ac69c11f745e36f37240f03878c6c24b031dff61608ddbb56406406010"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261116T06Z.json",
+      "sha256": "19f9675eb9ff0f328667466f0135708e25a9d9f83983d3afd3141079795fa55d"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261117T06Z.json",
+      "sha256": "738b7ff1097f0fca3f8c3ce12bc23cd352d6d044ea4dfccd4bab0b49bfaeff5f"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261118T06Z.json",
+      "sha256": "de83814491b5df11e3b5e89814432317058255deacf98e329540955ea8897eb6"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261119T06Z.json",
+      "sha256": "b6e9a8dfd379752ff31a1dd1d01f0439bb7c47e14f225521601ec649ef2b7467"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261120T06Z.json",
+      "sha256": "e159e737603c51c39f6820a86d8ac03a524995d9c1666d56ac1f6efc47bc03da"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261121T06Z.json",
+      "sha256": "b4b9ac29078fee150c3cee74fa6a2836d2f531d81a2d74dad87c9ec81ebf83f5"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261122T06Z.json",
+      "sha256": "3c58c9d35f8c88e342943cb7b3b622ea6860f7384fdd2e63fb33f7bfebb00825"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261123T06Z.json",
+      "sha256": "a7af0554f84f5c4c49188326fdeea9a011fce829f331fccd4b5128e2b8963ab5"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261124T06Z.json",
+      "sha256": "6a0d7ce38e4ab2cb66dcae1aab5b7166e7b96a5e69882e5b6027bda47bf395a9"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261125T06Z.json",
+      "sha256": "f48cb3acdedbd84e4c43c622628cc0d748d07c454b7e021ae139e5c90edca6bb"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261126T06Z.json",
+      "sha256": "13372740328f5f87bb938808657d97456596ff1d985b55f7a21bb99ae7391896"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261127T06Z.json",
+      "sha256": "b24e45d4c2a3ba6017104f7be7e653980773099d212ca31e7c4998174ee0fdd5"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261128T06Z.json",
+      "sha256": "c1aeab0a1831b635261c473fc9700fe406144538bf32deb1db19463b9ec9a837"
+    },
+    {
+      "file": "data/raw/meps_temperature/meps_temperature_20261129T06Z.json",
+      "sha256": "3aef8891ed24a89c61737e3012c653849ea273aa09329ee020cfa562425985d2"
+    }
+  ]
+}
