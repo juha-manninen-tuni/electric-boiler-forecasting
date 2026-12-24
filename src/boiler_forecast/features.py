@@ -83,6 +83,10 @@ def published_at(table: pd.DataFrame, settings: dict) -> pd.DataFrame:
       D-1, which is 13:45 Finnish time.
     - `wind_forecast_mw` (Fingrid 246): the forecast for Finnish calendar day
       F at 10:00 UTC on F-1 (see the fingrid module).
+    - `temperature_forecast_c` (MEPS, 06 UTC run of D-1): the hours of market
+      day D, by 12:00 UTC on D-1. MET Norway documents no publication time, so
+      this is an upper bound: meps.read_meps_temperatures skips a run whose
+      files were created after the issue time.
     - `national_weighted_temperature_c` (FMI): an hourly mean, repeated in the
       quarters of its hour, is complete at the end of the hour and taken as
       public `settings["temperature_delay_hours"]` later. FMI does not
@@ -106,6 +110,9 @@ def published_at(table: pd.DataFrame, settings: dict) -> pd.DataFrame:
             .dt.tz_convert("UTC"),
             "wind_forecast_mw": (
                 wind_day_before + pd.Timedelta(hours=10)
+            ).dt.tz_localize("UTC"),
+            "temperature_forecast_c": (
+                price_day_before + pd.Timedelta(hours=12)
             ).dt.tz_localize("UTC"),
             "national_weighted_temperature_c": timestamps.dt.floor("h")
             + pd.Timedelta(hours=1)
@@ -187,11 +194,11 @@ def load_level(
     the market days from D-`first_day_before` to D-`last_day_before`, where D
     is the quarter's market day.
 
-    Used as a flat benchmark forecast (mean_benchmarks in the config) and as
-    the level of the level-relative experiments (to_level_relative), because
-    the capacity of the boiler fleet is not published and the level grows. The
-    mean is over the quarters that have a load; prints how many levels had
-    quarters without one.
+    Used as a flat benchmark forecast (mean_benchmarks in the config), as the
+    feature `load_last_week_mean_mw` (model_features) and as the level of the
+    level-relative experiments (to_level_relative), because the capacity of the
+    boiler fleet is not published and the level grows. The mean is over the
+    quarters that have a load; prints how many levels had quarters without one.
     Missing only if no quarter of the window has a load. `quarters` has columns
     `market_day`, `timestamp` and `issue_time`, as from forecast_quarters;
     `settings` is the config's `features`.
@@ -228,6 +235,39 @@ def price_rank(prices: pd.Series, market_days: pd.Series) -> pd.Series:
     market day are published (see published_at).
     """
     return prices.groupby(market_days).rank(method="average")
+
+
+def week_mean_price(
+    table: pd.DataFrame, quarters: pd.DataFrame, settings: dict
+) -> np.ndarray:
+    """The mean day-ahead price (EUR/MWh) over the `settings["recent_days"]` market
+    days before each forecast quarter's market day D, up to D-1.
+
+    The prices of D-1 were published on D-2, so the whole window is known at the
+    issue time. The mean is over the quarters that have a price; prints how many
+    windows had quarters without one, which happens at the start of the data.
+    Missing only if no quarter of the window has a price. `quarters` has columns
+    `market_day` and `issue_time`, as from forecast_quarters; `settings` is the
+    config's `features`.
+    """
+    means = {}
+    with_gaps = 0
+    issue_times = quarters.groupby("market_day")["issue_time"].first()
+    for day, issue_time in issue_times.items():
+        window = pd.concat(
+            [
+                pd.Series(market_day_starts(day - pd.Timedelta(days=days)))
+                for days in range(settings["recent_days"], 0, -1)
+            ]
+        )
+        price = known_values(table, "price_eur_mwh", window, issue_time, settings)
+        with_gaps += bool(np.isnan(price).any())
+        means[day] = np.nan if np.isnan(price).all() else np.nanmean(price)
+    print(
+        f"week_mean_price: {with_gaps} of {len(means)} market days have a window "
+        f"with quarters without a price; their mean is over the other quarters"
+    )
+    return quarters["market_day"].map(means).to_numpy()
 
 
 def recent_values(
@@ -365,6 +405,11 @@ def model_features(
       price above the cheapest quarter of the day; `negative_price` (0 or 1);
       `cheapest_n`, 1 for the `settings["cheapest_n"]` cheapest quarters (a
       price rank at most N; tied quarters share their average rank).
+    - `day_mean_price_minus_week_eur_mwh`: the mean price of market day D minus
+      the mean price of the `settings["recent_days"]` (7) days before it
+      (week_mean_price). It shows whether D is cheap compared with recent days.
+    - `load_last_week_mean_mw`: the mean load of the `settings["recent_days"]`
+      latest complete market days, D-8 to D-2 (load_level).
     - Day-level price summaries of market day D, the same for every quarter
       of the day (for the daily energy stage of the two-stage model, plan D4):
       `day_min_price_eur_mwh`, the cheapest price of the day, and
@@ -377,10 +422,14 @@ def model_features(
       `settings["heating_degree_base_c"]` (17 °C, the base of FMI's heating
       degree days, without FMI's seasonal rule; decision log, 17 December
       2026). Missing where T is missing.
+    - `heating_degrees_forecast_c`: max(base - T, 0), with T the mean MEPS
+      forecast of the national weighted temperature over market day D, from the
+      06 UTC run of D-1. Missing for a day without a usable run.
 
     Every price-derived feature is a price feature: the prices, the relative
-    prices and `cheap_quarters_d2`. Every value read from `table` goes through
-    known_values, which raises if it is published after the issue time.
+    prices, the comparison with the week before and `cheap_quarters_d2`. Every
+    value read from `table` goes through known_values, which raises if it is
+    published after the issue time.
     """
     local = quarters["timestamp"].dt.tz_convert(HELSINKI)
     finnish_holidays = holidays.country_holidays("FI")
@@ -401,6 +450,12 @@ def model_features(
     features["price_rank"] = price_rank(
         features["price_eur_mwh"], quarters["market_day"]
     )
+    features["day_mean_price_minus_week_eur_mwh"] = features[
+        "day_mean_price_eur_mwh"
+    ] - week_mean_price(table, quarters, settings)
+    features["load_last_week_mean_mw"] = load_level(
+        table, quarters, settings["recent_days"] + 1, 2, settings
+    )
     day_min = features["price_eur_mwh"].groupby(quarters["market_day"]).transform("min")
     features["price_minus_day_min_eur_mwh"] = features["price_eur_mwh"] - day_min
     features["negative_price"] = (features["price_eur_mwh"] < 0).astype(int)
@@ -416,6 +471,25 @@ def model_features(
     features["heating_degrees_last_24h_c"] = (
         settings["heating_degree_base_c"] - features["temperature_last_24h_mean_c"]
     ).clip(lower=0)
+    forecast = pd.Series(
+        known_values(
+            table,
+            "temperature_forecast_c",
+            quarters["timestamp"],
+            quarters["issue_time"],
+            settings,
+        ),
+        index=quarters.index,
+    )
+    day_forecast = forecast.groupby(quarters["market_day"]).transform("mean")
+    features["heating_degrees_forecast_c"] = (
+        settings["heating_degree_base_c"] - day_forecast
+    ).clip(lower=0)
+    without_forecast = quarters.loc[day_forecast.isna(), "market_day"].nunique()
+    print(
+        f"model_features: {without_forecast} of {quarters['market_day'].nunique()} "
+        f"market days have no temperature forecast (heating degrees missing)"
+    )
     return features
 
 
@@ -522,6 +596,7 @@ LOAD_MW_FEATURES = [
     "load_d7_mw",
     "load_d1_known_mean_mw",
     "load_last_known_mw",
+    "load_last_week_mean_mw",
 ]
 
 

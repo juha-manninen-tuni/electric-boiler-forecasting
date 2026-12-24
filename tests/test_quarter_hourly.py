@@ -32,9 +32,10 @@ def test_sources_are_aligned_on_the_boiler_quarters():
     temperature = table(
         "national_weighted_temperature_c", "2025-01-01 00:00", 1, "h", -5.0
     )
+    forecast = table("temperature_forecast_c", "2025-01-01 00:00", 1, "h", -4.0)
 
     quarters = build_quarter_hourly_table(
-        boiler, prices, wind_forecast, wind, temperature
+        boiler, prices, wind_forecast, wind, temperature, forecast
     )
 
     assert list(quarters["timestamp"]) == list(
@@ -46,6 +47,7 @@ def test_sources_are_aligned_on_the_boiler_quarters():
     assert quarters["wind_mw"].iloc[0] == 900.0
     assert np.isnan(quarters["wind_mw"].iloc[1])
     assert list(quarters["national_weighted_temperature_c"]) == [-5.0, -5.0]
+    assert list(quarters["temperature_forecast_c"]) == [-4.0, -4.0]
 
 
 def test_hourly_prices_are_repeated_in_their_quarters_and_15_minute_prices_kept(

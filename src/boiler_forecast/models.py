@@ -117,6 +117,7 @@ def lasso_forecast(
     columns: list[str],
     penalty: str,
     price_transform: str,
+    interaction: list[str] | None = None,
 ) -> np.ndarray:
     """Train one linear model per Finnish clock quarter on the load (MW) of the
     `train` quarters and forecast the load (MW) of the `forecast` quarters.
@@ -131,6 +132,11 @@ def lasso_forecast(
     `_eur_mwh`) first go through asinh_transform if `price_transform` is
     "asinh". The continuous inputs are standardised; the dummies are not, as
     in LEAR. The transform and the scaler use the training rows only.
+
+    `interaction` names two of the continuous `columns`, such as the price and
+    the heating degrees. Their product is added as an input, because a linear
+    model cannot otherwise learn that the effect of one depends on the other. It
+    is taken after the price transform and then standardised.
 
     `penalty` "aic" fits LASSO with the penalty chosen by AIC along the LARS
     path (`LassoLarsIC`) at every refit; LEAR then refits with coordinate
@@ -168,9 +174,15 @@ def lasso_forecast(
         if price_transform == "asinh" and prices:
             x_new[:, prices] = asinh_transform(x[:, prices], x_new[:, prices])
             x[:, prices] = asinh_transform(x[:, prices], x[:, prices])
-        scaler = StandardScaler().fit(x[:, continuous])
-        x[:, continuous] = scaler.transform(x[:, continuous])
-        x_new[:, continuous] = scaler.transform(x_new[:, continuous])
+        scaled = continuous
+        if interaction:
+            first, second = (inputs.index(c) for c in interaction)
+            x = np.column_stack([x, x[:, first] * x[:, second]])
+            x_new = np.column_stack([x_new, x_new[:, first] * x_new[:, second]])
+            scaled = [*continuous, x.shape[1] - 1]
+        scaler = StandardScaler().fit(x[:, scaled])
+        x[:, scaled] = scaler.transform(x[:, scaled])
+        x_new[:, scaled] = scaler.transform(x_new[:, scaled])
         model = LassoLarsIC(criterion="aic") if penalty == "aic" else LinearRegression()
         result[targets] = model.fit(x, y).predict(x_new)
     print(

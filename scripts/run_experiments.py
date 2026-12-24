@@ -263,6 +263,7 @@ if __name__ == "__main__":
                     columns[model],
                     experiment["penalty"],
                     config["lasso"]["price_transform"],
+                    experiment.get("interaction"),
                 )
             elif experiment["model"] == "mlp":
                 forecast_mw = mlp_forecast(

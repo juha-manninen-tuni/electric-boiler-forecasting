@@ -10,6 +10,7 @@ from boiler_forecast.features import forecast_quarters, market_day
 from boiler_forecast.meps import (
     hourly_means,
     market_day_forecast,
+    national_forecast,
     nearest_grid_point,
     parse_grid,
     read_meps_temperatures,
@@ -152,6 +153,16 @@ def test_run_created_after_the_issue_time_is_skipped(tmp_path, capsys):
         pd.Timestamp("2025-01-15"),
         pd.Timestamp("2025-01-17"),
     ]
+
+
+def test_national_forecast_is_weighted_and_covers_the_next_market_day(tmp_path):
+    paths = [save_run(tmp_path, "2025-01-14", [273.15] * 42)]
+    national = national_forecast(paths, 12, {100968: 0.75, 101786: 0.25})
+    # 0 and -10 degrees with weights 0.75 and 0.25.
+    np.testing.assert_allclose(national["temperature_forecast_c"], -2.5)
+    assert list(national["timestamp"]) == list(
+        pd.date_range("2025-01-14 23:00", periods=24, freq="h", tz="UTC")
+    )
 
 
 def test_wrong_run_time_raises(tmp_path):

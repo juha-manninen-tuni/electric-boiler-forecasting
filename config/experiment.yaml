@@ -99,8 +99,13 @@ mean_benchmarks:
 #   the latest. The same reasoning as max_missing_quarters_d2: a single
 #   masked quarter must not remove a forecast day from the comparison of
 #   every model. Added on 17 December 2026, with the load delay.
+# - recent_days: the features of the last week use this many days: the mean
+#   load over market days D-8 to D-2 and the mean price over D-7 to D-1. A
+#   week covers every weekday once and is the window of the level above. Added
+#   on 24 December 2026, before any run with it.
 features:
   heating_degree_base_c: 17
+  recent_days: 7
   cheapest_n: 40
   cheap_price_eur_mwh: 20
   temperature_delay_hours: 3
@@ -184,7 +189,8 @@ lightgbm_settings:
 # Linear models (LASSO, and OLS in a sensitivity run), one per Finnish clock
 # quarter, after the LEAR model of Lago et al. (2021). Prices go through the
 # asinh transform of LEAR, asinh((price - median) / MAD) over the training
-# rows (asinh | none). Each linear experiment names its penalty: aic (LASSO,
+# rows (asinh | none). An experiment may name two inputs as `interaction`,
+# whose product is added as an input. Each linear experiment names its penalty: aic (LASSO,
 # the penalty chosen by AIC at every refit) or none (ordinary least squares).
 lasso:
   price_transform: asinh
@@ -226,6 +232,11 @@ feature_groups:
   temperature: [temperature_last_24h_mean_c]
   heating_degrees: [heating_degrees_last_24h_c]
   storage_proxy: [cheap_quarters_d2]
+  # Added on 24 December 2026 for the new feature selection (decision log). No
+  # experiment uses them yet.
+  weekly_load: [load_last_week_mean_mw]
+  weekly_prices: [day_mean_price_minus_week_eur_mwh]
+  temperature_forecast: [heating_degrees_forecast_c]
   realised_temperature: [realised_temperature_d_mean_c]
   # Plan D4, two-stage model: the calendar alone, and the day-level price
   # summaries of market day D (the same for every quarter of the day).
@@ -234,7 +245,8 @@ feature_groups:
 
 # Groups derived from prices. The models without prices (experiments named
 # ..._without_prices) may use none of them; the run stops if one does.
-price_groups: [basic_prices, relative_prices, storage_proxy, day_prices]
+price_groups: [basic_prices, relative_prices, storage_proxy, weekly_prices,
+               day_prices]
 
 # Plan D4, two-stage model: stage 1 forecasts the mean load of market day D
 # (its energy divided by 0.25 h times its quarters) from day-level features,

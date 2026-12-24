@@ -31,6 +31,7 @@ import numpy as np
 import pandas as pd
 
 from boiler_forecast.features import market_day
+from boiler_forecast.fmi import national_weighted_temperature
 
 EARTH_RADIUS_KM = 6371
 LEAD_TIMES = 42  # 0 to 41 h
@@ -155,3 +156,21 @@ def market_day_forecast(hourly: pd.DataFrame) -> pd.DataFrame:
     run_date = hourly["run_time"].dt.tz_localize(None).dt.normalize()
     next_day = market_day(hourly["timestamp"]) == run_date + pd.Timedelta(days=1)
     return hourly[next_day].reset_index(drop=True)
+
+
+def national_forecast(
+    paths: list[Path], issue_hour_utc: int, weights: dict[int, float]
+) -> pd.DataFrame:
+    """The national weighted temperature forecast of every hour, each from the
+    06 UTC run on the day before its market day, with the same station
+    `weights` (from the config) as the observations.
+
+    `paths` and `issue_hour_utc` are as in read_meps_temperatures. Returns
+    columns `timestamp` (UTC, start of the hour) and `temperature_forecast_c`.
+    The hours of a market day without a usable run are not in the result.
+    """
+    hourly = hourly_means(read_meps_temperatures(paths, issue_hour_utc))
+    national = national_weighted_temperature(market_day_forecast(hourly), weights)
+    return national.rename(
+        columns={"national_weighted_temperature_c": "temperature_forecast_c"}
+    )[["timestamp", "temperature_forecast_c"]]

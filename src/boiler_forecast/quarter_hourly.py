@@ -79,6 +79,7 @@ def build_quarter_hourly_table(
     wind_forecast: pd.DataFrame,
     wind: pd.DataFrame,
     temperature: pd.DataFrame,
+    temperature_forecast: pd.DataFrame,
 ) -> pd.DataFrame:
     """Join all sources into one row per UTC quarter-hour of the boiler data.
 
@@ -89,7 +90,9 @@ def build_quarter_hourly_table(
     hourly up to market day 30 September 2025 and are first repeated in each
     quarter of their hour (repeat_in_quarters). `temperature` is hourly, from
     national_weighted_temperature, and is repeated in each quarter of its
-    hour.
+    hour. `temperature_forecast` is hourly too, with the value column
+    `temperature_forecast_c` (meps.national_forecast), and is repeated in the
+    same way.
 
     The rows run from the first to the last quarter of boiler data. A source
     that has no value for a quarter leaves it missing; nothing is filled.
@@ -105,7 +108,11 @@ def build_quarter_hourly_table(
     temperature = repeat_in_quarters(
         temperature.assign(resolution_min=60), "temperature"
     )
-    return table.merge(temperature, on="timestamp", how="left")
+    table = table.merge(temperature, on="timestamp", how="left")
+    temperature_forecast = repeat_in_quarters(
+        temperature_forecast.assign(resolution_min=60), "temperature forecast"
+    )
+    return table.merge(temperature_forecast, on="timestamp", how="left")
 
 
 def mask_short_quarters(table: pd.DataFrame, min_minutes: int) -> pd.DataFrame:

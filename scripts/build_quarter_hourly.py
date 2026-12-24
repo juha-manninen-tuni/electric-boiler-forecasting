@@ -20,6 +20,7 @@ from boiler_forecast.fmi import (
     use_backup_stations,
 )
 from boiler_forecast.manifest import latest_download, latest_manifest
+from boiler_forecast.meps import national_forecast
 from boiler_forecast.quarter_hourly import (
     build_quarter_hourly_table,
     gap_report,
@@ -33,6 +34,7 @@ SOURCES = [
     "fingrid_246",
     "fingrid_75",
     "fmi_temperature",
+    "meps_temperature",
 ]
 VALUES = [
     "load_mw",
@@ -40,6 +42,7 @@ VALUES = [
     "wind_forecast_mw",
     "wind_mw",
     "national_weighted_temperature_c",
+    "temperature_forecast_c",
 ]
 
 if __name__ == "__main__":
@@ -61,6 +64,11 @@ if __name__ == "__main__":
         wind=read_fingrid(files["fingrid_75"][0], "wind_mw"),
         temperature=national_weighted_temperature(
             temperatures, config["temperature_weights"]
+        ),
+        temperature_forecast=national_forecast(
+            files["meps_temperature"],
+            config["forecast"]["issue_hour_utc"],
+            config["temperature_weights"],
         ),
     )
     path = ROOT / "data" / "interim" / "quarter_hourly.parquet"

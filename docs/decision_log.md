@@ -1215,3 +1215,29 @@ Of the 726 runs downloaded, two are late:
 
 The other 724 of the 727 market days of the development period have a forecast.
 No model uses the MEPS temperatures yet, so no result changes.
+
+---
+
+## 24 December 2026: four new inputs for the feature selection (before any run with them)
+
+**Change:** `features.model_features` builds three new features, and the linear
+model can use the product of two inputs. No experiment uses them yet, so no
+result changes.
+
+| Input | Definition | Reason |
+| --- | --- | --- |
+| `heating_degrees_forecast_c` | max(17 °C - T, 0), with T the mean MEPS forecast over market day D (06 UTC run of D-1) | Heat demand limits how much the boilers are used, and a forecast can see a cold spell that starts on D |
+| `day_mean_price_minus_week_eur_mwh` | Mean price of D minus the mean price of D-7 to D-1 | The boilers seem to respond to the price compared with recent prices (notebook 03), and recent prices hint at the heat in storage |
+| `load_last_week_mean_mw` | Mean load of D-8 to D-2 | Follows fleet growth and operating conditions; Fan and Hyndman (2012) kept a seven-day mean |
+| `interaction` of a LASSO experiment | Product of two inputs, such as price and heating degrees, after the price transform | A linear model cannot otherwise learn that the effect of the price depends on heat demand |
+
+- `scripts/build_quarter_hourly.py` adds the column `temperature_forecast_c`
+  to the quarter-hourly table, so the table must be built again.
+- The new feature groups are `weekly_load`, `weekly_prices` (a price group) and
+  `temperature_forecast`. The window of seven days is `features.recent_days`.
+- 9 May 2025, 23 September 2025 and 3 September 2026 have no temperature
+  forecast, so the heating degrees are missing. LASSO and the MLP make no
+  forecast for a day with a missing input, so 3 September 2026 drops out of the
+  comparison of every model in a run with this input.
+- In the level-relative experiments `load_last_week_mean_mw` is always 0,
+  because the recent level is the same mean.

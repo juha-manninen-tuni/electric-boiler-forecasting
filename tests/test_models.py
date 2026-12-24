@@ -159,6 +159,25 @@ def test_lasso_leaves_out_an_input_without_effect():
     assert np.abs(result - forecast["actual_mw"]).mean() < 1
 
 
+def test_interaction_lets_a_linear_model_learn_a_product():
+    # The price lowers the load more when the load two days before is higher.
+    def with_product(frame):
+        product = frame["price_eur_mwh"] * frame["load_d2_mw"]
+        return frame.assign(actual_mw=500 - 0.1 * product)
+
+    train = with_product(linear_data(120, seed=0))
+    forecast = with_product(linear_data(1, seed=1))
+    inputs = ["price_eur_mwh", "load_d2_mw"]
+    errors = [
+        np.abs(
+            lasso_forecast(train, forecast, LINEAR_COLUMNS, "none", "none", interaction)
+            - forecast["actual_mw"]
+        ).mean()
+        for interaction in (None, inputs)
+    ]
+    assert errors[1] < 1e-6 < 1 < errors[0]
+
+
 def test_asinh_transform_uses_the_median_and_mad_of_the_training_rows():
     train = np.array([[0.0], [10.0], [20.0], [30.0], [40.0]])
     # Median 20, median absolute deviation 10, scaled to 10 / 0.6745.

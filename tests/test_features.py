@@ -39,6 +39,7 @@ FEATURES = {
     "max_missing_quarters_d2": 4,
     "load_delay_minutes": 15,
     "max_last_known_lag_quarters": 4,
+    "recent_days": 7,
 }
 
 
@@ -57,6 +58,7 @@ def quarter_table(start: str, end: str, seed: int = 0) -> pd.DataFrame:
         "wind_forecast_mw",
         "wind_mw",
         "national_weighted_temperature_c",
+        "temperature_forecast_c",
     ]
     values = {column: rng.uniform(0, 100, len(timestamps)) for column in columns}
     return pd.DataFrame({"timestamp": timestamps, **values})
@@ -470,6 +472,67 @@ def test_heating_degrees_are_17_minus_the_known_temperature_and_never_negative()
     assert (features_of(table, "2025-01-15")["heating_degrees_last_24h_c"] == 22).all()
     table["national_weighted_temperature_c"] = 20.0
     assert (features_of(table, "2025-01-15")["heating_degrees_last_24h_c"] == 0).all()
+
+
+def test_forecast_heating_degrees_use_the_mean_forecast_of_the_market_day():
+    # Market day 15 January 2025 runs from 23:00 UTC on the 14th. Half of it is
+    # forecast at -5 and half at 1 degrees, so its mean is -2.
+    table = quarter_table("2025-01-01 00:00", "2025-01-20 00:00")
+    table["temperature_forecast_c"] = 100.0
+    first = in_range(table, "2025-01-14 23:00", "2025-01-15 11:00")
+    second = in_range(table, "2025-01-15 11:00", "2025-01-15 23:00")
+    table.loc[first, "temperature_forecast_c"] = -5.0
+    table.loc[second, "temperature_forecast_c"] = 1.0
+    features = features_of(table, "2025-01-15")
+    np.testing.assert_allclose(features["heating_degrees_forecast_c"], 19)
+    table["temperature_forecast_c"] = 20.0
+    assert (features_of(table, "2025-01-15")["heating_degrees_forecast_c"] == 0).all()
+
+
+def test_forecast_heating_degrees_are_missing_without_a_forecast(capsys):
+    table = quarter_table("2025-01-01 00:00", "2025-01-20 00:00")
+    day = in_range(table, "2025-01-14 23:00", "2025-01-15 23:00")
+    table.loc[day, "temperature_forecast_c"] = np.nan
+    features = features_of(table, "2025-01-15")
+    assert features["heating_degrees_forecast_c"].isna().all()
+    assert "1 of 1 market days have no temperature forecast" in capsys.readouterr().out
+
+
+def test_temperature_forecast_of_a_later_run_is_refused():
+    # At the issue time of 15 January, only the run for that day is known.
+    table = quarter_table("2025-01-01 00:00", "2025-01-20 00:00")
+    with pytest.raises(ValueError, match="not known at the issue time"):
+        known_values(
+            table,
+            "temperature_forecast_c",
+            pd.Series([utc("2025-01-15 23:00")]),
+            utc("2025-01-14 12:00"),
+            FEATURES,
+        )
+
+
+def test_day_price_is_compared_with_the_seven_market_days_before():
+    # The price of each quarter is the day of the month of its market day. The
+    # window of 1 November 2025 is 25 to 31 October, where the 26th has 100
+    # quarters.
+    table = quarter_table("2025-10-15 00:00", "2025-11-03 00:00")
+    table["price_eur_mwh"] = market_day(table["timestamp"]).dt.day.astype(float)
+    days = np.arange(25, 32)
+    day_quarters = np.where(days == 26, 100, 96)
+    expected = 1 - (days * day_quarters).sum() / day_quarters.sum()
+    features = features_of(table, "2025-11-01")
+    np.testing.assert_allclose(features["day_mean_price_minus_week_eur_mwh"], expected)
+
+
+def test_last_week_mean_load_covers_d8_to_d2_and_is_zero_relative_to_the_level():
+    table = quarter_table("2025-01-01 00:00", "2025-01-20 00:00")
+    window = in_range(table, "2025-01-06 23:00", "2025-01-13 23:00")
+    table["load_mw"] = np.where(window, 10.0, 1000.0)
+    frame, level = level_relative_setup(table, ["2025-01-15"])
+    assert (frame["load_last_week_mean_mw"] == 10.0).all()
+    # The level-relative experiments subtract the same mean, which leaves 0.
+    relative = to_level_relative(frame, level)
+    assert (relative["load_last_week_mean_mw"] == 0).all()
 
 
 def test_hourly_temperature_is_published_the_delay_after_its_hour_ends():
