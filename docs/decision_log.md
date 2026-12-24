@@ -1375,3 +1375,57 @@ forecast too low on average (LASSO -68 MW, LightGBM -74 MW, MLP -40 MW). In
 the runs of 17 December, with fewer inputs, normalisation lowered the MAE of
 LightGBM and the MLP. The comparison is therefore not blind to the validation
 months, and the final test is needed to confirm it.
+
+---
+
+## 25 December 2026: model comparison run and the growth method of each family
+
+**Run:** clean run `20261224T214954Z` (commit `f4bd38e`, 17 minutes): 12
+experiments and the four benchmarks, October 2025 to November 2026, scored on
+the same 40 758 quarters. The forecasts of `<family>_with_prices` equal those
+of `<family>_all_inputs` in run `20261224T205714Z` (largest difference 0.0 MW).
+
+**Errors** over all validation months (MW, row `all` of
+`figures/20261224T214954Z/monthly_errors.csv`; the mean error is forecast minus
+actual):
+
+| Model | MAE | Mean error |
+| --- | --- | --- |
+| `lasso_with_prices` | 133.509 | −67.957 |
+| `lasso_with_prices_frozen` | 165.319 | −126.250 |
+| `lasso_with_prices_level_relative` | 132.802 | −11.912 |
+| `lasso_with_prices_normalised` | 116.294 | −13.558 |
+| `lightgbm_with_prices` | 133.868 | −73.672 |
+| `lightgbm_with_prices_frozen` | 185.385 | −159.754 |
+| `lightgbm_with_prices_level_relative` | 129.619 | −5.216 |
+| `lightgbm_with_prices_normalised` | 112.389 | −9.670 |
+| `mean_last_7_complete_days` | 220.799 | −2.743 |
+| `mlp_with_prices` | 136.695 | −39.685 |
+| `mlp_with_prices_frozen` | 174.495 | −122.328 |
+| `mlp_with_prices_level_relative` | 138.234 | 0.521 |
+| `mlp_with_prices_normalised` | 120.217 | −15.728 |
+| `price_rank_benchmark` | 213.737 | −2.520 |
+| `same_time_last_week` | 258.572 | −3.044 |
+| `same_time_latest_complete_day` | 245.589 | −1.040 |
+
+**Tests of the growth methods** (Giacomini-White on the daily MAE of 425 market
+days, `figures/20261224T214954Z/model_tests.csv`; Holm's correction over the six
+tests):
+
+| Monthly refits | Growth method | Daily MAE, refits | Daily MAE, method | `p_value` | `p_value_holm` |
+| --- | --- | --- | --- | --- | --- |
+| `lasso_with_prices` | `_level_relative` | 133.491 | 132.791 | 0.529 | 1.000 |
+| `lasso_with_prices` | `_normalised` | 133.491 | 116.293 | 5.4e-07 | 3.2e-06 |
+| `lightgbm_with_prices` | `_level_relative` | 133.839 | 129.608 | 0.039 | 0.116 |
+| `lightgbm_with_prices` | `_normalised` | 133.839 | 112.394 | 3.4e-06 | 1.7e-05 |
+| `mlp_with_prices` | `_level_relative` | 136.667 | 138.224 | 1.000 | 1.000 |
+| `mlp_with_prices` | `_normalised` | 136.667 | 120.226 | 9e-05 | 0.00036 |
+
+**Growth method by the rule** (lower MAE than the monthly refits and
+`p_value_holm` below 0.05; the lower MAE if both pass):
+
+| Family | `level_relative` passes | `normalised` passes | Used |
+| --- | --- | --- | --- |
+| LASSO | no | yes | `normalised` |
+| LightGBM | no | yes | `normalised` |
+| MLP | no | yes | `normalised` |
