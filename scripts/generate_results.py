@@ -14,7 +14,8 @@ daily energy and shape errors.
 figures/<run_id>/model_tests.csv: one row per model pair [A, B] of the config's
 `evaluation.comparisons`, with the mean daily MAE of each model on the same
 quarters, the number of days and the p-value of the Giacomini-White test (a
-small p-value means B is more accurate than A). Runs made before the
+small p-value means B is more accurate than A), before and after Holm's
+correction within each group of comparisons. Runs made before the
 comparisons were added to the config (plan A4) get no model tests.
 
 figures/<run_id>/input_selection.csv: for runs with experiments named
@@ -48,6 +49,7 @@ from boiler_forecast.evaluation import (
     comparable_quarters,
     daily_errors,
     giacomini_white,
+    holm,
     input_selection,
     monthly_errors,
 )
@@ -145,9 +147,14 @@ if __name__ == "__main__":
         f"days have no comparable quarters, so their neighbours are adjacent "
         f"in the test"
     )
+    # Runs before 24 December 2026 have one list of pairs without group names.
+    groups = evaluation["comparisons"]
+    if isinstance(groups, list):
+        groups = {"all": groups}
     tests = pd.DataFrame(
         [
             {
+                "group": group,
                 "model_a": a,
                 "model_b": b,
                 "mean_daily_mae_a_mw": round(daily[a].mean(), 3),
@@ -155,9 +162,11 @@ if __name__ == "__main__":
                 "days": len(daily),
                 "p_value": giacomini_white(daily[a].to_numpy(), daily[b].to_numpy()),
             }
-            for a, b in evaluation["comparisons"]
+            for group, pairs in groups.items()
+            for a, b in pairs
         ]
     )
+    tests["p_value_holm"] = tests.groupby("group")["p_value"].transform(holm)
     tests.to_csv(figures_dir / "model_tests.csv", index=False)
     print(f"saved {figures_dir / 'model_tests.csv'}")
     print(tests.to_string(index=False))

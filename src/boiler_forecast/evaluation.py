@@ -278,3 +278,20 @@ def giacomini_white(loss_a: np.ndarray, loss_b: np.ndarray) -> float:
     inverse = np.linalg.pinv(variance, rcond=1e-10, hermitian=True)
     statistic = len(z) * mean @ inverse @ mean
     return float(np.exp(-statistic / 2))
+
+
+def holm(p_values: list[float]) -> np.ndarray:
+    """The p-values of a group of tests after Holm's correction (Holm 1979),
+    in the order given.
+
+    With many tests, some small p-values appear by chance. The smallest of m
+    p-values is multiplied by m, the next by m - 1 and so on. A corrected value
+    is never below that of a smaller p-value, and at most 1. A corrected value
+    below 0.05 is significant at the 5 % level for the whole group.
+    """
+    p = np.asarray(p_values, dtype=float)
+    order = np.argsort(p)
+    corrected = np.maximum.accumulate(p[order] * np.arange(len(p), 0, -1))
+    result = np.empty(len(p))
+    result[order] = np.minimum(corrected, 1)
+    return result

@@ -8,6 +8,7 @@ from boiler_forecast.evaluation import (
     comparable_quarters,
     daily_errors,
     giacomini_white,
+    holm,
     input_selection,
     latest_complete_day,
     monthly_errors,
@@ -323,3 +324,9 @@ def test_giacomini_white_halves_the_covariance_if_the_variance_is_not_positive()
     loss_b = np.full(6, 100.0)
     loss_a = loss_b + [1, 2, 1, -1, 2, 1]
     assert giacomini_white(loss_a, loss_b) == pytest.approx(np.exp(-24 / 13 / 2))
+
+
+def test_holm_multiplies_by_the_tests_left_and_keeps_the_order():
+    # Sorted: 0.01 x 3, 0.03 x 2, 0.04 x 1, the last raised to the one before.
+    np.testing.assert_allclose(holm([0.04, 0.01, 0.03]), [0.06, 0.03, 0.06])
+    np.testing.assert_allclose(holm([0.6, 0.7]), [1.0, 1.0])

@@ -1343,3 +1343,35 @@ reduced set to compare with all inputs.
 `time_of_day`, `price_level`, `price_order`, `recent_prices`, `past_load`,
 `temperature` and `day_type`. LASSO also keeps the product of the price and the
 forecast heating degrees (`interaction`). The config is unchanged.
+
+---
+
+## 24 December 2026: setup of the model comparison (before the run)
+
+**Change:** the 18 selection experiments are replaced by the 12 of the model
+comparison: each family with its selected inputs (all inputs, run
+`20261224T205714Z`) in four versions.
+
+| Experiment | Training |
+| --- | --- |
+| `<family>_with_prices` | refitted monthly |
+| `<family>_with_prices_frozen` | once, on the market days complete before October 2025 |
+| `<family>_with_prices_level_relative` | refitted monthly, load relative to the mean of D-8 to D-2 |
+| `<family>_with_prices_normalised` | refitted monthly, load divided by estimated capacity |
+
+- The settings of the growth methods are those of 17 and 23 December 2026.
+- The six tests of the growth methods are the group `growth_methods` of
+  `evaluation.comparisons`. `model_tests.csv` now also has the p-value after
+  Holm's correction within each group (`p_value_holm`), which decides whether
+  a method is used, by the rule of the entry before the selection run.
+- The frozen models are compared by month without a test.
+- The tests against the price-rank benchmark and against no prices need the
+  final models, so they follow in the next run.
+- `<family>_with_prices` has the same setup as `<family>_all_inputs` of the
+  selection run, so their forecasts should be identical.
+
+**Known before the run:** in the selection run the models with temperature
+forecast too low on average (LASSO -68 MW, LightGBM -74 MW, MLP -40 MW). In
+the runs of 17 December, with fewer inputs, normalisation lowered the MAE of
+LightGBM and the MLP. The comparison is therefore not blind to the validation
+months, and the final test is needed to confirm it.
