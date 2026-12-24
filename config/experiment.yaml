@@ -247,34 +247,13 @@ two_stage:
   max_missing_quarters: 4
   min_day_mean_mw: 10
 
-# Model comparison (decision log, 24 December 2026): each model family with its
-# selected inputs, which are all inputs for every family (run
-# 20261224T205714Z), in four versions: refitted monthly
-# (<family>_with_prices), trained once on the market days complete before
-# October 2025 and never refitted (_frozen), and refitted monthly with one of
-# the two growth methods (_level_relative and _normalised, above). The product
-# of the price and the heating degrees is an input of LASSO only.
+# Effect of price information (decision log, 25 December 2026): the final model
+# of each family, all inputs and the load divided by estimated capacity (run
+# 20261224T214954Z), with published prices (<family>_with_prices_normalised)
+# and without any input derived from prices
+# (<family>_without_prices_normalised). The product of the price and the
+# heating degrees is an input of LASSO with prices only.
 experiments:
-  lasso_with_prices:
-    model: lasso
-    penalty: aic
-    interaction: [price_eur_mwh, heating_degrees_forecast_c]
-    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
-                     temperature, day_type]
-  lasso_with_prices_frozen:
-    model: lasso
-    penalty: aic
-    interaction: [price_eur_mwh, heating_degrees_forecast_c]
-    frozen: true
-    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
-                     temperature, day_type]
-  lasso_with_prices_level_relative:
-    model: lasso
-    penalty: aic
-    interaction: [price_eur_mwh, heating_degrees_forecast_c]
-    level_relative: true
-    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
-                     temperature, day_type]
   lasso_with_prices_normalised:
     model: lasso
     penalty: aic
@@ -282,48 +261,31 @@ experiments:
     normalised: true
     feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
                      temperature, day_type]
-  lightgbm_with_prices:
-    model: lightgbm
-    lightgbm_settings: default
-    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
-                     temperature, day_type]
-  lightgbm_with_prices_frozen:
-    model: lightgbm
-    lightgbm_settings: default
-    frozen: true
-    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
-                     temperature, day_type]
-  lightgbm_with_prices_level_relative:
-    model: lightgbm
-    lightgbm_settings: default
-    level_relative: true
-    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
-                     temperature, day_type]
+  lasso_without_prices_normalised:
+    model: lasso
+    penalty: aic
+    normalised: true
+    feature_groups: [time_of_day, past_load, temperature, day_type]
   lightgbm_with_prices_normalised:
     model: lightgbm
     lightgbm_settings: default
     normalised: true
     feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
                      temperature, day_type]
-  mlp_with_prices:
-    model: mlp
-    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
-                     temperature, day_type]
-  mlp_with_prices_frozen:
-    model: mlp
-    frozen: true
-    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
-                     temperature, day_type]
-  mlp_with_prices_level_relative:
-    model: mlp
-    level_relative: true
-    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
-                     temperature, day_type]
+  lightgbm_without_prices_normalised:
+    model: lightgbm
+    lightgbm_settings: default
+    normalised: true
+    feature_groups: [time_of_day, past_load, temperature, day_type]
   mlp_with_prices_normalised:
     model: mlp
     normalised: true
     feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
                      temperature, day_type]
+  mlp_without_prices_normalised:
+    model: mlp
+    normalised: true
+    feature_groups: [time_of_day, past_load, temperature, day_type]
 
 # Scoring and features. The load of a quarter-hour is the mean over the minutes
 # of the quarter, where values that share a start minute (a second copy of the
@@ -344,13 +306,15 @@ evaluation:
   # Model pairs [A, B] compared with the Giacomini-White test on daily mean
   # absolute errors: a small p-value means B is more accurate than A. Holm's
   # correction is applied within each named group of pairs. Fixed in the
-  # decision log before the results are seen (24 December 2026). The tests of
-  # the final models are added with their run.
+  # decision log before the results are seen (24 and 25 December 2026). The
+  # tests of a price forecast against no prices join `price_information` when
+  # its source is agreed with the supervisor.
   comparisons:
-    growth_methods:
-      - [lasso_with_prices, lasso_with_prices_level_relative]
-      - [lasso_with_prices, lasso_with_prices_normalised]
-      - [lightgbm_with_prices, lightgbm_with_prices_level_relative]
-      - [lightgbm_with_prices, lightgbm_with_prices_normalised]
-      - [mlp_with_prices, mlp_with_prices_level_relative]
-      - [mlp_with_prices, mlp_with_prices_normalised]
+    benchmark:
+      - [price_rank_benchmark, lasso_with_prices_normalised]
+      - [price_rank_benchmark, lightgbm_with_prices_normalised]
+      - [price_rank_benchmark, mlp_with_prices_normalised]
+    price_information:
+      - [lasso_without_prices_normalised, lasso_with_prices_normalised]
+      - [lightgbm_without_prices_normalised, lightgbm_with_prices_normalised]
+      - [mlp_without_prices_normalised, mlp_with_prices_normalised]

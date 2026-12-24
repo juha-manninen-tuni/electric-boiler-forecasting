@@ -1429,3 +1429,27 @@ tests):
 | LASSO | no | yes | `normalised` |
 | LightGBM | no | yes | `normalised` |
 | MLP | no | yes | `normalised` |
+
+---
+
+## 25 December 2026: setup of the runs with and without prices (before the run)
+
+**Change:** the 12 experiments of the model comparison are replaced by six: the
+final model of each family with published prices
+(`<family>_with_prices_normalised`) and the same model without prices
+(`<family>_without_prices_normalised`).
+
+- The models without prices leave out every input derived from prices, also
+  those of past days: `price_level`, `price_order` and `recent_prices`, and for
+  LASSO the product of the price and the forecast heating degrees. They keep
+  `time_of_day`, `past_load`, `temperature` and `day_type`, and the same growth
+  method. No selection or growth test is repeated without prices, so that the
+  two models differ only in the price information.
+- Six tests, corrected with Holm's method within each group: the final models
+  against the price-rank benchmark (`benchmark`, 3) and published prices against
+  no prices (`price_information`, 3).
+- The other three tests of `price_information`, a price forecast against no
+  prices, wait until its source is agreed with the supervisor. The correction
+  is then calculated again over all six, and those values are reported.
+- `<family>_with_prices_normalised` has the same setup as in run
+  `20261224T214954Z`, so its forecasts should be identical.
