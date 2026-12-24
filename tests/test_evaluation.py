@@ -8,6 +8,7 @@ from boiler_forecast.evaluation import (
     comparable_quarters,
     daily_errors,
     giacomini_white,
+    input_selection,
     latest_complete_day,
     monthly_errors,
     validation_folds,
@@ -165,6 +166,28 @@ def test_monthly_errors_by_market_day_month():
     assert february["mae_mw"] == 50.0
     assert total["quarters"] == 3
     assert total["mae_mw"] == 30.0
+
+
+def test_input_selection_drops_a_group_only_if_its_family_is_better_without_it():
+    rows = [
+        (model, "2025-01-15 12:00", forecast, 100.0, 15)
+        for model, forecast in [
+            ("lasso_all_inputs", 110.0),
+            ("lasso_without_temperature", 115.0),
+            ("lasso_without_past_load", 104.0),
+            ("mlp_all_inputs", 120.0),
+            ("mlp_without_temperature", 120.0),
+            ("price_rank_benchmark", 100.0),
+        ]
+    ]
+    errors = monthly_errors(predictions(rows), rmae_reference="mlp_all_inputs")
+    result = input_selection(errors).set_index(["family", "group"])
+    assert len(result) == 3
+    assert not result.loc[("lasso", "temperature"), "drop_group"]
+    assert result.loc[("lasso", "temperature"), "difference_mw"] == 5.0
+    assert result.loc[("lasso", "past_load"), "drop_group"]
+    # The same MAE without the group is not lower, so the group stays.
+    assert not result.loc[("mlp", "temperature"), "drop_group"]
 
 
 def test_monthly_errors_count_the_negative_forecasts():

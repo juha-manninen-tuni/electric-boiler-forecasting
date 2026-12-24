@@ -165,12 +165,11 @@ def monthly_errors(predictions: pd.DataFrame, rmae_reference: str) -> pd.DataFra
     the MAE of the model `rmae_reference` in the same month: the rMAE of Lago
     et al. 2021), `bias_mw` (mean error; negative when the model forecasts too
     low), `p90_abs_error_mw`, `max_abs_error_mw`,
-    `negative_forecast_quarters` (quarters forecast below 0 MW: forecasts are
-    not clipped, so this shows how often a model leaves the physical range),
-    and from daily_errors the
-    monthly means `mean_abs_energy_error_mwh` and `mean_shape_mae_mw` (over the
-    days that have a shape error). Run
-    comparable_quarters first so that every model is scored on the same
+    `negative_forecast_quarters` (quarters forecast below 0 MW; always 0 in
+    runs after 24 December 2026, which raise negative forecasts to 0 MW), and
+    from daily_errors the monthly means `mean_abs_energy_error_mwh` and
+    `mean_shape_mae_mw` (over the days that have a shape error).
+    Run comparable_quarters first so that every model is scored on the same
     quarters, which also makes rMAE compare the same quarters.
     """
     data = predictions.assign(
@@ -204,6 +203,37 @@ def monthly_errors(predictions: pd.DataFrame, rmae_reference: str) -> pd.DataFra
         )
         tables.append(table.join(day_means))
     return pd.concat(tables).sort_index()
+
+
+def input_selection(errors: pd.DataFrame) -> pd.DataFrame:
+    """The backward elimination of input groups, for each model family on its
+    own: a group is dropped if the family's MAE over all validation months is
+    lower without it.
+
+    `errors` is the table of monthly_errors. Each family has an experiment
+    `<family>_all_inputs` and one `<family>_without_<group>` per tested group.
+    Returns one row per family and group with `mae_all_inputs_mw`,
+    `mae_without_group_mw`, `difference_mw` (without the group minus all
+    inputs: negative when the forecasts are better without it) and
+    `drop_group`.
+    """
+    mae = errors.xs("all", level="month")["mae_mw"]
+    rows = []
+    for name in mae.index:
+        family, without, group = name.partition("_without_")
+        if without and f"{family}_all_inputs" in mae.index:
+            mae_all = mae[f"{family}_all_inputs"]
+            rows.append(
+                {
+                    "family": family,
+                    "group": group,
+                    "mae_all_inputs_mw": mae_all,
+                    "mae_without_group_mw": mae[name],
+                    "difference_mw": mae[name] - mae_all,
+                    "drop_group": mae[name] < mae_all,
+                }
+            )
+    return pd.DataFrame(rows)
 
 
 def giacomini_white(loss_a: np.ndarray, loss_b: np.ndarray) -> float:

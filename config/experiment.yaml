@@ -211,42 +211,26 @@ mlp:
   price_transform: asinh
   n_jobs: 5
 
-# Feature groups of plan B1, built by features.model_features. Every model
-# has the core. The prices of market day D are published at 12:45 CET on D-1,
-# before the issue time, so the realised day-ahead prices are known when the
-# forecast is made. `minute` (0, 15, 30 or 45) places the quarter within its
-# hour; the load lags are built for the benchmark days above. The group
-# ablation of plan B2 (runs 20261216T161639Z and, for recent load with the
-# load delay, 20261217T080256Z) kept recent load, relative prices and the
-# storage proxy and dropped temperature (decision log, 17 December 2026);
-# `temperature` stays defined but no experiment uses it.
-# `realised_temperature` is the realised mean temperature of market day D,
-# not known at the issue time: only an experiment with
-# perfect_temperature: true may use it.
+# Input groups of the feature selection (decision log, 24 December 2026), built
+# by features.model_features. The prices of market day D are published at
+# 12:45 CET on D-1, before the issue time, so the realised day-ahead prices are
+# known when the forecast is made. time_of_day and price_level are in every
+# model; the selection tests the other five. `minute` (0, 15, 30 or 45) places
+# the quarter within its hour; the load lags are built for the benchmark days
+# above. The groups of the earlier runs are in the config.yaml of each run.
 feature_groups:
-  core: [hour, minute, weekday, holiday, load_d2_mw, load_d7_mw]
-  basic_prices: [price_eur_mwh, day_mean_price_eur_mwh]
-  relative_prices: [price_rank, price_minus_day_min_eur_mwh, negative_price,
-                    cheapest_n]
-  recent_load: [load_d1_known_mean_mw, load_last_known_mw, energy_d2_mwh]
-  temperature: [temperature_last_24h_mean_c]
-  heating_degrees: [heating_degrees_last_24h_c]
-  storage_proxy: [cheap_quarters_d2]
-  # Added on 24 December 2026 for the new feature selection (decision log). No
-  # experiment uses them yet.
-  weekly_load: [load_last_week_mean_mw]
-  weekly_prices: [day_mean_price_minus_week_eur_mwh]
-  temperature_forecast: [heating_degrees_forecast_c]
-  realised_temperature: [realised_temperature_d_mean_c]
-  # Plan D4, two-stage model: the calendar alone, and the day-level price
-  # summaries of market day D (the same for every quarter of the day).
-  calendar: [hour, minute, weekday, holiday]
-  day_prices: [day_mean_price_eur_mwh, day_min_price_eur_mwh, cheap_quarters_d]
+  time_of_day: [hour, minute]
+  price_level: [price_eur_mwh, day_mean_price_eur_mwh]
+  price_order: [price_rank, price_minus_day_min_eur_mwh, negative_price, cheapest_n]
+  recent_prices: [cheap_quarters_d2, day_mean_price_minus_week_eur_mwh]
+  past_load: [load_d2_mw, load_d7_mw, load_d1_known_mean_mw, load_last_known_mw,
+              energy_d2_mwh, load_last_week_mean_mw]
+  temperature: [heating_degrees_last_24h_c, heating_degrees_forecast_c]
+  day_type: [weekday, holiday]
 
 # Groups derived from prices. The models without prices (experiments named
 # ..._without_prices) may use none of them; the run stops if one does.
-price_groups: [basic_prices, relative_prices, storage_proxy, weekly_prices,
-               day_prices]
+price_groups: [price_level, price_order, recent_prices]
 
 # Plan D4, two-stage model: stage 1 forecasts the mean load of market day D
 # (its energy divided by 0.25 h times its quarters) from day-level features,
@@ -263,170 +247,101 @@ two_stage:
   max_missing_quarters: 4
   min_day_mean_mw: 10
 
-# Named experiments of plan C1. Each names its model family (lightgbm, lasso
-# or mlp) and its feature groups, the set fixed in B3: the pair without and
-# with prices per family; the sensitivity pair ols_without_prices and
-# ols_with_prices (the LASSO pair without a penalty); and per family the
-# perfect temperature diagnostic, the with-prices set plus the realised
-# temperature of market day D, outside the model choice.
+# Feature selection (decision log, 24 December 2026): each model family with all
+# inputs, and without one of five groups at a time. A family drops a group if
+# its MAE over all validation months is lower without it. The product of the
+# price and the heating degrees belongs to the temperature group and is an
+# input of LASSO only.
 experiments:
-  lightgbm_without_prices:
-    model: lightgbm
-    lightgbm_settings: default
-    feature_groups: [core, recent_load]
-  lightgbm_with_prices:
-    model: lightgbm
-    lightgbm_settings: default
-    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
-  lasso_without_prices:
+  lasso_all_inputs:
     model: lasso
     penalty: aic
-    feature_groups: [core, recent_load]
-  lasso_with_prices:
+    interaction: [price_eur_mwh, heating_degrees_forecast_c]
+    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
+                     temperature, day_type]
+  lasso_without_price_order:
     model: lasso
     penalty: aic
-    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
-  mlp_without_prices:
-    model: mlp
-    feature_groups: [core, recent_load]
-  mlp_with_prices:
-    model: mlp
-    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
-  ols_without_prices:
+    interaction: [price_eur_mwh, heating_degrees_forecast_c]
+    feature_groups: [time_of_day, price_level, recent_prices, past_load, temperature,
+                     day_type]
+  lasso_without_recent_prices:
     model: lasso
-    penalty: none
-    feature_groups: [core, recent_load]
-  ols_with_prices:
+    penalty: aic
+    interaction: [price_eur_mwh, heating_degrees_forecast_c]
+    feature_groups: [time_of_day, price_level, price_order, past_load, temperature,
+                     day_type]
+  lasso_without_past_load:
     model: lasso
-    penalty: none
-    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
-  lightgbm_with_prices_perfect_temperature:
+    penalty: aic
+    interaction: [price_eur_mwh, heating_degrees_forecast_c]
+    feature_groups: [time_of_day, price_level, price_order, recent_prices,
+                     temperature, day_type]
+  lasso_without_temperature:
+    model: lasso
+    penalty: aic
+    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
+                     day_type]
+  lasso_without_day_type:
+    model: lasso
+    penalty: aic
+    interaction: [price_eur_mwh, heating_degrees_forecast_c]
+    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
+                     temperature]
+  lightgbm_all_inputs:
     model: lightgbm
     lightgbm_settings: default
-    perfect_temperature: true
-    feature_groups: [core, basic_prices, recent_load, relative_prices,
-                     storage_proxy, realised_temperature]
-  lasso_with_prices_perfect_temperature:
-    model: lasso
-    penalty: aic
-    perfect_temperature: true
-    feature_groups: [core, basic_prices, recent_load, relative_prices,
-                     storage_proxy, realised_temperature]
-  mlp_with_prices_perfect_temperature:
-    model: mlp
-    perfect_temperature: true
-    feature_groups: [core, basic_prices, recent_load, relative_prices,
-                     storage_proxy, realised_temperature]
-  # Plan C2, frozen-model diagnostic: the with-prices experiment of each
-  # family, trained once on the market days complete before October 2025
-  # (the first fold's training days) and never refitted. Compared with the
-  # refitted experiment by month, without statistical tests.
-  lightgbm_with_prices_frozen:
+    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
+                     temperature, day_type]
+  lightgbm_without_price_order:
     model: lightgbm
     lightgbm_settings: default
-    frozen: true
-    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
-  lasso_with_prices_frozen:
-    model: lasso
-    penalty: aic
-    frozen: true
-    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
-  mlp_with_prices_frozen:
-    model: mlp
-    frozen: true
-    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
-  # Plan D3, level-relative target (level_relative above): the C1 pair of
-  # each family, with the target and the load features relative to the
-  # recent level.
-  lightgbm_without_prices_level_relative:
+    feature_groups: [time_of_day, price_level, recent_prices, past_load, temperature,
+                     day_type]
+  lightgbm_without_recent_prices:
     model: lightgbm
     lightgbm_settings: default
-    level_relative: true
-    feature_groups: [core, recent_load]
-  lightgbm_with_prices_level_relative:
+    feature_groups: [time_of_day, price_level, price_order, past_load, temperature,
+                     day_type]
+  lightgbm_without_past_load:
     model: lightgbm
     lightgbm_settings: default
-    level_relative: true
-    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
-  lasso_without_prices_level_relative:
-    model: lasso
-    penalty: aic
-    level_relative: true
-    feature_groups: [core, recent_load]
-  lasso_with_prices_level_relative:
-    model: lasso
-    penalty: aic
-    level_relative: true
-    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
-  mlp_without_prices_level_relative:
-    model: mlp
-    level_relative: true
-    feature_groups: [core, recent_load]
-  mlp_with_prices_level_relative:
-    model: mlp
-    level_relative: true
-    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
-  # Plan D2, capacity normalisation (normalisation above): the C1 pair of
-  # each family, with the target and the load features divided by the
-  # capacity proxy.
-  lightgbm_without_prices_normalised:
+    feature_groups: [time_of_day, price_level, price_order, recent_prices,
+                     temperature, day_type]
+  lightgbm_without_temperature:
     model: lightgbm
     lightgbm_settings: default
-    normalised: true
-    feature_groups: [core, recent_load]
-  lightgbm_with_prices_normalised:
+    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
+                     day_type]
+  lightgbm_without_day_type:
     model: lightgbm
     lightgbm_settings: default
-    normalised: true
-    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
-  lasso_without_prices_normalised:
-    model: lasso
-    penalty: aic
-    normalised: true
-    feature_groups: [core, recent_load]
-  lasso_with_prices_normalised:
-    model: lasso
-    penalty: aic
-    normalised: true
-    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
-  mlp_without_prices_normalised:
+    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
+                     temperature]
+  mlp_all_inputs:
     model: mlp
-    normalised: true
-    feature_groups: [core, recent_load]
-  mlp_with_prices_normalised:
+    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
+                     temperature, day_type]
+  mlp_without_price_order:
     model: mlp
-    normalised: true
-    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy]
-  # Post hoc (decision log, 17 December 2026): the final with-prices setup of
-  # each family (D5) plus heating degrees, observed temperature known at the
-  # issue time; a lower bound on what temperature can add.
-  lightgbm_with_prices_normalised_heating_degrees:
-    model: lightgbm
-    lightgbm_settings: default
-    normalised: true
-    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy,
-                     heating_degrees]
-  mlp_with_prices_normalised_heating_degrees:
+    feature_groups: [time_of_day, price_level, recent_prices, past_load, temperature,
+                     day_type]
+  mlp_without_recent_prices:
     model: mlp
-    normalised: true
-    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy,
-                     heating_degrees]
-  lasso_with_prices_heating_degrees:
-    model: lasso
-    penalty: aic
-    feature_groups: [core, basic_prices, recent_load, relative_prices, storage_proxy,
-                     heating_degrees]
-  # Plan D4, two-stage model (two_stage above): energy_feature_groups are the
-  # day-level features of stage 1, feature_groups those of the shape stage.
-  # Without prices, the shape stage is a calendar profile.
-  two_stage_without_prices:
-    model: two_stage
-    energy_feature_groups: [calendar, recent_load]
-    feature_groups: [calendar]
-  two_stage_with_prices:
-    model: two_stage
-    energy_feature_groups: [calendar, recent_load, day_prices, storage_proxy]
-    feature_groups: [calendar, relative_prices]
+    feature_groups: [time_of_day, price_level, price_order, past_load, temperature,
+                     day_type]
+  mlp_without_past_load:
+    model: mlp
+    feature_groups: [time_of_day, price_level, price_order, recent_prices,
+                     temperature, day_type]
+  mlp_without_temperature:
+    model: mlp
+    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
+                     day_type]
+  mlp_without_day_type:
+    model: mlp
+    feature_groups: [time_of_day, price_level, price_order, recent_prices, past_load,
+                     temperature]
 
 # Scoring and features. The load of a quarter-hour is the mean over the minutes
 # of the quarter, where values that share a start minute (a second copy of the
@@ -444,66 +359,6 @@ evaluation:
   # forecast of the same time a week earlier). Fixed before the results are
   # seen.
   rmae_reference: same_time_last_week
-  # Model pairs [A, B] compared with the Giacomini-White test on daily mean
-  # absolute errors: a small p-value means B is more accurate than A. Fixed
-  # before the results are seen. The pairs of the other model families are
-  # added with the models.
-  comparisons:
-    - [price_rank_benchmark, lightgbm_with_prices]
-    - [lightgbm_without_prices, lightgbm_with_prices]
-    - [lasso_without_prices, lasso_with_prices]
-    - [mlp_without_prices, mlp_with_prices]
-    # Plan C1 sensitivity: does the LASSO penalty beat plain least squares?
-    - [ols_without_prices, lasso_without_prices]
-    - [ols_with_prices, lasso_with_prices]
-    # Plan D5, fixed in the decision log before any phase D run (17 December
-    # 2026): capacity normalisation (D2) and the level-relative target (D3)
-    # against the phase C experiment.
-    - [lightgbm_without_prices, lightgbm_without_prices_normalised]
-    - [lightgbm_with_prices, lightgbm_with_prices_normalised]
-    - [lasso_without_prices, lasso_without_prices_normalised]
-    - [lasso_with_prices, lasso_with_prices_normalised]
-    - [mlp_without_prices, mlp_without_prices_normalised]
-    - [mlp_with_prices, mlp_with_prices_normalised]
-    - [lightgbm_without_prices, lightgbm_without_prices_level_relative]
-    - [lightgbm_with_prices, lightgbm_with_prices_level_relative]
-    - [lasso_without_prices, lasso_without_prices_level_relative]
-    - [lasso_with_prices, lasso_with_prices_level_relative]
-    - [mlp_without_prices, mlp_without_prices_level_relative]
-    - [mlp_with_prices, mlp_with_prices_level_relative]
-    # The two-stage model (D4) against phase C LightGBM, whose shape stage it
-    # shares.
-    - [lightgbm_without_prices, two_stage_without_prices]
-    - [lightgbm_with_prices, two_stage_with_prices]
-    # Post hoc, fixed in the decision log before the run (17 December 2026):
-    # heating degrees in the final with-prices setup of each family (D5).
-    - [lightgbm_with_prices_normalised, lightgbm_with_prices_normalised_heating_degrees]
-    - [mlp_with_prices_normalised, mlp_with_prices_normalised_heating_degrees]
-    - [lasso_with_prices, lasso_with_prices_heating_degrees]
-
-# Weights of the FMI stations (fmisid) in the national weighted temperature.
-# Each station is weighted by the electricity use of electric boilers in its
-# area, so the temperature reflects where the boilers are. Energiateollisuus ry
-# spreadsheet KL_Alueellinen_2025 in Diplomityö folder
-temperature_weights:
-  100968: 0.484000855   # Helsinki-Vantaa lentoasema
-  101124: 0.084449829   # Tampere Härmälä
-  104796: 0.072940422   # Lahti Sopenkorpi
-  100949: 0.063604618   # Turku Artukainen
-  101486: 0.060397662   # Seinäjoki Pelmaa
-  101485: 0.05597919    # Vaasa Klemettilä
-  101786: 0.054910205   # Oulu lentoasema
-  101237: 0.053769954   # Lappeenranta lentoasema
-  855522: 0.030644242   # Mikkeli lentoasema
-  101928: 0.018885405   # Rovaniemi rautatieasema
-  101632: 0.011865735   # Joensuu Linnunlahti
-  101044: 0.006592075   # Pori lentoasema
-  101150: 0.000997719   # Hämeenlinna Katinen
-  101586: 0.000926454   # Kuopio Savilahti
-  101194: 0.0000356328  # Kouvola Anjala
-
-# Backup stations, main fmisid: backup fmisid. In an hour the main station
-# lacks, the backup's value is used with the main station's weight. A backup
-# has no weight of its own.
-temperature_backups:
-  100968: 100971  # Helsinki-Vantaa lentoasema: Helsinki Kaisaniemi
+  # The feature selection compares MAEs without a statistical test, so this
+  # config has no `comparisons` (model pairs [A, B] for the Giacomini-White
+  # test). They are added with the model comparison, before its run.

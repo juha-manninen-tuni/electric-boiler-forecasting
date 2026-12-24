@@ -1241,3 +1241,67 @@ result changes.
   comparison of every model in a run with this input.
 - In the level-relative experiments `load_last_week_mean_mw` is always 0,
   because the recent level is the same mean.
+
+---
+
+## 24 December 2026: feature selection for each model family, and the rules of the comparison (before any run)
+
+**Change:** the experiments of the config are replaced by the 18 experiments
+of a new feature selection. Each family (LASSO, LightGBM, MLP) is trained with
+all inputs (`<family>_all_inputs`) and without one group at a time
+(`<family>_without_<group>`):
+
+| Group | Inputs | Tested |
+| --- | --- | --- |
+| `time_of_day` | hour, minute | no, always kept |
+| `price_level` | price of the quarter, mean price of D | no, always kept |
+| `price_order` | rank, difference from the lowest price, negative price, 40 cheapest quarters | yes |
+| `recent_prices` | cheap quarters of D-2, mean price of D minus the week before | yes |
+| `past_load` | same time on D-2 and D-7, latest value, mean of D-1 so far, energy of D-2, mean of D-8 to D-2 | yes |
+| `temperature` | heating degrees observed over the last 24 hours and forecast for D; for LASSO also price times forecast heating degrees | yes |
+| `day_type` | weekday, holiday | yes |
+
+**Selection rule:** a family drops a group if its MAE over all validation
+months (October 2025 to November 2026, the `all` row of `monthly_errors.csv`)
+is lower without it. Each family is judged on its own. Any decrease counts,
+and no significance test is used. `generate_results.py` writes the table
+`input_selection.csv`. The groups are dropped together, so the reduced set of
+each family is then run once. If its MAE is not lower than with all inputs,
+the family keeps all inputs.
+
+**Rules of the later runs, also fixed now:**
+
+- Each family is compared in four versions with its selected inputs: never
+  refitted, refitted monthly, refitted with the load relative to its recent
+  level, and refitted with the load divided by estimated capacity.
+- A growth method enters the final model of a family only if it lowers the MAE
+  of the monthly refits and passes the Giacomini-White test (5 % level) after
+  Holm's correction. If both pass, the one with the lower MAE is used.
+- There are 15 tests, corrected within each group: the final models against
+  the price-rank benchmark (3), the two growth methods against monthly refits
+  (6), and published prices and a price forecast against no prices (6). The
+  source of the price forecast is still to be agreed with the supervisor.
+
+**Also changed:**
+
+- Negative forecasts are raised to 0 MW in every model and benchmark before
+  they are saved, because the load cannot be negative.
+- 9 May 2025, 23 September 2025 and 3 September 2026 have no temperature
+  forecast. They are left out of the training and the forecasts of every
+  experiment, so that models with and without temperature use the same days.
+
+**Why:** the selection of 17 December tested temperature only without prices
+and dropped it, but heating degrees later lowered the MAE of the models with
+prices. The new inputs also have to be tested. Backward elimination by group
+follows Fan and Hyndman (2012), who also selected the inputs of their
+regression model and neural network separately. Groups are tested instead of
+single inputs because the inputs within a group carry much of the same
+information.
+
+**Limitation:** the same months are used for the selection and the comparison,
+so the validation MAE is slightly optimistic. The test period is not used.
+
+**Effect on earlier work:** the earlier experiments and their groups are in the
+`config.yaml` of each run. `scripts/compare_energy_models.py` needs the
+two-stage experiment, so it no longer runs with this config; use commit
+`95093ef` to repeat it.

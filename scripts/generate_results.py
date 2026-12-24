@@ -17,6 +17,10 @@ quarters, the number of days and the p-value of the Giacomini-White test (a
 small p-value means B is more accurate than A). Runs made before the
 comparisons were added to the config (plan A4) get no model tests.
 
+figures/<run_id>/input_selection.csv: for runs with experiments named
+`<family>_all_inputs`, the MAE of each family with all inputs and without each
+input group, and whether the group is dropped (evaluation.input_selection).
+
 figures/<run_id>/frozen_vs_refitted.svg: for runs with experiments that set
 `frozen: true` (plan C2), the monthly MAE and mean error of each frozen
 experiment `<name>_frozen` and its refitted experiment `<name>`, in the
@@ -44,6 +48,7 @@ from boiler_forecast.evaluation import (
     comparable_quarters,
     daily_errors,
     giacomini_white,
+    input_selection,
     monthly_errors,
 )
 from boiler_forecast.plotting import (
@@ -121,6 +126,12 @@ if __name__ == "__main__":
     frozen = [m for m, e in config["experiments"].items() if e.get("frozen") is True]
     if frozen:
         plot_frozen_vs_refitted(errors, frozen, figures_dir / "frozen_vs_refitted.svg")
+
+    if any(name.endswith("_all_inputs") for name in config["experiments"]):
+        selection = input_selection(errors)
+        selection.round(3).to_csv(figures_dir / "input_selection.csv", index=False)
+        print(f"saved {figures_dir / 'input_selection.csv'}")
+        print(selection.round(3).to_string(index=False))
 
     if "comparisons" not in evaluation:
         print("this run's config has no comparisons, so no model tests")

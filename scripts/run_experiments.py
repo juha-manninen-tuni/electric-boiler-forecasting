@@ -11,8 +11,9 @@ the penalty it names, or the MLP) on the quarters complete at the month's first 
 time; a level-relative experiment (plan D3) trains on the load relative to the
 recent level and adds the level back to its forecast, a normalised experiment
 (plan D2) divides the load by a capacity proxy and multiplies it back, and the
-two-stage model
-(plan D4) forecasts each day's mean load and each quarter's share of it. Saves:
+two-stage model (plan D4) forecasts each day's mean load and each quarter's
+share of it. Negative forecasts are raised to 0 MW, and market days without a
+temperature forecast are neither trained on nor forecast. Saves:
 
 - predictions.parquet: one row per model and forecast quarter, with the actual
   load and the number of minutes it is the mean of,
@@ -117,6 +118,12 @@ if __name__ == "__main__":
         table, quarters, list(config["benchmarks"].values()), config["features"]
     )
     data = pd.concat([quarters, features], axis=1)
+    # Market days without a usable temperature forecast are left out of the
+    # training and the forecasts of every model, so that experiments with and
+    # without temperature use the same days.
+    has_temperature = data["heating_degrees_forecast_c"].notna()
+    left_out = quarters.loc[~has_temperature, "market_day"].dt.date.unique()
+    print(f"market days left out, no temperature forecast: {[*map(str, left_out)]}")
     # Each experiment's feature columns and input rows, checked before any
     # model is trained: no experiment without prices has a price group, and
     # only an experiment with perfect_temperature: true gets the realised
@@ -185,11 +192,13 @@ if __name__ == "__main__":
     is_frozen_train = training_quarters(
         quarters, folds[0]["train_days"], config["evaluation"]["min_actual_minutes"]
     )
+    is_frozen_train &= has_temperature
 
     predictions = []
     for fold in folds:
         print(f"fold {fold['month']}")
         is_forecast = quarters["market_day"].isin(fold["forecast_days"])
+        is_forecast &= has_temperature
         fold_quarters = quarters[is_forecast].assign(refit_month=fold["month"])
         for model, lag in config["benchmarks"].items():
             predictions.append(
@@ -216,6 +225,7 @@ if __name__ == "__main__":
         is_train = training_quarters(
             quarters, fold["train_days"], config["evaluation"]["min_actual_minutes"]
         )
+        is_train &= has_temperature
         price_rank = config["price_rank_benchmark"]
         level = load_level(
             table,
@@ -296,6 +306,12 @@ if __name__ == "__main__":
                 fold_quarters.assign(model=model, forecast_mw=forecast_mw)
             )
     predictions = pd.concat(predictions, ignore_index=True)
+    # The load cannot be negative, so a negative forecast becomes 0 MW. A
+    # missing forecast stays missing.
+    negative = predictions["forecast_mw"] < 0
+    print("forecasts raised to 0 MW:")
+    print(negative.groupby(predictions["model"]).sum().to_string())
+    predictions["forecast_mw"] = predictions["forecast_mw"].clip(lower=0)
 
     run_dir = ROOT / "results" / run_id
     run_dir.mkdir(parents=True)
