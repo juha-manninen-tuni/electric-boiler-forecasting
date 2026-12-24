@@ -35,3 +35,5 @@ gives identical predictions.
 | `20261217T091758Z/monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261217T091758Z` (phase C run: C1 experiments and the frozen with-prices models of C2, commit `f55969d`) |
 | `20261217T091758Z/model_tests.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261217T091758Z` (Giacomini–White tests of C1, commit `f55969d`) |
 | `20261217T091758Z/frozen_vs_refitted.svg` | not yet in the thesis | `scripts/generate_results.py` (`plot_frozen_vs_refitted`) | `20261217T091758Z` (monthly MAE and mean error of frozen and refitted models with prices, commit `f55969d`) |
+| `20261224T205714Z/monthly_errors.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261224T205714Z` (feature selection: three families with all inputs and without one of five input groups at a time, benchmarks, commit `bd2a9cd`) |
+| `20261224T205714Z/input_selection.csv` | not yet in the thesis | `scripts/generate_results.py` | `20261224T205714Z` (MAE of each family with and without each input group, commit `bd2a9cd`) |

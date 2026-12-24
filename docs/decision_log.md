@@ -1305,3 +1305,41 @@ so the validation MAE is slightly optimistic. The test period is not used.
 `config.yaml` of each run. `scripts/compare_energy_models.py` needs the
 two-stage experiment, so it no longer runs with this config; use commit
 `95093ef` to repeat it.
+
+---
+
+## 24 December 2026: feature selection run and the final inputs of each family
+
+**Run:** clean run `20261224T205714Z` (commit `bd2a9cd`, 25 minutes): the 18
+experiments of the feature selection and the four benchmarks, October 2025 to
+November 2026, scored on the same 40 758 quarters.
+
+**Result** (MAE in MW over all validation months, from
+`figures/20261224T205714Z/input_selection.csv`; the difference is without the
+group minus all inputs):
+
+| Family | Group left out | All inputs | Without the group | Difference | Dropped |
+| --- | --- | --- | --- | --- | --- |
+| LASSO | `day_type` | 133.509 | 133.611 | +0.102 | no |
+| LASSO | `past_load` | 133.509 | 161.181 | +27.672 | no |
+| LASSO | `price_order` | 133.509 | 133.737 | +0.229 | no |
+| LASSO | `recent_prices` | 133.509 | 139.179 | +5.670 | no |
+| LASSO | `temperature` | 133.509 | 138.628 | +5.119 | no |
+| LightGBM | `day_type` | 133.868 | 134.038 | +0.170 | no |
+| LightGBM | `past_load` | 133.868 | 160.301 | +26.432 | no |
+| LightGBM | `price_order` | 133.868 | 134.586 | +0.717 | no |
+| LightGBM | `recent_prices` | 133.868 | 135.028 | +1.160 | no |
+| LightGBM | `temperature` | 133.868 | 141.015 | +7.147 | no |
+| MLP | `day_type` | 136.695 | 139.623 | +2.928 | no |
+| MLP | `past_load` | 136.695 | 174.231 | +37.535 | no |
+| MLP | `price_order` | 136.695 | 140.011 | +3.316 | no |
+| MLP | `recent_prices` | 136.695 | 144.910 | +8.215 | no |
+| MLP | `temperature` | 136.695 | 159.119 | +22.424 | no |
+
+**Check of the reduced sets:** not run. No family drops a group, so there is no
+reduced set to compare with all inputs.
+
+**Final inputs:** LASSO, LightGBM and the MLP each keep all seven groups:
+`time_of_day`, `price_level`, `price_order`, `recent_prices`, `past_load`,
+`temperature` and `day_type`. LASSO also keeps the product of the price and the
+forecast heating degrees (`interaction`). The config is unchanged.
