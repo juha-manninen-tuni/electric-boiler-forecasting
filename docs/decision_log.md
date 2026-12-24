@@ -1193,3 +1193,25 @@ phase B) holds with the new measure, for these three models in every validation
 month. The new measure is large on single days when a model forecasts almost no
 load except in a few quarters: up to 861 MW for the MLP with prices. The MLP
 with prices has no shape error on one day.
+
+---
+
+## 24 December 2026: late MEPS runs are skipped (before run 1)
+
+**Change:** `meps.read_meps_temperatures` skips a run whose files were created
+after the issue time and prints its name. Before, it stopped with an error. The
+market day after a skipped run has no temperature forecast, like the day after
+a run that is missing from the archive. The gaps are not filled with another
+run or with observations.
+
+**Why:** a forecast may use only data that were available at 12:00 UTC on D-1.
+Of the 726 runs downloaded, two are late:
+
+| Run (06 UTC) | Problem | Market day without a forecast | Used for |
+| --- | --- | --- | --- |
+| 8 May 2025 | Created at 12:14 UTC | 9 May 2025 | Training |
+| 22 September 2025 | Created at 15:41 UTC | 23 September 2025 | Training |
+| 2 September 2026 | Missing from the archive | 3 September 2026 | Validation, training |
+
+The other 724 of the 727 market days of the development period have a forecast.
+No model uses the MEPS temperatures yet, so no result changes.

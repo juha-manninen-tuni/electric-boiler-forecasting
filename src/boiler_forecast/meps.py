@@ -14,8 +14,8 @@ Source facts that the functions below rely on, checked on 23 December 2026:
   were created by 08:11 UTC, almost four hours before the 12:00 UTC issue time.
   MET Norway does not document a publication time, so the fetch script saves the
   creation time of the lead time 41 h file of every run, and
-  read_meps_temperatures checks it against the issue time. The runs of 2 to 11
-  February 2026 lack that file, so theirs comes from the combined file.
+  read_meps_temperatures skips a run created after the issue time. The runs of
+  2 to 11 February 2026 lack that file, so theirs comes from the combined file.
 - MET Norway's changelog has no MEPS model upgrade after March 2021, but it may
   be incomplete, so a change of model version cannot be ruled out.
 
@@ -86,12 +86,13 @@ def read_meps_temperatures(paths: list[Path], issue_hour_utc: int) -> pd.DataFra
 
     `paths` may include the two grid files (.txt) of the manifest, which are
     skipped. `issue_hour_utc` (from the config) is the hour of the run date at
-    which the forecast for the next market day is issued.
+    which the forecast for the next market day is issued. A run created after
+    the issue time was not available for that forecast, so it is skipped and
+    printed, and its market day has no temperature forecast.
 
-    Raises if a run was created after the issue time, if its run time differs
-    from the file name, if a series does not have 42 hourly steps from the run
-    time, if a value is a fill value or outside -60 to +45 C, or if a run is
-    read twice.
+    Raises if the run time differs from the file name, if a series does not have
+    42 hourly steps from the run time, if a value is a fill value or outside -60
+    to +45 C, or if a run is read twice.
     """
     tables = []
     for path in paths:
@@ -103,7 +104,8 @@ def read_meps_temperatures(paths: list[Path], issue_hour_utc: int) -> pd.DataFra
         run = json.loads(path.read_text(encoding="utf-8"))
         issue_time = run_time.normalize() + pd.Timedelta(hours=issue_hour_utc)
         if pd.Timestamp(run["created"]) > issue_time:
-            raise ValueError(f"{path.name} was created at {run['created']}, too late")
+            print(f"{path.name}: skipped, created too late at {run['created']}")
+            continue
         steps = pd.date_range(run_time, periods=LEAD_TIMES, freq="h")
         for fmisid, response in run["stations"].items():
             text_run_time, table = parse_forecast(response["text"])

@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from boiler_forecast.features import forecast_quarters
+from boiler_forecast.features import forecast_quarters, market_day
 from boiler_forecast.meps import (
     hourly_means,
     market_day_forecast,
@@ -134,12 +134,24 @@ def test_consecutive_runs_do_not_repeat_an_hour(tmp_path):
     assert len(forecast) == 2 * 48
 
 
-def test_run_created_after_the_issue_time_raises(tmp_path):
-    on_time = save_run(tmp_path, "2025-01-15", created="12:00:00")
-    assert len(read_meps_temperatures([on_time], 12)) == 2 * 42
-    late = save_run(tmp_path, "2025-01-15", created="12:00:01")
-    with pytest.raises(ValueError, match="too late"):
-        read_meps_temperatures([late], 12)
+def test_run_created_after_the_issue_time_is_skipped(tmp_path, capsys):
+    paths = [
+        save_run(tmp_path, "2025-01-14"),
+        save_run(tmp_path, "2025-01-15", created="12:00:01"),
+        save_run(tmp_path, "2025-01-16", created="12:00:00"),
+    ]
+    forecasts = read_meps_temperatures(paths, 12)
+    assert list(forecasts["run_time"].unique()) == [
+        pd.Timestamp("2025-01-14 06:00", tz="UTC"),
+        pd.Timestamp("2025-01-16 06:00", tz="UTC"),
+    ]
+    assert "20250115T06Z.json: skipped" in capsys.readouterr().out
+    # The market day of the late run has no forecast, also not from another run.
+    days = market_day(market_day_forecast(hourly_means(forecasts))["timestamp"])
+    assert list(days.unique()) == [
+        pd.Timestamp("2025-01-15"),
+        pd.Timestamp("2025-01-17"),
+    ]
 
 
 def test_wrong_run_time_raises(tmp_path):
