@@ -1453,3 +1453,44 @@ final model of each family with published prices
   is then calculated again over all six, and those values are reported.
 - `<family>_with_prices_normalised` has the same setup as in run
   `20261224T214954Z`, so its forecasts should be identical.
+
+---
+
+## 25 December 2026: runs with and without prices
+
+**Run:** clean run `20261225T064037Z` (commit `4729169`, 8 minutes): six
+experiments and the four benchmarks, October 2025 to November 2026, scored on
+the same 40 758 quarters. The forecasts of `<family>_with_prices_normalised`
+equal those in run `20261224T214954Z` (largest difference 0.0 MW). A first
+attempt on the same commit was stopped before it saved any results, because the
+computer went to sleep and then ran low on memory.
+
+**Errors** over all validation months (MW, row `all` of
+`figures/20261225T064037Z/monthly_errors.csv`; the mean error is forecast minus
+actual):
+
+| Model | MAE | Mean error |
+| --- | --- | --- |
+| `lasso_with_prices_normalised` | 116.294 | −13.558 |
+| `lasso_without_prices_normalised` | 194.492 | 14.172 |
+| `lightgbm_with_prices_normalised` | 112.389 | −9.670 |
+| `lightgbm_without_prices_normalised` | 206.598 | 15.478 |
+| `mean_last_7_complete_days` | 220.799 | −2.743 |
+| `mlp_with_prices_normalised` | 120.217 | −15.728 |
+| `mlp_without_prices_normalised` | 235.899 | 10.012 |
+| `price_rank_benchmark` | 213.737 | −2.520 |
+| `same_time_last_week` | 258.572 | −3.044 |
+| `same_time_latest_complete_day` | 245.589 | −1.040 |
+
+**Tests** (Giacomini-White on the daily MAE of 425 market days,
+`figures/20261225T064037Z/model_tests.csv`; a small p-value means B is more
+accurate than A; Holm's correction over the three tests of each group):
+
+| Group | Model A | Model B | Daily MAE, A | Daily MAE, B | `p_value` | `p_value_holm` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `benchmark` | `price_rank_benchmark` | `lasso_with_prices_normalised` | 213.695 | 116.293 | 2.3e-16 | 6.8e-16 |
+| `benchmark` | `price_rank_benchmark` | `lightgbm_with_prices_normalised` | 213.695 | 112.394 | 9.3e-16 | 1.9e-15 |
+| `benchmark` | `price_rank_benchmark` | `mlp_with_prices_normalised` | 213.695 | 120.226 | 8.2e-15 | 8.2e-15 |
+| `price_information` | `lasso_without_prices_normalised` | `lasso_with_prices_normalised` | 194.445 | 116.293 | 6.2e-17 | 1.2e-16 |
+| `price_information` | `lightgbm_without_prices_normalised` | `lightgbm_with_prices_normalised` | 206.538 | 112.394 | 2.0e-15 | 2.0e-15 |
+| `price_information` | `mlp_without_prices_normalised` | `mlp_with_prices_normalised` | 235.844 | 120.226 | 7.3e-19 | 2.2e-18 |
