@@ -11,6 +11,13 @@ MAE, bias and the largest errors, it has rMAE against the config's reference
 model, the number of quarters forecast below 0 MW, and monthly means of the
 daily energy and shape errors.
 
+figures/<run_id>/errors_by_price.csv and errors_by_temperature.csv: the MAE and
+mean error of each model on the same quarters, by the price of the quarter
+(EUR/MWh) and by the mean temperature forecast for the market day (C).
+
+figures/<run_id>/largest_errors.csv: the 10 market days with the highest MAE of
+each model, with the mean load, price and temperature forecast of the day.
+
 figures/<run_id>/model_tests.csv: one row per model pair [A, B] of the config's
 `evaluation.comparisons`, with the mean daily MAE of each model on the same
 quarters, the number of days and the p-value of the Giacomini-White test (a
@@ -48,6 +55,7 @@ import yaml
 from boiler_forecast.evaluation import (
     comparable_quarters,
     daily_errors,
+    errors_by_range,
     giacomini_white,
     holm,
     input_selection,
@@ -63,6 +71,12 @@ from boiler_forecast.plotting import (
 )
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# Limits of the ranges in errors_by_price.csv (EUR/MWh) and
+# errors_by_temperature.csv (C). Only for presenting the results: no model or
+# decision uses them. 17 C is the base of the heating degrees.
+PRICE_EDGES = [0, 10, 30, 60]
+TEMPERATURE_EDGES = [-10, 0, 10, 17]
 
 
 def plot_frozen_vs_refitted(errors: pd.DataFrame, frozen: list[str], path: Path):
@@ -125,6 +139,44 @@ if __name__ == "__main__":
     print(f"saved {figures_dir / 'monthly_errors.csv'}")
     with pd.option_context("display.width", 200, "display.max_rows", 100):
         print(errors.round(3).to_string())
+    # Price and temperature of each quarter, from the table the run was made with.
+    interim = ROOT / "data" / "interim"
+    manifests = json.loads((interim / "quarter_hourly_manifests.json").read_text())
+    if manifests == run["manifests"]:
+        table = pd.read_parquet(interim / "quarter_hourly.parquet")
+        conditions = comparable.merge(
+            table[["timestamp", "price_eur_mwh", "temperature_forecast_c"]],
+            on="timestamp",
+            how="left",
+            validate="many_to_one",
+        )
+        by_day = conditions.groupby(["model", "market_day"])
+        day_temperature = by_day["temperature_forecast_c"].transform("mean")
+        for name, values, edges in [
+            ("price", conditions["price_eur_mwh"], PRICE_EDGES),
+            ("temperature", day_temperature, TEMPERATURE_EDGES),
+        ]:
+            by_range = errors_by_range(conditions, values, edges)
+            by_range.round(3).to_csv(figures_dir / f"errors_by_{name}.csv")
+            print(f"saved {figures_dir / f'errors_by_{name}.csv'}")
+        days = daily_errors(comparable)[["mae_mw", "level_error_mw", "shape_mae_mw"]]
+        days = days.join(
+            by_day.agg(
+                mean_load_mw=("actual_mw", "mean"),
+                mean_price_eur_mwh=("price_eur_mwh", "mean"),
+                mean_temperature_forecast_c=("temperature_forecast_c", "mean"),
+            )
+        )
+        largest = days.sort_values("mae_mw", ascending=False).groupby("model").head(10)
+        largest = largest.sort_index(level="model", sort_remaining=False)
+        largest.round(3).to_csv(figures_dir / "largest_errors.csv")
+        print(f"saved {figures_dir / 'largest_errors.csv'}")
+    else:
+        print(
+            "the quarter-hourly table was built from other data than this run, so "
+            "no errors by price or temperature"
+        )
+
     frozen = [m for m, e in config["experiments"].items() if e.get("frozen") is True]
     if frozen:
         plot_frozen_vs_refitted(errors, frozen, figures_dir / "frozen_vs_refitted.svg")

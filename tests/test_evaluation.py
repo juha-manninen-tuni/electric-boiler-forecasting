@@ -7,6 +7,7 @@ import pytest
 from boiler_forecast.evaluation import (
     comparable_quarters,
     daily_errors,
+    errors_by_range,
     giacomini_white,
     holm,
     input_selection,
@@ -330,3 +331,26 @@ def test_holm_multiplies_by_the_tests_left_and_keeps_the_order():
     # Sorted: 0.01 x 3, 0.03 x 2, 0.04 x 1, the last raised to the one before.
     np.testing.assert_allclose(holm([0.04, 0.01, 0.03]), [0.06, 0.03, 0.06])
     np.testing.assert_allclose(holm([0.6, 0.7]), [1.0, 1.0])
+
+
+def test_errors_by_range_puts_a_value_on_a_limit_in_the_range_above():
+    data = predictions(
+        [
+            ("a", "2025-01-15 12:00", 10.0, 0.0, 15),
+            ("a", "2025-01-15 12:15", 20.0, 30.0, 15),
+            ("a", "2025-01-15 12:30", 50.0, 30.0, 15),
+        ]
+    )
+    data["market_day"] = pd.Timestamp("2025-01-15")
+    result = errors_by_range(data, pd.Series([-1.0, 0.0, 9.9]), [0, 10]).loc["a"]
+    assert list(result.index) == ["below 0", "0 to 10"]
+    assert result.loc["below 0", "mae_mw"] == 10.0
+    assert result.loc["0 to 10", "quarters"] == 2
+    assert result.loc["0 to 10", "mae_mw"] == 15.0
+    assert result.loc["0 to 10", "bias_mw"] == 5.0
+
+
+def test_errors_by_range_stops_if_a_value_is_missing():
+    data = predictions([("a", "2025-01-15 12:00", 10.0, 0.0, 15)])
+    with pytest.raises(ValueError, match="1 rows"):
+        errors_by_range(data, pd.Series([np.nan]), [0, 10])

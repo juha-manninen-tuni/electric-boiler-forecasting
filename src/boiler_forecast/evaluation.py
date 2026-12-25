@@ -205,6 +205,37 @@ def monthly_errors(predictions: pd.DataFrame, rmae_reference: str) -> pd.DataFra
     return pd.concat(tables).sort_index()
 
 
+def errors_by_range(
+    predictions: pd.DataFrame, values: pd.Series, edges: list[float]
+) -> pd.DataFrame:
+    """Errors of each model by the range of a condition, such as the price.
+
+    `values` has the condition of each row of `predictions`, on the same index.
+    `edges` are the limits between the ranges: [0, 10] gives below 0, from 0 to
+    below 10, and 10 or more. Error is forecast minus actual, in MW. Indexed by
+    `model` and `range`, with `quarters`, `days` (market days with a quarter in
+    the range), `mean_load_mw`, `mae_mw` and `bias_mw`. Raises if a row has no
+    value. Run comparable_quarters first.
+    """
+    if values.isna().any():
+        raise ValueError(f"{values.isna().sum()} rows have no value of the condition")
+    labels = [
+        f"below {edges[0]}",
+        *[f"{a} to {b}" for a, b in zip(edges, edges[1:], strict=False)],
+        f"{edges[-1]} or more",
+    ]
+    ranges = pd.cut(values, [-np.inf, *edges, np.inf], right=False, labels=labels)
+    error = predictions["forecast_mw"] - predictions["actual_mw"]
+    data = predictions.assign(range=ranges, error=error, abs_error=error.abs())
+    return data.groupby(["model", "range"], observed=True).agg(
+        quarters=("error", "size"),
+        days=("market_day", "nunique"),
+        mean_load_mw=("actual_mw", "mean"),
+        mae_mw=("abs_error", "mean"),
+        bias_mw=("error", "mean"),
+    )
+
+
 def input_selection(errors: pd.DataFrame) -> pd.DataFrame:
     """The backward elimination of input groups, for each model family on its
     own: a group is dropped if the family's MAE over all validation months is
